@@ -12,6 +12,12 @@ and shows the deals he scored turning into savings instead of waste.
 the groceries he bought before they spoil, even on tiring nights when Uber Eats or takeout feels
 easier, so the deals he scored feel worth it instead of turning into wasted money and guilt?
 
+## Presentation hub — start here
+
+Everyone building their part of the Dec 4 pitch: start with [`PLAN.md`](PLAN.md) (the central
+idea, HMW, run of show, and team roles), then your own file in [`parts/`](parts/) (find your name
+in `parts/`), then [`docs/CONTEXT.md`](docs/CONTEXT.md) for the full merged background.
+
 ## Run it
 
 ```bash
