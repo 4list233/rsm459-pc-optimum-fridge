@@ -4,7 +4,7 @@ Snapshot of the live doc as of 2026-11-27 (earlier drafts lived in the team's pr
 ## Overview
 Team 6 is recommending a PC Optimum feature that tracks what Jonathan bought, hands him an effortless meal before he reaches for Uber Eats, and shows his deals turning into savings instead of waste. Status: concept ratified in class on Nov 27; prototype scoping next.
 
-- **Client:** Loblaw (agency leads Jim Wortley, Richard Bauco), RSM459 Challenge 2 — make No Name relevant to zillennials over 6 months.
+- **Client:** Loblaw (via the course's agency leads), RSM459 Challenge 2 — make No Name relevant to zillennials over 6 months.
 - **Persona:** Juggling Jonathan — a student balancing classes and shifting part-time hours. A deal only feels like a win if the groceries actually get used.
 - **HMW (as ratified):** How might we (Loblaw) empower Juggling Jonathan to actually use the groceries he bought before they spoil, even on tiring nights when ordering Uber Eats feels easier, so the deals he scored feel worth it instead of turning into wasted money and guilt?
 - **Prof feedback (Nov 27, after ratifying):** drop "actually"; broaden "Uber Eats" to takeout / eating out. Final wording to be confirmed by the team.
