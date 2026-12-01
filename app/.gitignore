@@ -1,0 +1,19 @@
+node_modules
+dist
+dev-dist
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example
+coverage
+*.tsbuildinfo
+test-results
+playwright-report
+blob-report
+playwright/.cache
+*.tmp
+screenshots/
+# One-off colour-sampling script for the app-shell restyle (ASSUMPTIONS.md) — reads
+# design-refs/*.png pixels, not reusable app code.
+.sample-colors.py

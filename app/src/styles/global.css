@@ -1,0 +1,2202 @@
+@import './tokens.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg-page);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  line-height: 1.4;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--font-size-lg);
+}
+
+h3 {
+  font-size: var(--font-size-md);
+}
+
+h4 {
+  font-size: var(--font-size-sm);
+}
+
+p {
+  font-size: var(--font-size-md);
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+/* One consistent keyboard-focus treatment for every interactive element (POLISH-AUDIT.md
+   "Accessibility pass") — there was previously no focus styling anywhere in this file. */
+a:focus-visible,
+button:focus-visible,
+[role='button']:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-sm);
+}
+
+/* Mobile-first: full-bleed on a phone. Centered, phone-width frame on a wider (desktop /
+   classroom display) viewport, so the same build looks right in both places. */
+.app-frame {
+  width: 100%;
+  max-width: var(--phone-width);
+  min-height: 100vh;
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+@media (min-width: 560px) {
+  .app-frame {
+    min-height: var(--phone-height);
+    margin: var(--space-6) 0;
+    border-radius: var(--radius-lg);
+    /* Functional framing for the phone mock on a wide/desktop viewport (so it reads as a
+       distinct device on a classroom display), not a decorative glow — one shadow token. */
+    box-shadow: var(--shadow-frame);
+    overflow: hidden;
+  }
+}
+
+/* The generic app-header bar (title + points pill) is gone — the PC Optimum app shell gives
+   every top-level screen (Home, Card, Cart, My Fridge) its own header treatment instead (see
+   "App shell" below). Header.tsx now renders only the points pill itself, mounted inside
+   whichever screen wants it. */
+
+.app-main {
+  flex: 1;
+  overflow-y: auto;
+  /* No padding here any more (unlike the pre-shell build) — each top-level screen owns its
+     own padding so its background wash (--gradient-shell / --gradient-ai) can bleed
+     edge-to-edge behind it. The PCO bottom nav ("App shell" below) is a normal flex sibling
+     of this element, not an overlay, so scrollable content never needs to clear it. */
+}
+
+.app-footer {
+  padding: var(--space-2) var(--space-4);
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  border-top: 1px solid var(--color-border);
+  cursor: default;
+  background: var(--color-bg);
+  position: relative;
+  z-index: 1;
+}
+
+.placeholder-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.placeholder-screen-note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- Shared primitives ---------- */
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+/* A card whose border carries a semantic (warning) meaning — e.g. the shopping-list
+   "didn't finish last time" flag and the missing-staple reminder. One shared variant
+   instead of each screen repeating `border-color: var(--color-warning)` itself. */
+.card-warning {
+  border-color: var(--color-warning);
+}
+
+/* Title + optional trailing meta, shared by every screen's top-of-screen heading row
+   (POLISH-AUDIT.md §0 "no shared section-header"). */
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.section-header h2,
+.section-header h3 {
+  margin: 0;
+}
+
+.section-header-meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+/* Name + trailing value row, shared pattern behind the grocery list / delivery line items. */
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  font-size: var(--font-size-sm);
+}
+
+.list-row + .list-row {
+  border-top: 1px solid var(--color-border);
+}
+
+/* ---------- Badges / chips ---------- */
+/* One neutral base (outlined chip) + colour-text modifiers for semantic meaning. Only the
+   brand "No Name" tag gets a solid accent fill — every other chip stays outlined so the UI
+   never shows more than one solid "pill" colour at once (POLISH-AUDIT.md §0 "rainbow badges"). */
+
+.badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-accent {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.badge-warning {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.badge-danger {
+  /* Review finding #4: --color-danger (#e01b14) on the shared .badge background
+     (--color-surface-raised, #f3eeee) measures 4.21:1 — below the 4.5:1 AA threshold for
+     this badge's small bold text. On white (--color-surface) the same text measures 4.85:1
+     (tokens.css's own --color-brand comment) — ≥4.5:1 — so this one variant gets its own
+     white background instead of a new, visually-similar red. See ASSUMPTIONS.md. */
+  background: var(--color-surface);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.badge-sm {
+  font-size: 10px;
+  padding: 0 6px;
+}
+
+/* ---------- Buttons ---------- */
+/* Primary / secondary / text — one shared system. `.primary-button`'s class name is kept
+   (widely referenced across screens) but every value below now comes from tokens.css. */
+
+.primary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-tap);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+}
+
+.primary-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-tap);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-tap);
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  padding: var(--space-2) var(--space-4);
+}
+
+.btn-text:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- Bottom sheet ---------- */
+
+.bottom-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+}
+
+.bottom-sheet {
+  width: 100%;
+  max-width: var(--phone-width);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.bottom-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bottom-sheet-header h3 {
+  margin: 0;
+}
+
+.bottom-sheet-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-tap);
+  min-height: var(--min-tap);
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 1.3rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+/* ---------- Header points pill ---------- */
+
+.points-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.points-pill-value {
+  font-weight: 700;
+  /* PC Optimum's own points number is brand red, not the navy primary-action colour
+     (f000/f021) — see tokens.css. */
+  color: var(--color-brand);
+}
+
+.points-pill-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--color-warning);
+}
+
+/* A flame drawn in plain CSS (no emoji/image asset, per the build brief). Solid colour, not
+   a gradient — the streak's one accent (warning) colour, not a decorative two-tone blend. */
+.flame-shape {
+  display: inline-block;
+  width: 10px;
+  height: 12px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--color-warning);
+  transform: rotate(-45deg);
+}
+
+.flame-shape-small {
+  width: 8px;
+  height: 10px;
+}
+
+/* ---------- Checkout / Scan (F1) ---------- */
+
+.checkout-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.checkout-till-header {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  justify-content: space-between;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.checkout-till-header-count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.checkout-camera-wrap {
+  position: relative;
+  min-height: 220px;
+  background: var(--color-bg-page);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.checkout-camera-video {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.checkout-camera-status {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  padding: var(--space-4);
+}
+
+.checkout-camera-status-reason {
+  color: var(--color-warning);
+}
+
+.checkout-add-error {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.checkout-manual-add-button {
+  min-height: var(--min-tap);
+  background: none;
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.checkout-receipt-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.checkout-receipt-list li {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Scanned-item toast — slides in from the top of the camera frame. */
+@keyframes scan-toast-slide-in {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.scan-toast {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  right: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  animation: scan-toast-slide-in 220ms ease-out;
+}
+
+.scan-toast-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.scan-toast-name {
+  font-weight: 600;
+}
+
+.scan-toast-price {
+  color: var(--color-success);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* ---------- Tap-to-add fallback grid (F1 hidden fallback) ---------- */
+
+.tap-to-add-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tap-to-add-reason {
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+}
+
+.tap-to-add-items {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.tap-to-add-item {
+  min-height: var(--min-tap);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+  font-size: var(--font-size-xs);
+}
+
+.tap-to-add-item-name {
+  font-weight: 600;
+}
+
+.tap-to-add-item-price {
+  color: var(--color-text-muted);
+}
+
+/* ---------- Fridge (F2 / F6) ---------- */
+
+.fridge-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.fridge-empty {
+  color: var(--color-text-muted);
+}
+
+.fridge-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.fridge-card {
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.fridge-card-button {
+  width: 100%;
+  min-height: var(--min-tap);
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  padding: var(--space-3);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.fridge-card-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.fridge-card-name {
+  font-weight: 600;
+}
+
+.fridge-card-range {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Semantic urgency colour only (PRD §8) — no other colour variation on these cards. */
+.fridge-card-soon {
+  border-left-color: var(--color-danger);
+}
+.fridge-card-range-soon {
+  color: var(--color-danger);
+}
+
+.fridge-card-this-week {
+  border-left-color: var(--color-warning);
+}
+.fridge-card-range-this-week {
+  color: var(--color-warning);
+}
+
+.fridge-card-fine {
+  /* "Fine" = positive/safe-to-eat; the navy primary-action colour (--color-accent) means
+     something different in this theme, so "fine" gets its own green (tokens.css). */
+  border-left-color: var(--color-success);
+}
+.fridge-card-range-fine {
+  color: var(--color-text-muted);
+}
+
+.fridge-freezer {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.fridge-freezer summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: var(--min-tap);
+  display: flex;
+  align-items: center;
+}
+
+.fridge-card-frozen {
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fridge-card-saved {
+  font-size: var(--font-size-sm);
+  color: var(--color-success);
+}
+
+.fridge-sheet-section h4 {
+  margin: 0 0 var(--space-2);
+}
+
+.fridge-sheet-day-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---------- Recipe card (Tonight / Tired-Night / detail) ---------- */
+
+.recipe-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.recipe-card-header-button {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recipe-card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.recipe-card-header h3 {
+  margin: 0;
+}
+
+.recipe-card-time {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.recipe-card-highlight {
+  margin: 0;
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+}
+
+.recipe-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.recipe-card-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.recipe-card-actions .primary-button,
+.recipe-card-actions .btn-secondary {
+  flex: 1;
+}
+
+/* ---------- Tonight (F3 / F4 / F5) ---------- */
+
+.tonight-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tonight-mode-toggle {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.tonight-mode-toggle button {
+  flex: 1;
+  min-height: var(--min-tap);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+}
+
+.tonight-mode-toggle button.active {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border-color: var(--color-accent);
+  font-weight: 600;
+}
+
+.tonight-locked-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tonight-empty {
+  color: var(--color-text-muted);
+}
+
+.tired-night-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tired-night-takeout-line {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-style: italic;
+}
+
+.recipe-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.recipe-detail-back {
+  align-self: flex-start;
+  min-height: var(--min-tap);
+  display: flex;
+  align-items: center;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 0;
+  font-size: var(--font-size-sm);
+}
+
+.recipe-detail-meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.recipe-detail-steps {
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.recipe-detail-ingredients ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ingredient-soon {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.cook-it-button {
+  margin-top: var(--space-2);
+}
+
+/* ---------- Celebration (F5 "Cooked it") ---------- */
+
+.celebration-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+  overflow: hidden;
+}
+
+.celebration-confetti {
+  position: absolute;
+  inset: 0;
+}
+
+@keyframes confetti-fall {
+  from {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0.8;
+  }
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 14px;
+  animation: confetti-fall 1800ms linear forwards;
+}
+
+/* Celebration-only colour burst (never reused for UI chrome elsewhere) — three semantic
+   tokens plus three confetti-only hues, all defined in tokens.css. */
+.confetti-piece-0 { background: var(--color-accent); }
+.confetti-piece-1 { background: var(--color-warning); }
+.confetti-piece-2 { background: var(--color-danger); }
+.confetti-piece-3 { background: var(--color-confetti-1); }
+.confetti-piece-4 { background: var(--color-confetti-2); }
+.confetti-piece-5 { background: var(--color-confetti-3); }
+
+.celebration-card {
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.celebration-points {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  /* Points are PC Optimum's brand red everywhere else (Home, Card) — stay consistent here too. */
+  color: var(--color-brand);
+}
+
+.celebration-streak {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.celebration-done {
+  margin-top: var(--space-2);
+  min-height: var(--min-tap);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-5);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- Notification banner (2 PM push-style) ---------- */
+
+@keyframes notification-banner-drop {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.notification-banner {
+  display: flex;
+  align-items: stretch;
+  background: var(--color-surface-raised);
+  border-bottom: 1px solid var(--color-accent);
+  animation: notification-banner-drop 260ms ease-out;
+}
+
+.notification-banner-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  color: var(--color-text);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  text-align: left;
+}
+
+.notification-banner-title {
+  font-size: var(--font-size-xs);
+  color: var(--color-accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.notification-banner-text {
+  font-size: var(--font-size-sm);
+}
+
+.notification-banner-dismiss {
+  min-width: var(--min-tap);
+  min-height: var(--min-tap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+/* ---------- Demo control strip (triple-tap footer) ---------- */
+
+.demo-control-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-raised);
+  border-top: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+
+.demo-control-strip button {
+  min-height: var(--min-tap);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.demo-control-strip button.danger {
+  background: var(--color-danger);
+  color: var(--color-danger-contrast);
+  border-color: var(--color-danger);
+  font-weight: 600;
+}
+
+.demo-control-strip-close {
+  margin-left: auto;
+  min-width: var(--min-tap);
+}
+
+/* ---------- QR sticker sheet (/#/stickers) ---------- */
+/* Deliberately light-on-white (meant to be printed on paper) — the one screen that isn't the
+   dark theme, using the dedicated --color-print-* tokens rather than the dark palette. */
+
+.stickers-page {
+  padding: var(--space-5);
+  background: var(--color-print-bg);
+  color: var(--color-print-text);
+  min-height: 100vh;
+}
+
+.stickers-page-note {
+  font-size: var(--font-size-sm);
+  color: var(--color-print-muted);
+}
+
+.stickers-page-error {
+  color: var(--color-print-error);
+}
+
+.stickers-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.sticker {
+  width: 5cm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 1px dashed var(--color-print-border);
+  padding: 6px;
+  break-inside: avoid;
+}
+
+.sticker-qr {
+  width: 100%;
+  height: auto;
+}
+
+.sticker-label {
+  font-size: var(--font-size-sm);
+  text-align: center;
+  color: var(--color-print-text);
+}
+
+@media print {
+  .stickers-page-note {
+    display: none;
+  }
+  .sticker {
+    border-style: solid;
+  }
+}
+
+/* ---------- Savings Recap (F7) ---------- */
+
+.savings-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.savings-month-label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.savings-hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.savings-hero-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.savings-hero-value {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  color: var(--color-success);
+}
+
+.savings-stats-grid {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.savings-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  text-align: center;
+}
+
+.savings-stat-value {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.savings-stat-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.savings-noname-line {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.savings-illustrative-note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* "My habits" de-clutter (build brief item 4): collapsed by default, same pattern as the
+   Fridge Freezer section — see Savings.tsx. */
+.savings-my-habits-details {
+  margin-top: var(--space-2);
+}
+
+.savings-my-habits-details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: var(--font-size-md);
+  min-height: var(--min-tap);
+  display: flex;
+  align-items: center;
+}
+
+.savings-my-habits-details .my-habits-card {
+  margin-top: var(--space-2);
+}
+
+/* ---------- Smart Shopping List (F8) ---------- */
+
+.shop-list-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.shop-list-flags {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.shop-list-flag-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.shop-list-flag-card p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.shop-list-flag-rate {
+  font-size: var(--font-size-xs);
+  color: var(--color-warning);
+}
+
+.shop-list-empty {
+  color: var(--color-text-muted);
+}
+
+.shop-list-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.shop-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.shop-list-item-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.shop-list-item-name {
+  font-weight: 600;
+}
+
+.shop-list-item-finish-line {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.shop-list-suggestions ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+/* ---------- Settings / Onboarding (F9 / F11) ---------- */
+
+.settings-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.settings-section h3 {
+  margin: 0;
+}
+
+.settings-section-description {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.settings-cook-time-toggle {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.settings-cook-time-toggle button {
+  flex: 1;
+  min-height: var(--min-tap);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+}
+
+.settings-cook-time-toggle button.active {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border-color: var(--color-accent);
+  font-weight: 600;
+}
+
+.settings-reset-button {
+  background: var(--color-danger);
+}
+
+.settings-footer-label {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* ---------- Phase 2-3: Next week / Get it delivered / staple reminder / My habits ---------- */
+
+.illustrative-data-note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-style: italic;
+}
+
+.staple-reminder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.staple-reminder-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.staple-reminder-text {
+  margin: 0;
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+}
+
+.staple-reminder-add {
+  width: auto;
+}
+
+.next-week-screen,
+.delivery-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.next-week-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.next-week-day-busy {
+  border-color: var(--color-accent);
+}
+
+.next-week-day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.next-week-day-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.next-week-day-reason {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.next-week-grocery-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.next-week-grocery-price-regular {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  font-size: var(--font-size-xs);
+}
+
+.next-week-savings-line {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-md);
+}
+
+.delivery-provider-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.delivery-provider-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+
+.delivery-provider-option.active {
+  border-color: var(--color-accent);
+}
+
+.delivery-order-error {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.delivery-mock-banner {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.my-habits-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.my-habits-intro {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+.my-habits-categories,
+.my-habits-top-meals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.my-habits-category-row,
+.my-habits-top-meal-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--font-size-sm);
+}
+
+.my-habits-category-name,
+.my-habits-top-meal-name {
+  font-weight: 600;
+}
+
+.my-habits-category-reason,
+.my-habits-top-meal-reason {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* ---------- Hidden debug view ---------- */
+
+.debug-view section {
+  margin-bottom: var(--space-5);
+}
+
+.debug-view table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.debug-view th,
+.debug-view td {
+  text-align: left;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.debug-view button {
+  min-height: var(--min-tap);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  margin: 0 var(--space-2) var(--space-2) 0;
+}
+
+.debug-view button.danger {
+  background: var(--color-danger);
+  color: var(--color-danger-contrast);
+  border-color: var(--color-danger);
+  font-weight: 600;
+}
+
+.debug-view button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* =========================================================================================
+   App shell — recreates PC Optimum's own structure (Home / Card / Cart / AI assistant), with
+   our feature living inside "My Fridge". Mock data, fictional member "Jonathan", obviously
+   fake card number — no real Loblaw/PC Optimum logo, photo or asset anywhere below.
+   ========================================================================================= */
+
+/* Shared circular icon button (back arrows, AI's close/history, My Fridge's settings gear) —
+   f021's "back" circle and f009's close/history circles. */
+.circular-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--min-tap);
+  height: var(--min-tap);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  border: none;
+  color: var(--color-text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ---------- PCO bottom nav (Home / Card / Cart + round AI button) ---------- */
+
+.pco-bottom-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+}
+
+.pco-bottom-nav-pill {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--color-nav-pill-bg);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  min-height: var(--nav-height);
+  padding: var(--space-1) var(--space-2);
+}
+
+.pco-bottom-nav-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-tap);
+  min-height: var(--min-tap);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.pco-bottom-nav-tab.active {
+  background: var(--color-nav-pill-selected);
+  color: var(--color-text);
+}
+
+.pco-ai-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nav-height);
+  height: var(--nav-height);
+  border-radius: 50%;
+  background: var(--color-nav-pill-bg);
+  box-shadow: var(--shadow-card);
+  flex-shrink: 0;
+}
+
+.pco-ai-button.active {
+  background: var(--color-nav-pill-selected);
+}
+
+/* ---------- Home ---------- */
+
+.home-screen {
+  background: var(--gradient-shell);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 100%;
+}
+
+.home-points-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-shadow: var(--shadow-card);
+  border: none;
+}
+
+.home-points-value {
+  font-size: var(--font-size-xxl);
+  font-weight: 800;
+  color: var(--color-brand);
+}
+
+.home-points-unit {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-left: var(--space-1);
+}
+
+.home-points-redeemable {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Review finding #6: the streak this card's own small line now carries, reusing
+   .points-pill-streak's flame treatment — the standalone points-pill chip that used to sit
+   above this card (and duplicate its own big number) is gone. */
+.home-points-streak {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.home-points-progress {
+  margin-top: var(--space-2);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.home-points-progress-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.home-points-progress-fill {
+  height: 100%;
+  background: var(--color-brand);
+  border-radius: var(--radius-pill);
+}
+
+.home-points-progress-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.home-points-goal {
+  color: var(--color-brand);
+  font-weight: 700;
+}
+
+.home-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.home-tile {
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-3);
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  color: var(--color-on-dark);
+  font-weight: 700;
+  box-shadow: var(--shadow-card);
+}
+
+.home-tile-flyer {
+  background: var(--gradient-home-tile-flyer);
+}
+
+.home-tile-insiders {
+  background: var(--gradient-home-tile-insiders);
+}
+
+.home-tile-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.home-fridge-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-accent);
+}
+
+.home-fridge-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.home-fridge-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.home-fridge-card-body h3 {
+  margin: 0;
+}
+
+.home-fridge-card-body p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.home-fridge-card-chevron {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.home-offers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.home-offers h2 {
+  margin: 0;
+}
+
+.home-offers-subtitle {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.home-offers-carousel {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.home-offer-card {
+  flex: 0 0 auto;
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-card);
+  border: none;
+}
+
+.home-offer-card-badge {
+  align-self: flex-start;
+}
+
+.home-offer-card-name {
+  margin: 0;
+  font-weight: 700;
+}
+
+.home-offer-card-meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* ---------- Card ---------- */
+
+.card-screen {
+  background: var(--gradient-shell);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 100%;
+  text-align: center;
+}
+
+.card-screen-title {
+  margin: var(--space-4) 0 0;
+}
+
+.scan-card {
+  box-shadow: var(--shadow-card);
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: left;
+}
+
+.scan-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.scan-card-brand {
+  font-weight: 800;
+  font-size: var(--font-size-lg);
+  color: var(--color-brand);
+}
+
+.scan-card-name {
+  font-weight: 700;
+}
+
+.scan-card-barcode {
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.scan-card-number {
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.scan-card-points-row {
+  box-shadow: var(--shadow-card);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.scan-card-points-value {
+  color: var(--color-brand);
+  font-weight: 800;
+  font-size: var(--font-size-lg);
+}
+
+.card-screen-note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-style: italic;
+}
+
+/* ---------- Cart ---------- */
+
+.cart-screen {
+  background: var(--gradient-shell);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 100%;
+}
+
+.cart-store-chip {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1.5px solid var(--color-accent);
+  color: var(--color-accent);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4);
+  font-weight: 700;
+}
+
+.cart-store-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.cart-empty-card {
+  box-shadow: var(--shadow-card);
+  border: none;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+}
+
+.cart-empty-card h3 {
+  margin: 0;
+}
+
+.cart-empty-card p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.cart-start-shopping-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: var(--space-3) var(--space-5);
+  font-weight: 700;
+  cursor: pointer;
+  min-height: var(--min-tap);
+}
+
+/* ---------- My Fridge shell ---------- */
+
+.my-fridge-shell {
+  background: var(--gradient-shell);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.my-fridge-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+.my-fridge-title {
+  margin: 0;
+  flex: 1;
+  text-align: center;
+}
+
+.my-fridge-subnav {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-3);
+  overflow-x: auto;
+}
+
+.my-fridge-subnav a {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--min-tap);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+
+.my-fridge-subnav a.active {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.my-fridge-content {
+  flex: 1;
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.fridge-scan-receipt-link {
+  align-self: flex-start;
+  display: inline-flex;
+  width: auto;
+  text-decoration: none;
+}
+
+/* ---------- AI assistant ---------- */
+
+.ai-screen {
+  background: var(--gradient-ai);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4);
+}
+
+.ai-topbar-right {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.ai-history-note {
+  margin: 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.ai-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-4);
+  gap: var(--space-4);
+  overflow-y: auto;
+}
+
+.ai-mark {
+  width: 40px;
+  height: 40px;
+}
+
+.ai-greeting {
+  margin: 0;
+  font-size: var(--font-size-xxl);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ai-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+.ai-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  text-align: left;
+  box-shadow: var(--shadow-card);
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.ai-card-highlighted {
+  border: 1.5px solid var(--color-brand);
+  position: relative;
+}
+
+.ai-card-new-badge {
+  position: absolute;
+  top: -8px;
+  right: var(--space-3);
+}
+
+.ai-card-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ai-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-card-body strong {
+  font-size: var(--font-size-md);
+}
+
+.ai-card-body span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.ai-conversation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ai-timestamp {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.ai-user-bubble {
+  align-self: flex-start;
+  background: var(--color-ai-user-bubble);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  max-width: 85%;
+}
+
+.ai-thinking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ai-thinking-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+
+.ai-thinking-mark {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.ai-thinking-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.ai-thinking-step::before {
+  content: '○ ';
+}
+
+.ai-answer-card {
+  box-shadow: var(--shadow-card);
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ai-answer-card p {
+  margin: 0;
+}
+
+.ai-answer-cta {
+  margin-top: var(--space-1);
+}
+
+.ai-footer {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.ai-input-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+
+.ai-input {
+  flex: 1;
+  border: none;
+  background: none;
+  font-size: var(--font-size-md);
+  font-family: inherit;
+  color: var(--color-text);
+  min-height: var(--min-tap);
+}
+
+.ai-input:focus {
+  outline: none;
+}
+
+.ai-send-button {
+  width: var(--min-tap);
+  height: var(--min-tap);
+  border-radius: 50%;
+  border: none;
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ai-send-button.active {
+  background: var(--color-ai-send-active);
+  color: var(--color-on-dark);
+}
+
+.ai-footnote {
+  margin: var(--space-2) 0 0;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-style: italic;
+}

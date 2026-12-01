@@ -1,0 +1,140 @@
+/*
+ * Design tokens — PC Optimum-like light theme, sampled from a screen recording of the real
+ * app (design-refs/pc-optimum/frames/*.png, 597x1300px captures, ~1.53x iPhone logical
+ * points — see .sample-colors.py, written for this pass and removed once sampled). Every
+ * value below names the frame(s) it came from; no Loblaw/PC Optimum logo, photo or other
+ * copyrighted asset is reproduced here or anywhere in this app — only colour values and the
+ * general layout language (ASSUMPTIONS.md "App shell restyle"). Every other style file reads
+ * values from here only — no hard-coded colour/size/spacing/shadow literals outside this
+ * file (see POLISH-AUDIT.md).
+ */
+:root {
+  /* ---------- Colour ---------- */
+
+  /* Warm off-white page/app background — f000 (Home), sampled between/behind the white
+     cards. --color-bg-page is the (slightly darker) page behind the phone-frame on a
+     desktop/classroom viewport; --color-bg is the frame's own background. */
+  --color-bg-page: #f3e2da;
+  --color-bg: #fbf3ef;
+  --color-surface: #ffffff; /* white cards — f000 points card, f008 cart card */
+  --color-surface-raised: #f3eeee; /* chips / selected-tab pill — f000, f021 bottom nav */
+  --color-border: #ece0dd; /* hairline dividers — the real app leans on shadow, not border, so this stays faint */
+  --color-text: #17141a; /* near-black headlines — f000 "Discover Popular Offers", f022 section titles */
+  --color-text-muted: #5b5560; /* grey subtitle/meta text — f022 "Explore Your Go-To Grocery Offers" subtitle */
+
+  /* PC Optimum red — brand identity only: points balance, progress-bar fill, celebration
+     points counter. f000 "5,175 points" number + its progress-bar fill, averaged across
+     several sampled pixels (#e0160c / #e11b14 / #dd201a). Contrast on white: 4.85:1. */
+  --color-brand: #e01b14;
+  --color-brand-contrast: #ffffff;
+
+  /* Navy — PC Optimum's primary-action colour: filled buttons ("Start Shopping", f008;
+     "View my offers") and outline-pill buttons/links ("Shop Now"/"View Your Card"/"View All
+     N Offers", f022). Averaged from f008's filled-button sample (#202886/#050f77) and f022's
+     outline-pill border (#080f76). Contrast on white: 13.3:1. */
+  --color-accent: #1c2673;
+  --color-accent-contrast: #ffffff;
+
+  /* Success green — this prototype's own addition, not sampled from the reference (the real
+     app has no green). Needed because the old dark theme's one "positive" accent colour
+     (fine spoilage, savings $, celebration) can't reuse brand red or navy above without
+     losing its distinct meaning. Contrast on white: ~6.3:1. */
+  --color-success: #1b6b3c;
+
+  /* Amber — "this week" spoilage / low staple. Darkened from the old dark-theme value
+     (#e8b84b) so it still reads at >=4.5:1 on a light background (contrast on white: 4.7:1). */
+  --color-warning: #8a5000;
+
+  /* The real app doesn't separate "alert red" from "brand red" either (f000's points number
+     and f022's deal pricing share one red) — "soon to spoil" / form errors reuse the brand
+     red rather than inventing a second, visually-similar hue. */
+  --color-danger: var(--color-brand);
+  --color-danger-contrast: #ffffff;
+
+  /* Modal/sheet/celebration backdrop — unchanged role, neutral near-black so it still reads
+     as "backdrop" against light-theme content underneath. */
+  --color-overlay: rgba(12, 8, 16, 0.5);
+
+  /* Celebration confetti — three extra hues beyond the semantic palette, used only for the
+     one-off "Cooked it" celebration burst (shown over the dark overlay above, so these stay
+     vivid regardless of the base theme), never for UI chrome. */
+  --color-confetti-1: #3a6fd8;
+  --color-confetti-2: #a84fd6;
+  --color-confetti-3: #e0b400;
+
+  /* App-shell background washes — Home/Card/Cart/My Fridge use the warm peach wash (f000's
+     top-of-screen gradient before it fades to white); the AI assistant uses a lavender wash
+     instead (f009's gradient top). Both fade to --color-bg. */
+  --gradient-shell: linear-gradient(180deg, #fbdac4 0%, var(--color-bg) 60%);
+  --gradient-ai: linear-gradient(180deg, #eaddfc 0%, var(--color-bg) 70%);
+
+  /* AI mark (review finding #5, 2nd polish pass): an original geometric mark — a rounded
+     navy square with a white outlined fridge and a small spark — replacing the earlier
+     organic 4-petal shape, which read too close to PC Optimum's own flower mark and had a
+     path that clipped outside its own viewBox. The navy reuses --color-accent (the same
+     primary-action colour, since this is still a "PC Optimum action" surface, not a new
+     hue); the spark is its own small warm accent, not sampled from any reference frame. */
+  --color-ai-mark-bg: var(--color-accent);
+  --color-ai-mark-spark: #ffcf4d;
+  --color-ai-user-bubble: #eee7ee; /* f017 user chat bubble background */
+  --color-ai-send-active: #7a24af; /* f017 send button while "Thinking…" */
+
+  --color-nav-pill-bg: #ffffff; /* floating bottom bar — f000, f008, f021 */
+  --color-nav-pill-selected: #efe9ea; /* selected tab's light-grey pill, same frames */
+  --color-on-dark: #ffffff; /* text/icon colour over a dark photo-tile or filled accent button */
+
+  /* Home's two flyer-style tiles (f000 "Flyers" / "Insiders Report") — plain CSS gradients
+     standing in for the real app's photography, not any real asset. */
+  --gradient-home-tile-flyer: linear-gradient(135deg, #c93a2e 0%, #5c1210 100%);
+  --gradient-home-tile-insiders: linear-gradient(135deg, #2f5230 0%, #10200f 100%);
+
+  /* The printable QR sticker sheet (/#/stickers) is deliberately light-on-white (it's meant
+     to be printed on paper) regardless of the app theme — unchanged by this pass. */
+  --color-print-bg: #ffffff;
+  --color-print-text: #111111;
+  --color-print-muted: #555555;
+  --color-print-border: #999999;
+  --color-print-error: #aa2222;
+
+  /* ---------- Type scale (5 sizes) ---------- */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-size-xs: 0.75rem; /* 12px — badges, nav labels, captions */
+  --font-size-sm: 0.875rem; /* 14px — secondary body text, meta lines */
+  --font-size-md: 1rem; /* 16px — primary body text, button labels */
+  --font-size-lg: 1.25rem; /* 20px — screen titles (h2), card titles (h3) */
+  --font-size-xl: 1.75rem; /* 28px — hero numbers (Savings, celebration points) */
+  --font-size-xxl: 2rem; /* 32px — Home's points number, AI's greeting */
+
+  /* ---------- Radii ---------- */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px; /* floating nav bar, outline pill buttons — f000/f008/f022 */
+
+  /* ---------- Shadows ---------- */
+  /* Desktop/classroom-display framing only (phone mock on a wider viewport) — functional
+     elevation, not a decorative glow; never stacked with another shadow anywhere else.
+     Lighter than the old dark-theme value so it reads as elevation, not a heavy vignette,
+     against the new light background. */
+  --shadow-frame: 0 0 0 1px var(--color-border), 0 20px 48px rgba(20, 10, 10, 0.18);
+  /* Keyboard focus ring — one consistent treatment for every interactive element, now based
+     on the navy primary-action colour instead of the old green accent. */
+  --shadow-focus: 0 0 0 3px rgba(28, 38, 115, 0.45);
+  /* Soft card elevation — the real app's white cards float on the warm/lavender wash with a
+     subtle shadow instead of a border (f000, f009). Used by .card and the floating nav pill. */
+  --shadow-card: 0 1px 2px rgba(30, 15, 15, 0.04), 0 6px 16px rgba(30, 15, 15, 0.07);
+
+  /* ---------- Layout ---------- */
+  /* Mobile-first target viewport (PRD §3 assumptions: mobile-first PWA). */
+  --phone-width: 390px;
+  --phone-height: 844px;
+  --nav-height: 60px;
+  --min-tap: 44px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+}
