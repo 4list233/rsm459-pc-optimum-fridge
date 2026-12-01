@@ -18,6 +18,31 @@ Everyone building their part of the Dec 4 pitch: start with [`PLAN.md`](PLAN.md)
 idea, HMW, run of show, and team roles), then your own file in [`parts/`](parts/) (find your name
 in `parts/`), then [`docs/CONTEXT.md`](docs/CONTEXT.md) for the full merged background.
 
+## Use this repo with your AI assistant
+
+Copy the prompt below into ChatGPT, Claude or Gemini, replace `<YOUR NAME>` with your first name, and it will help you build your part.
+
+```
+I'm <YOUR NAME> on Team 6 (RSM459 Business Design, Loblaw Challenge 2: make No Name relevant to zillennials). Our team repo is https://github.com/4list233/rsm459-pc-optimum-fridge
+
+Read these in order: README.md, PLAN.md, docs/CONTEXT.md, docs/PROF-REQUIREMENTS.md, parts/<my first name, lowercase>.md, then the docs my part file points to (docs/QUOTES.md, docs/DECK-DRAFT.md, docs/HMW-TRACEABILITY.md). If you can't open links, ask me to paste them.
+
+Central idea (stay aligned to this): "PC Optimum Fridge" is a feature inside the PC Optimum app. It logs what Jonathan buys at checkout and estimates when it will spoil (a planning guide, not exact dates). It nudges him at 2 PM to decide dinner early, offers a 15-minute tired-night meal using what's about to spoil plus a No Name "tired-night kit", rewards "Cooked it" with PC Optimum points and a streak, and shows "You saved $X". PC Optimum's assistant suggests dinner but doesn't know what's in your fridge; we're the fridge memory it's missing.
+
+Final HMW (exact): "How might we (Loblaw) empower Juggling Jonathan to use the groceries he bought before they spoil, even on tiring nights when Uber Eats or takeout feels easier, so the deals he scored feel worth it instead of turning into wasted money and guilt?"
+
+Your job: help me turn my part draft into final slides (25 words or fewer of on-slide text) and speaker notes (400 words or fewer per slide) that serve the HMW and our 3-act story (Jonathan and his context → the tired-night conflict → our feature), and hand off cleanly to the next speaker in PLAN.md.
+
+Rules:
+- Use only real quotes from docs/QUOTES.md, in quotation marks with a role label. Never invent quotes, numbers or sources; label illustrative numbers as illustrative.
+- Say "You saved", never "you wasted".
+- Keep the No Name tie-back (the tired-night kit; No Name share of basket).
+- If something conflicts with PLAN.md, flag it instead of changing the plan.
+- Don't include anyone's personal details.
+
+First, summarise my part and what it must achieve in 5 bullets, then ask me what I want to work on.
+```
+
 ## Run it
 
 ```bash
