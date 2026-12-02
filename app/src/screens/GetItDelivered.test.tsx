@@ -76,7 +76,9 @@ describe('Get it delivered screen (Phase 3 mock, build brief item 6)', () => {
       expect(buttons.length).toBeGreaterThan(0);
       return buttons;
     });
-    await user.click(swapButtons[0]);
+    // Thursday's beef taco bowl: on the Class demo dataset its replacement needs new groceries
+    // (swapping Monday only reshuffles meals, so the two lists would name the same items).
+    await user.click(swapButtons[3]);
 
     const after = await waitFor(() => {
       const names = lineNames();

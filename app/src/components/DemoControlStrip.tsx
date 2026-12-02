@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { addDemoDays, jumpTo2PM, jumpTo7PM } from '../lib/demoClock';
-import { resetDemo } from '../lib/reset';
+import { LOADED_PRESET_KEY, resetDemo } from '../lib/reset';
+import { getChosenPreset, setChosenPreset } from '../lib/demoPreset';
+import { db } from '../lib/db';
+import { DEMO_PRESETS, isDemoPresetId } from '../data/seed/presets';
 
 interface DemoControlStripProps {
   onClose: () => void;
@@ -15,6 +19,24 @@ interface DemoControlStripProps {
 export function DemoControlStrip({ onClose }: DemoControlStripProps) {
   const navigate = useNavigate();
   const [resetting, setResetting] = useState(false);
+  const [chosenPreset, setChosenPresetState] = useState(getChosenPreset);
+  // undefined = still loading; null = seeded by a build that had no datasets.
+  const loadedPreset = useLiveQuery(async () => (await db.seedMeta.get(LOADED_PRESET_KEY))?.value ?? null, []);
+  const needsReset = loadedPreset !== undefined && loadedPreset !== chosenPreset;
+
+  // The strip opens at the bottom of the page, partly below the fold on a phone; bring all of
+  // it on screen. (jsdom has no scrollIntoView, hence the optional call.)
+  const stripRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Braces matter: some browsers return a promise here, which React would take as a cleanup.
+    void stripRef.current?.scrollIntoView?.({ block: 'end' });
+  }, []);
+
+  const handleChoosePreset = (value: string) => {
+    if (!isDemoPresetId(value)) throw new Error(`Unknown demo dataset: ${value}`);
+    setChosenPreset(value);
+    setChosenPresetState(value);
+  };
 
   const handleReset = async () => {
     setResetting(true);
@@ -33,7 +55,7 @@ export function DemoControlStrip({ onClose }: DemoControlStripProps) {
   };
 
   return (
-    <div className="demo-control-strip" role="toolbar" aria-label="Demo controls">
+    <div ref={stripRef} className="demo-control-strip" role="toolbar" aria-label="Demo controls">
       <button type="button" onClick={jumpTo2PM}>
         2 PM
       </button>
@@ -46,9 +68,26 @@ export function DemoControlStrip({ onClose }: DemoControlStripProps) {
       <button type="button" className="danger" onClick={handleReset} disabled={resetting}>
         {resetting ? 'Resetting…' : 'Reset demo'}
       </button>
-      <button type="button" className="demo-control-strip-close" onClick={onClose} aria-label="Close demo controls">
-        ×
-      </button>
+      <div className="demo-control-strip-dataset">
+        <label>
+          Dataset{' '}
+          <select
+            value={chosenPreset}
+            disabled={resetting}
+            onChange={(event) => handleChoosePreset(event.target.value)}
+          >
+            {DEMO_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {needsReset && <span role="status">Tap Reset demo to load</span>}
+        <button type="button" className="demo-control-strip-close" onClick={onClose} aria-label="Close demo controls">
+          ×
+        </button>
+      </div>
     </div>
   );
 }

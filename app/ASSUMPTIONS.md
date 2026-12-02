@@ -640,3 +640,21 @@ the regression coverage; `SHELL-SPEC.md` (new, finding #7) is the shell's own sp
   shell restyle" section above) is now actually removed via `git rm`, not merely left inert —
   the sandbox constraint that previously blocked deleting it no longer applies in this
   worktree. It had no dedicated test file to remove alongside it.
+
+## Demo datasets (Dec 2 2026)
+
+- **[DEMO] Three datasets, one seed builder.** `src/data/seed/presets.ts` transforms
+  `buildSeedData()`; `src/lib/demoPreset.ts` remembers the choice. Picking does nothing until Reset,
+  so a stray tap cannot wipe a live demo. All three keep the Dec 4, 9 AM anchor.
+- **[DEMO] Class demo ages are picked for the skit**, so 7 PM gives Beef taco bowl and the next 2 PM
+  gives Spinach & egg stir-fry. Change `CLASS_DEMO_TRIPS`; `presets.test.ts` pins the outcome.
+- **[DATA] Class demo leaves out bread and frozen chicken strips**, or the shopping list would be
+  empty at the end. The one egg carton is 18 days old so that eggs count as "soon".
+- **[DATA] Class demo starts with no December meals**, so the recap counts only what was cooked on
+  stage and "Cooked it" awards exactly 500. Lived-in week has the fuller totals.
+- **[DATA] Lived-in week's meals and prices are invented**, using the catalog's illustrative prices.
+  It is set to "Lunch and dinner" because its history includes a lunch.
+- **[UX] First run keeps two items instead of an empty fridge**, per the brief ("near-empty"). Its
+  staples are all in stock: an empty staple table would be refilled on reload.
+- **[UX] The 2 PM banner is silent from 7 PM** (`TONIGHT_AUTO_TIRED_NIGHT_HOUR`), when the app is in
+  tired-night mode and may suggest a different meal. This replaces "2 PM or later" above.

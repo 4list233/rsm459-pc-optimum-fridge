@@ -68,7 +68,7 @@ describe('Fridge screen (F2 / F6)', () => {
     // useInventory() is a live query — wait for the first (async) resolution before asserting.
     await screen.findByText('Rice');
     const riceNamesBefore = Array.from(container.querySelectorAll('.fridge-card-name')).map((el) => el.textContent);
-    expect(riceNamesBefore[0]).not.toBe('Rice'); // Rice (365+ day shelf life) starts near the back
+    expect(riceNamesBefore.indexOf('Rice')).toBeGreaterThan(8); // Rice (365+ day shelf life) starts near the back
 
     const riceButton = screen.getByText('Rice').closest('button');
     expect(riceButton).not.toBeNull();
@@ -78,7 +78,8 @@ describe('Fridge screen (F2 / F6)', () => {
     // The live query re-renders asynchronously once the override write lands.
     await waitFor(() => {
       const names = Array.from(container.querySelectorAll('.fridge-card-name')).map((el) => el.textContent);
-      expect(names[0]).toBe('Rice');
+      // Ties with the Class demo dataset's chicken and beef, whose estimate is also 1 day away.
+      expect(names.slice(0, 3)).toContain('Rice');
     });
   });
 });

@@ -5,6 +5,7 @@ import { useResetGeneration } from './useResetGeneration';
 import { suggestTonightsMeal } from '../logic/recommendation';
 import { torontoDateKey } from '../logic/dateMath';
 import { getUrgencyLevel } from '../logic/spoilage';
+import { TONIGHT_AUTO_TIRED_NIGHT_HOUR } from '../logic/constants';
 
 /** F3 build brief item 5: fires once the demo clock reads 2 PM or later — same local-hour convention demoClock.ts's jumpTo2PM/jumpTo7PM already use (the app assumes the presenting machine's own clock is Toronto time). */
 const TWO_PM_HOUR = 14;
@@ -21,7 +22,7 @@ export interface UseTonightNotificationResult {
 
 /**
  * Fires an in-app "push notification" once per Toronto calendar day, whenever the demo
- * clock reads 2 PM or later while nothing is locked/completed yet for today — see
+ * clock reads between 2 PM and 7 PM while nothing is locked/completed yet for today — see
  * ASSUMPTIONS.md for why this is in-memory (not persisted) and re-arms on a page reload.
  */
 export function useTonightNotification(): UseTonightNotificationResult {
@@ -68,6 +69,9 @@ export function useTonightNotification(): UseTonightNotificationResult {
     // reload now reliably re-notifies whenever the clock is already at/after 2 PM, not only
     // when the reload happens to land below 14 first).
     if (hour < TWO_PM_HOUR) return; // not yet 2 PM today
+    // From 7 PM the app is in tired-night mode, whose pick can be a different recipe: a late
+    // "2 PM" nudge would contradict the AI/Tonight answer (and pop up early in demo beat 3).
+    if (hour >= TONIGHT_AUTO_TIRED_NIGHT_HOUR) return;
     if (notifiedDateRef.current === todayKey) return; // already notified today
     if (!user) return;
 

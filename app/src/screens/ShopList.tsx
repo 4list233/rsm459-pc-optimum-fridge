@@ -112,7 +112,11 @@ export function ShopList() {
 
       <h3>Your list</h3>
       {ranOutItems.length === 0 ? (
-        <p className="shop-list-empty">Nothing's run out yet — your fridge is stocked.</p>
+        <p className="shop-list-empty">
+          {trackedItems.length === 0
+            ? 'No regulars yet. Check out a few groceries and the ones you buy often will show up here.'
+            : "Nothing's run out yet — your fridge is stocked."}
+        </p>
       ) : (
         <ul className="shop-list-items">
           {ranOutItems.map((entry) => {

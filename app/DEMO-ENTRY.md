@@ -50,3 +50,31 @@ skit + fridge glance (beats 1–2) are done.
 If the AI entry misfires on stage for any reason, tap "My Fridge" on Home directly (step 2)
 and open straight to the Fridge list / Tonight tab — the rest of the script is unaffected
 either way, picking back up at beat 4 (Cooked it).
+
+## Choosing a demo dataset
+
+1. Triple-tap the footer ("Concept prototype — Team 6, RSM459") to open the demo strip.
+2. Pick a **Dataset**. Nothing changes yet; the strip says "Tap Reset demo to load".
+3. Tap **Reset demo**. It loads that dataset, sets the clock to Fri Dec 4, 9 AM and opens Home.
+
+The choice is remembered on that device, so later Resets (including Settings and Debug) reload the
+same dataset. **Before the class run, check the picker says Class demo, then tap Reset demo.** A
+phone that used an older build needs one Reset to load it.
+
+| Dataset | What it shows | Use it for |
+|---|---|---|
+| **Class demo** (default) | 16 groceries of different ages, 7 to use soon; 5,000 points, streak 1; no December meals yet | The live run |
+| **Lived-in week** | 4 December meals, 6-day streak, $49.59 saved and $47.40 vs takeout, full habits, 5 restocks, 2 frozen items | Q&A on habits, savings or the shopping list |
+| **First run** | New member: milk and eggs only, 0 points, no history; empty Tonight, Savings and Shop list | Q&A on new users |
+
+Class demo, beat by beat (the same with or without the skit's scans):
+
+- **Reset:** Home shows 5,000 points and "7 items to use soon".
+- **Fridge:** ground beef and chicken on top, "use within ~2 days".
+- **7 PM:** the AI picks **Beef taco bowl** (15 min, 3 steps). Cooked it: **+500 pts**, 1-day streak.
+- **+1 day, then 2 PM:** the banner offers **Spinach & egg stir-fry** (12 min). "+1 day" alone shows
+  nothing, because the clock is still at 7 PM.
+- **Savings:** **$14.47** saved, **$7.53** vs takeout.
+- **Shop list:** spinach and bell pepper flags; bread and chicken strips ("Kit restock") on the list.
+
+All figures are mock and illustrative. Every feature is listed in `FEATURES.md`.

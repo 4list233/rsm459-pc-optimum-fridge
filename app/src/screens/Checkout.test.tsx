@@ -66,10 +66,11 @@ describe('Checkout tap-to-add fallback (F1)', () => {
     // One from the seed's today's-checkout basket, one from the tap-to-add above.
     expect(names).toHaveLength(2);
 
-    // Chicken breast (2-3 day shelf life) is among the shortest-shelf-life seeded items, so
-    // it must sort to the very front of the soonest-to-spoil list (PRD §8.4).
-    const firstCardName = container.querySelector('.fridge-card-name');
-    expect(['Chicken breast', 'Ground beef']).toContain(firstCardName?.textContent);
+    // Yesterday's chicken and beef lead, then the 2-day tie the fresh chicken (2-3 day shelf
+    // life) joins, ahead of everything that keeps longer (PRD §8.4).
+    const order = Array.from(container.querySelectorAll('.fridge-card-name')).map((el) => el.textContent);
+    expect(order.slice(0, 2).sort()).toEqual(['Chicken breast', 'Ground beef']);
+    expect(order.slice(2, 6).sort()).toEqual(['Bananas', 'Chicken breast', 'Spinach', 'Tomatoes']);
   });
 });
 
