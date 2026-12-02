@@ -77,9 +77,17 @@ Close the HMW slide with "everything from here forward answers one of these four
 hands straight into Forest's positioning "aha" slide — the first slide that explicitly starts
 answering clause by clause.
 
+## Prototype UI polish (your other job)
+
+You volunteered to polish the prototype's look. The full brief — what's wrong, what the real
+PC Optimum app's layout looks like, a per-screen checklist, the git workflow and a paste-ready
+prompt for your AI assistant — is in [`parts/rex-ui-polish.md`](rex-ui-polish.md). Deadline:
+PR open and green by Thursday Dec 3 evening.
+
 ## Checklist before Thursday
 
 - [ ] Pick the creative title and post it in WhatsApp.
+- [ ] Prototype UI polish: open the `ui-polish` PR per `parts/rex-ui-polish.md` (Thu evening).
 - [ ] Assemble the shared presentation deck from everyone's `parts/<name>.md` drafts (you
       volunteered to own this on Dec 1 — see `PLAN.md`'s "two deliverables" section).
 - [ ] Confirm the HMW wording on your slide matches `PLAN.md` exactly, word for word.
