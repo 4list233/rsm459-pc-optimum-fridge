@@ -10,6 +10,8 @@ test('Card, Cart, the other AI cards and the decorative input all respond', asyn
   await expect(page.getByText('Jonathan')).toBeVisible();
   await expect(page.locator('.scan-card-points-value')).toHaveText('5,000');
   await page.getByRole('link', { name: 'Cart', exact: true }).click();
+  await expect(page.getByText('Your local Loblaws — concept mock')).toBeVisible();
+  await expect(page.getByText(/Bayview/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Start Shopping' }).click();
   await expect(page.getByText(/this prototype only builds out My Fridge/)).toBeVisible();
 
@@ -61,6 +63,7 @@ test('Settings, the debug view, the sticker sheet and old URLs work', async ({ p
 
   await page.goto('/#/stickers');
   await expect(page.locator('.sticker')).toHaveCount(18);
+  await expect(page.locator('.stickers-page')).toContainText('Concept prototype — Team 6, RSM459');
 
   for (const path of ['checkout', 'tonight', 'shop-list', 'next-week', 'delivery', 'savings', 'settings']) {
     await page.goto(`/#/${path}`);

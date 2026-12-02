@@ -52,16 +52,20 @@ Timings are per sub-beat, in seconds; each beat's total matches `PLAN.md` / `MVP
 |---|---|---|---|---|---|
 | 1a | Vlad | "Friday, 5:30. Jonathan's at No Frills, and he has a plan: cook this weekend." | Forest taps the **My Fridge** card, then **Scan receipt**. | Home → My Fridge → Checkout: "Till · No Frills · 0 scanned", live camera. | 8 |
 | 1b | Forest (as Jonathan) | *(grinning, holding the phone up to the board)* "Score. No Name spinach, 40% off." | Vlad holds the **Spinach** sticky note to the camera; Forest holds the phone steady until the beep. | Beep; toast slides in: "Spinach — $3.49 · No Name"; "1 scanned". | 12 |
-| 1c | Vlad | "Every item he scans at the till is logged to his PC Optimum profile — the same card he's already tapping. No new app. No typing." | Vlad swaps to **Ground beef**; Forest scans it. | Toast: "Ground beef — $7.49 · No Name"; "2 scanned". | 12 |
+| 1c | Vlad | "Every item he scans at the till is logged to his PC Optimum profile — the same card he's already tapping. No new app. No typing." | Vlad swaps to **Eggs (dozen)**; Forest scans it. | Toast: "Eggs (dozen) — $4.29 · No Name"; "2 scanned". | 12 |
 | 1d | Vlad | "And each one gets an estimate — not an exact date — of how long it's got." | Vlad holds **Tortillas**; Forest scans it. *(Optional — the first thing to cut if beat 1 runs long.)* | Toast: "Tortillas — $3.49 · No Name"; "3 scanned". | 10 |
-| 1e | Vlad | "The rest of the basket came in the same way — eighteen items, one tap at the till." | Forest taps **Finish checkout**, then **Go to Fridge**. | Receipt: "3 items logged to My Fridge", then the Fridge. | 10 |
+| 1e | Vlad | "The rest of the basket came in the same way — sixteen items already tracked, plus these three." | Forest taps **Finish checkout**, then **Go to Fridge**. | Receipt: "3 items logged to My Fridge", then the Fridge. | 10 |
 | 1f | — | *(breath — let the Fridge render; Forest turns the phone to the room)* | — | "Your Fridge". | 8 |
+
+> Reset gives **16** fridge rows; spinach + eggs gives **18**, or **19** with optional tortillas.
+> If cutting 1d, say "plus these two" in 1e and the receipt reads "2 items logged".
+> Points conversion on Home: **10,000 points = $10** (5,000 = $5 equivalent; minimum redemption 10,000).
 
 ### Beat 2 — Fridge glance · Act 1 → 2 turn · **20 s**
 
 | # | Who | Says | Does on phone | Screen shows | s |
 |---|---|---|---|---|---|
-| 2a | Vlad | "And notice — he didn't have to sort anything. It's already soonest-to-spoil first. Ground beef and chicken at the top: use within about two days. Spinach, four to six. A planning guide, not a promise — and if it looks off, he can fix it himself." | Forest holds the screen steady. **No scrolling.** | Fridge list sorted soonest-first; "soon" colour band on the top rows; ranges read "use within ~2 days", never a date. | 20 |
+| 2a | Vlad | "And notice — he didn't have to sort anything. It's already soonest-to-spoil first. Ground beef and chicken at the top: use within about two days. The spinach we just scanned, about five days. A planning guide, not a promise — and if it looks off, he can fix it himself." | Forest holds the screen steady. **No scrolling.** | Fridge list sorted soonest-first; "soon" colour band on the top rows; ranges read "use within ~2 days", never a date. | 20 |
 
 ### Beat 3 — The 7 PM tired moment · Act 2, conflict peaks · **65 s**
 
@@ -70,13 +74,11 @@ Timings are per sub-beat, in seconds; each beat's total matches `PLAN.md` / `MVP
 | 3a | Vlad / Forest (as Jonathan) | Vlad: "Fast-forward. Friday, 7 PM." Forest *(slumping, backpack-shrug)*: "Shift ran late. Again." | Forest triple-taps the footer, taps **7 PM**, taps **×** to close the strip, then the round back button to **Home**. | Demo strip flashes, closes; PC Optimum Home: points card, "My Fridge — N items to use soon". | 10 |
 | 3b | Forest (as Jonathan) → Vlad | Forest *(thumb hovering)*: "Cooking? …Not tonight." Vlad: "This is the moment every deal dies. Takeout is one tap away. But tonight he opens PC Optimum instead." | Forest keeps the thumb hovering over the bottom bar for a beat. | Home. | 12 |
 | 3c | Vlad | "PC Optimum's assistant already offers dinner ideas. Ours adds one card." | Forest taps the round **AI** button. | AI assistant: "How can I help you today?" — the three real cards plus the highlighted **"Use up my fridge tonight"**. | 10 |
-| 3d | Vlad | "It checks what he actually bought, counts what's about to turn, and finds a fifteen-minute meal. That's the thing the real assistant can't do." | Forest taps **Use up my fridge tonight**. | "Thinking…" checklist: Checking your fridge → "N items estimated to need using within ~3 days" → Finding 15-minute meals; then the answer card naming **[RECIPE]** with **View in Tonight**. | 15 |
-| 3e | Forest (as Jonathan) → Vlad | Forest *(reading)*: "**[RECIPE]**. Fifteen minutes. Three steps." Vlad: "Fresh things that are about to turn, plus the No Name tired-night kit — freezer and pantry staples he already has. Assemble, don't cook." | Forest taps **View in Tonight**. | My Fridge → Tonight, tired-night pick: ≤15 min, ≤3 steps, ingredients with kit items tagged. | 18 |
+| 3d | Vlad | "It checks what he actually bought, counts what's about to turn, and finds a fifteen-minute meal. That's the thing the real assistant can't do." | Forest taps **Use up my fridge tonight**. | "Thinking…" checklist: Checking your fridge → "N items estimated to need using within ~3 days" → Finding 15-minute meals; then the answer card naming **Beef taco bowl** with **View in Tonight**. | 15 |
+| 3e | Forest (as Jonathan) → Vlad | Forest *(reading)*: "**Beef taco bowl**. Fifteen minutes. Three steps." Vlad: "Fresh things that are about to turn, plus the No Name tired-night kit — freezer and pantry staples he already has. Assemble, don't cook." | Forest taps **View in Tonight**. | My Fridge → Tonight, tired-night pick: ≤15 min, ≤3 steps, ingredients with kit items tagged. | 18 |
 
-> **[RECIPE]** is whichever meal the ranker picks from the Class demo preset at 7 PM (on the
-> original seed only the kit-item meals qualify — the tired-night rule counts kit items and items
-> within ~3 days). **Confirm the exact name at Thursday's rehearsal and write it in here**; the AI
-> card and Tonight always name the same recipe (`app/e2e/ai-entry.spec.ts`).
+> Class demo picks **Beef taco bowl** at 7 PM and **Spinach & egg stir-fry** the next day
+> at 2 PM, with these scans (covered by `app/e2e/datasets.spec.ts`).
 
 ### Beat 4 — Cooked it · Act 3, resolution begins · **30 s**
 
@@ -92,7 +94,7 @@ Timings are per sub-beat, in seconds; each beat's total matches `PLAN.md` / `MVP
 |---|---|---|---|---|---|
 | 5a | Vlad | "Next day, 2 PM — before he's even thought about dinner —" | Forest triple-taps the footer, taps **+1 day**, then **2 PM**, then **×**. | Demo strip; clock jumps. | 10 |
 | 5b | Vlad → Forest (as Jonathan) | Vlad: "— the app already has an answer." Forest *(in a lecture, glancing down)*: "Oh — right. Dinner." | *(wait for it — don't tap early)* | Push-style banner slides in: **"PC Optimum"** + tonight's suggestion, built from a soon-to-spoil item. | 12 |
-| 5c | Vlad | "One tap. The decision happens at two, when he still has energy — so seven PM isn't a negotiation any more." | Forest taps the banner body → Tonight. If the screen is still in **Tired tonight?** mode, tap **Tonight's meal** first. Tap **Lock it in**. | Tonight: "Locked in for tonight: **[RECIPE 2]**". | 15 |
+| 5c | Vlad | "One tap. The decision happens at two, when he still has energy — so seven PM isn't a negotiation any more." | Forest taps the banner body → Tonight. If the screen is still in **Tired tonight?** mode, tap **Tonight's meal** first. Tap **Lock it in**. | Tonight: "Locked in for tonight: **Spinach & egg stir-fry**". | 15 |
 | 5d | Vlad | "Not feeling it? 'Not tonight' reshuffles — and it never pitches the same meal twice." | *(Not clicked.)* | Locked-in card. | 13 |
 
 ### Beat 6 — The payoff · Act 3, close · **70 s**
@@ -126,7 +128,7 @@ demo starts, and the demo delivers panel 4.
 |---|---|---|---|
 | 1 — checkout delight | 1b | "Score. No Name spinach, 40% off." | Grin, eyebrows up, phone held up like a trophy. |
 | 2 — 7 PM slump | 3a–3b | "Shift ran late. Again." / "Cooking? …Not tonight." | Shoulders drop, one-shoulder backpack shrug, thumb hovering over the phone. |
-| 3 — the guilt (averted) | 4a–4b | "Okay." | The wince the comic shows *doesn't* happen — a small smile instead, because the spinach got used. Don't play it big. |
+| 3 — the guilt (averted) | 4a–4b | "Okay." | The wince the comic shows *doesn't* happen — a small smile instead, because the ground beef got used. Don't play it big. |
 | 4 — quiet satisfaction | 6a | "Okay. That deal actually counted for something." | Relaxed, feet-up energy; quiet, not triumphant. |
 
 Keep every Jonathan line under eight words. Vlad carries the explanation; Jonathan carries the
@@ -143,15 +145,15 @@ scans), stick each QR on a 3×3-inch sticky note, and write the item name in thi
 
 | On the board (6 visible) | Scanned live? | Why this item |
 |---|---|---|
-| **Spinach** (No Name, $3.49, 4–6 days) | **Yes — 1b** | Persona comic panel 1; the Shop list flag in 6b ("bought spinach 3 times"). |
-| **Ground beef** (No Name, $7.49, 2–3 days) | **Yes — 1c** | Shortest shelf life → sits at the top of the Fridge in beat 2 and drives "use it tonight". |
+| **Spinach** (No Name, $3.49, shows ~5 days when scanned) | **Yes — 1b** | Persona comic panel 1; the Shop list flag in 6b ("bought spinach 3 times"). |
+| **Ground beef** (No Name, $7.49, 2–3 days) | No | Already seeded; the older pack drives dinner and is fully used in beat 4. |
 | **Tortillas** (No Name, $3.49, 7–10 days) | **Yes — 1d (optional)** | Third beep gives the rhythm; cut first if beat 1 runs long. |
 | Tomatoes ($3.49, 5–7 days) | No | Dressing — rounds out a believable basket (beef taco bowl). |
-| Eggs (dozen) (No Name, $4.29, 21–28 days) | No | Dressing; also the Q&A example of an item the Shop list does *not* flag. |
+| **Eggs (dozen)** (No Name, $4.29, 21–28 days) | **Yes — 1c** | Second beep; also the Q&A example of an item the Shop list does *not* flag. |
 | Rice (No Name, kit, 365+ days) | No | A visible No Name tired-night-kit item for Vlad to point at in 3e if asked. |
 
 Keep the other 12 printed stickers in a folder as spares (any of the 18 scans). Everything scanned
-is **in addition to** the seeded basket — the seed already holds one of each of the 18, so a scanned
+is **in addition to** the seeded basket — Class demo starts with 16 active rows, so a scanned
 spinach shows as a second spinach row in the Fridge; Vlad's 1e line ("the rest of the basket came in
 the same way") covers it.
 
@@ -197,7 +199,7 @@ hard 10:00 cap). Cut in this order; nothing below the line changes the story:
 
 1. **Drop 1d** (the third sticker) — saves 10 s.
 2. **Collapse 1b–1d into tap-to-add** (no camera): Forest taps **+ Add manually** and taps Spinach and
-   Ground beef in the grid; Vlad says the same lines — saves ~30 s and all camera risk.
+   Eggs in the grid; Vlad says the same lines — saves ~30 s and all camera risk.
 3. **Drop 5d and 4c** (the two spoken asides) — saves 21 s.
 4. **Skip 6b** (Shop list glance) — saves 20 s; Vlad folds one sentence into 6a: "and it even flags
    what he didn't finish last time."
@@ -222,7 +224,7 @@ more than one try.
 
 | Failure | Recovery action | Line (Vlad, unless noted) |
 |---|---|---|
-| **Camera won't start / won't scan** (beat 1) | Forest taps **+ Add manually** (or long-presses the "Till · No Frills" header) and taps Spinach / Ground beef in the grid — same beep, same toast. | "Same till, different lane — a self-checkout tap does the same thing." |
+| **Camera won't start / won't scan** (beat 1) | Forest taps **+ Add manually** (or long-presses the "Till · No Frills" header) and taps Spinach / Eggs in the grid — same beep, same toast. | "Same till, different lane — a self-checkout tap does the same thing." |
 | **"Camera needs HTTPS" message** | Same as above: tap-to-add. Don't fix the URL live. | *(no line needed — the grid is already on screen)* |
 | **AI assistant misfires** (beat 3) | Forest goes back to Home, taps the **My Fridge** card, then **Tonight** in the sub-nav — same tired-night pick, continue at 3e. | "He can also walk straight in from the My Fridge card — same place." |
 | **2 PM banner doesn't appear** (beat 5) | Wait 3 s; if nothing, Forest taps My Fridge → **Tonight** directly and locks in. | "At 2 PM that lands as a push — here's what's behind it." |
@@ -240,7 +242,7 @@ more than one try.
 - [ ] Confirm **Vlad is co-presenting** and which lines are his; if not, re-assign every "Vlad" line to Forest and tape the board to the lectern.
 - [ ] Confirm the **laptop operator** (Rex, TBC) and rehearse the two switches (slide 8 → phone, 6c → slide 9) with the real clicker/laptop.
 - [ ] Run the full demo **three times, timed, on the real phone, mirrored**, from Reset on the Class demo preset. Target 4:55; write the real times next to each beat.
-- [ ] Write in **[RECIPE]** (3d/3e) and **[RECIPE 2]** (5c) from what the Class demo preset actually picks; confirm the AI card and Tonight name the same meal.
+- [ ] Confirm **Beef taco bowl** (3d/3e) and **Spinach & egg stir-fry** (5c) on the presenting phone; automated Class demo checks cover both.
 - [ ] Confirm **Reset** restores the exact starting state every time (same Fridge order, same points pill on Home).
 - [ ] Scan all three stickers under the **room's lighting** (fluorescent glare matters) at ~20 cm; confirm the tap-to-add fallback works too.
 - [ ] Rehearse the **tap-to-add cut** (§7 item 2) and the **30-second version** once each, timed.

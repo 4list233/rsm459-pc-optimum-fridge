@@ -154,7 +154,7 @@ export function describeWillFinishBeforeSpoils(
   }
   const rounded = Math.round(historicalAvgDaysToCheckIn);
   const verdict = historicalAvgDaysToCheckIn <= shelfLife.max_shelf_life_days ? 'likely in time' : 'cutting it close';
-  return `You usually get to ${category.toLowerCase()} in ~${rounded} days — this one keeps for ~${shelfLife.max_shelf_life_days} days (${verdict}).`;
+  return `You usually get to ${category.toLowerCase()} in ~${rounded} day${rounded === 1 ? '' : 's'} — this one keeps for ~${shelfLife.max_shelf_life_days} day${shelfLife.max_shelf_life_days === 1 ? '' : 's'} (${verdict}).`;
 }
 
 /**

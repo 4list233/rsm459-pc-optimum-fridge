@@ -309,3 +309,8 @@ describe('buildCategoryCheckInRecords (feeds "will you finish it" with real purc
     expect(records).toHaveLength(0);
   });
 });
+
+ it('uses singular for one day and plural for multiple days', () => {
+   expect(describeWillFinishBeforeSpoils('Produce', shelfLifeBySku.spinach, 1)).toContain('~1 day —');
+   expect(describeWillFinishBeforeSpoils('Produce', shelfLifeBySku.spinach, 2)).toContain('~2 days —');
+ });

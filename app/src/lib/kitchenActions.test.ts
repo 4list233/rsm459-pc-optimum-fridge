@@ -103,6 +103,8 @@ describe('cookRecipe (src/lib/kitchenActions.ts)', () => {
     const result = await cookRecipe(RECIPE, INGREDIENTS, NOW, null);
 
     expect(result.consumedItemIds).toEqual(['inv-exact']);
+    expect(result.checkIn.plan_id).not.toBeNull();
+    expect(await db.plans.get(result.checkIn.plan_id!)).toMatchObject({ recipe_id: RECIPE.id, status: 'completed', plan_date: '2026-12-04' });
     const after = await db.inventoryItems.get('inv-exact');
     expect(after?.quantity).toBe(0);
     expect(after?.status).toBe('cooked');

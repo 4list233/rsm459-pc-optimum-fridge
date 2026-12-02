@@ -46,6 +46,7 @@ export function Stickers() {
 
   return (
     <div className="stickers-page">
+      <p>Concept prototype — Team 6, RSM459</p>
       <p className="stickers-page-note">
         Print this page (each sticker is sized to fit a sticky note). Scan with the Checkout screen's camera,
         or use its tap-to-add grid if printing isn't available.

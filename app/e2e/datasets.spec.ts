@@ -48,11 +48,12 @@ test('Class demo: beats 0-5 in the agreed order, with no dead ends', async ({ pa
   await expect(page.locator(ACTIVE_CARD)).toHaveCount(16);
   await page.getByRole('link', { name: 'Scan receipt' }).click();
   await page.getByRole('button', { name: /^Spinach/ }).click();
-  await page.getByRole('button', { name: /^Ground beef/ }).click();
+  await page.getByRole('button', { name: /^Eggs/ }).click();
   await page.getByRole('button', { name: /^Tortillas/ }).click();
   await expect(page.getByText('3 scanned')).toBeVisible();
   await page.getByRole('button', { name: 'Finish checkout' }).click();
   await expect(page.getByText('3 items logged to My Fridge')).toBeVisible();
+  await expect(page.getByText('Illustrative prices and deals — not real Loblaw data.')).toBeVisible();
   await page.getByRole('button', { name: 'Go to Fridge' }).click();
 
   // Beat 2: fridge glance, soonest to spoil first.
@@ -60,6 +61,7 @@ test('Class demo: beats 0-5 in the agreed order, with no dead ends', async ({ pa
   await expect(page.locator(ACTIVE_CARD, { hasText: 'Spinach' })).toHaveCount(2);
   const ranges = await page.locator('.fridge-card-range').allTextContents();
   expect(ranges.slice(0, 2)).toEqual(['use within ~2 days', 'use within ~2 days']);
+  await expect(page.locator('.fridge-card', { hasText: 'Spinach' }).filter({ hasText: 'use within ~5 days' })).toHaveCount(1);
   const days = ranges.map((t) => Number(t.match(/~(\d+)/)![1]));
   expect(days).toEqual([...days].sort((a, b) => a - b));
 
@@ -80,6 +82,10 @@ test('Class demo: beats 0-5 in the agreed order, with no dead ends', async ({ pa
   await page.getByRole('button', { name: 'Cooked it' }).click();
   await expect(page.getByText('+500 pts')).toBeVisible();
   await page.getByRole('button', { name: 'Nice!' }).click();
+  await expect(page.locator('.tonight-locked-card')).toContainText('Beef taco bowl · cooked');
+  await expect(page.locator('.recipe-card')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Fridge', exact: true }).click();
+  await expect(page.locator(ACTIVE_CARD, { hasText: 'Ground beef' })).toHaveCount(0);
 
   // Beat 4: next day. "+1 day" alone (still 7 PM) is quiet; 2 PM fires the banner.
   await jump(page, '+1 day');

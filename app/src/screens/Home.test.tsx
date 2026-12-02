@@ -64,7 +64,16 @@ describe('Home (app-shell restyle)', () => {
     expect(streak).toHaveTextContent(`Streak ${user.streak_count}`);
   });
 
-  it('shows the illustrative offers carousel', async () => {
+  it('uses the real redemption rate and shows half progress toward 10,000 from 5,000', async () => {
+    render(<MemoryRouter><Home /></MemoryRouter>);
+    expect(await screen.findByText('$5.00 Redeemable Value')).toBeInTheDocument();
+    const progress = screen.getByRole('progressbar');
+    expect(progress).toHaveAttribute('aria-valuemax', '10000');
+    expect(progress).toHaveAttribute('aria-valuenow', '5000');
+    expect(progress.firstElementChild).toHaveStyle({ width: '50%' });
+  });
+
+  it('shows the illustrative offers carousel' , async () => {
     render(
       <MemoryRouter>
         <Home />

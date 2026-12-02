@@ -517,10 +517,9 @@ on-stage opening path. Every assumption below was made without a further owner c
   (its brand colour) are both already spoken for. `--color-danger` reuses `--color-brand`
   rather than inventing a third, visually-similar red — the reference frames don't separate
   "alert red" from "brand red" either.
-- **[DATA] Home's "points to next goal" milestone is this app's own invention** — the next
-  round 1,000-point step above the seeded balance (`Home.tsx`'s `GOAL_STEP`), not a real PC
-  Optimum redemption tier. Same for "$ Redeemable Value" (`REDEEMABLE_PER_POINT = $0.01/pt`,
-  an illustrative made-up rate). Both are purely cosmetic — no logic elsewhere reads them.
+- **[DATA] Home uses PC Optimum's redemption rate: 10,000 points = $10** ($0.001/pt).
+  The goal is the next 10,000-point tier; progress measures the balance toward that tier.
+  The displayed equivalent value does not waive the minimum 10,000-point redemption.
 - **[DATA] Home's offers carousel reuses the real seeded weekly flyer** (`useFlyerDeals()` +
   `FULL_CATALOG_ITEMS_BY_SKU`, the same data Next-week's grocery list already uses) rather
   than inventing separate copy — the three soonest-ending deals, with the same "Illustrative

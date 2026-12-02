@@ -51,22 +51,15 @@ numbers "Cooked it" separately, so its beats 4/5/6 are 3/4/5 here.
 - Shop list told a new member with nothing tracked that "your fridge is stocked".
 - The demo strip opened partly below the fold on a phone. It now scrolls into view.
 
-## Broken or half-built, not changed
+## Pre-demo fixes
 
-**Worth deciding before Dec 4**
+ Home uses 10,000 points = $10 and a 10,000-point goal (50% at Reset).
+Checkout and stickers carry their required illustrative/concept labels; checkout explains camera
+fallback only once. Cart uses a generic concept store. Shop list pluralizes day/days. Direct
+7 PM cooks now record a completed plan atomically, so Tonight stops suggesting after Cooked it.
+The skit scans spinach, eggs and optionally tortillas (18/19 total rows), not extra ground beef.
 
-1. **Redeemable value looks 10× too high.** Home shows 5,000 points as $50.00 (`REDEEMABLE_PER_POINT`
-   in `Home.tsx`). PC Optimum's commonly advertised rate is 10,000 points for $10, so classmates
-   may notice. It is illustrative by design; the team should choose.
-2. **Skit line 4b says the ground beef is gone.** The skit also scans ground beef, and cooking uses
-   the older pack, so the scanned one is still in the fridge. Change the line or scan something else.
-3. **Skit lines 1e and 2a.** The fridge holds 16 items before scanning (18 after two scans, 19 after
-   three), and scanned spinach reads "~5 days", not "four to six".
-4. **Cart shows a real-looking store name and street address** (`CartScreen.tsx`).
-5. **Checkout shows prices without the "Illustrative prices and deals" label**, and the sticker sheet
-   has no concept label.
-
-**Half-built**
+## Half-built, not changed
 
 6. There is no onboarding flow. First run shows empty states only.
 7. "Lunch and dinner" saves but changes nothing: every suggestion asks for dinner.

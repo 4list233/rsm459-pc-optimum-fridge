@@ -51,6 +51,8 @@ describe('Checkout tap-to-add fallback (F1)', () => {
 
     // Camera rejected -> the fallback grid shows automatically (no camera available).
     const chickenBreastButton = await screen.findByRole('button', { name: /Chicken breast/i });
+    expect(screen.getAllByText("The camera couldn't start — add items below instead.")).toHaveLength(1);
+    expect(screen.getByText('Illustrative prices and deals — not real Loblaw data.')).toBeInTheDocument();
     await user.click(chickenBreastButton);
 
     // The receipt count updates immediately (same add path as a real scan).
