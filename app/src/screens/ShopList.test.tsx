@@ -42,6 +42,13 @@ describe('Smart Shopping List screen (F8)', () => {
     });
   });
 
+  it('does not call the fridge "stocked" for a new member with no regulars yet', async () => {
+    await db.shoppingListItems.clear();
+    render(<ShopList />);
+    expect(await screen.findByText(/No regulars yet/i)).toBeInTheDocument();
+    expect(screen.queryByText(/your fridge is stocked/i)).not.toBeInTheDocument();
+  });
+
   it('flags bell peppers too (a second flagged sku, per MVP-SCOPE.md §4)', async () => {
     render(<ShopList />);
     expect(await screen.findByText(/You bought bell peppers/i)).toBeInTheDocument();

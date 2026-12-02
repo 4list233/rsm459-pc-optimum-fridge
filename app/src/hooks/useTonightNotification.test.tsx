@@ -98,6 +98,23 @@ describe('useTonightNotification (day-3 fix: fire on "at/after 2 PM", not only o
     expect(result.current.notification).toBeNull();
   });
 
+  it('stays quiet from 7 PM (tired-night mode), then fires at 2 PM after "+1 day" (demo beats 3-4)', async () => {
+    const day = getNow();
+    setNow(atHour(day, 19));
+    const { result } = renderHook(() => useTonightNotification());
+    await flushLiveQueries();
+    expect(result.current.notification).toBeNull();
+
+    const nextDay = new Date(day);
+    nextDay.setDate(nextDay.getDate() + 1);
+    act(() => setNow(atHour(nextDay, 19)));
+    await flushLiveQueries();
+    expect(result.current.notification).toBeNull();
+
+    act(() => setNow(atHour(nextDay, 14)));
+    await waitFor(() => expect(result.current.notification).not.toBeNull());
+  });
+
   it('does not fire when a plan is already locked for today', async () => {
     const now = atHour(getNow(), 15);
     const user = (await db.users.toArray())[0];

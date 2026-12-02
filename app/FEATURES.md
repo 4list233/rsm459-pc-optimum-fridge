@@ -1,0 +1,75 @@
+# Feature inventory
+
+Checked on branch `demo-datasets`, Dec 2 2026, by the unit and Playwright suites in a desktop
+Chromium (390×844, Toronto time). **Not checked:** a real iPhone, its camera, or audio.
+
+Beats are the agreed class-demo order: 0 Reset, 1 checkout, 2 fridge glance, 3 the 7 PM moment
+through "Cooked it", 4 next-day 2 PM banner, 5 savings recap and shopping list. `DEMO-SKIT.md`
+numbers "Cooked it" separately, so its beats 4/5/6 are 3/4/5 here.
+
+## Working features
+
+| Screen | What it does | How to reach it | Beat |
+|---|---|---|---|
+| Home | Points, streak, goal bar, "N items to use soon", three offers | Bottom bar, Home | 0, 3 |
+| Card | Fake member card, barcode and live points | Bottom bar, Card | Not in demo |
+| Cart | Empty state; "Start Shopping" shows a concept note | Bottom bar, Cart | Not in demo |
+| AI: Use up my fridge tonight | Thinking steps, then a real pick from the fridge; opens Tonight | Round AI button | 3 |
+| AI: other three cards | Scripted answers linking to Tonight, Shop list and Home | Round AI button | Not in demo |
+| AI: text box, history | Scripted reply; "No past conversations yet" | Round AI button | Not in demo |
+| Checkout | QR scan or tap-to-add, beep and toast, receipt; items land in the fridge | My Fridge, Scan receipt | 1 |
+| Checkout fallback | Tap-to-add grid opens by itself without a camera | Automatic, "+ Add manually", or long-press the till header | 1 (backup) |
+| Fridge list | Soonest first, estimate ranges, urgency colours, No Name badge | My Fridge | 2 |
+| Looks off? Update it | Overrides an estimate (1, 2, 3, 5 or 7 days) and re-sorts | Tap a fridge item | Not in demo |
+| Freeze it | Moves an item to the Freezer and counts it as saved | Tap a fridge item | Spoken only |
+| Tonight's meal | One pick; "Lock it in"; "Not tonight" offers another | Tonight tab | 4 |
+| Tired tonight? | Every ≤15-minute, ≤3-step meal; automatic from 7 PM | Tonight tab | 3 |
+| Recipe and "Cooked it" | Steps, ingredients, points, streak, celebration; uses up ingredients | Tap a meal | 3 |
+| 3-day streak bonus | +250 points on the third day in a row | Cook on three days | Not in demo |
+| 2 PM banner | Suggests tonight's meal from 2 PM until 7 PM; opens Tonight | Demo strip, 2 PM | 4 |
+| Savings Recap | Two "You saved" totals, meals, streak, points, No Name share | Savings tab | 5 |
+| My habits | Learned usage speed and go-to meals, with reasons | Savings, My habits | Not in demo (best on Lived-in week) |
+| Shop list | Didn't-finish flags, ran-out items, "Kit restock", meal ideas | Shop list tab | 5 |
+| Next week | Five dinners with reasons, swaps, deals, grocery list | Next week tab | Not in demo |
+| Missing staple | "You're out of soy sauce. Add it" | Next week; Tonight when relevant | Not in demo |
+| Get it delivered | Three mock options, "no real order placed" summary | Next week, Get it delivered | Not in demo |
+| Settings | Cook-time choice, how estimates work, Reset demo | Gear icon in My Fridge | Not in demo |
+| Demo strip | 2 PM, 7 PM, +1 day, dataset picker, Reset demo | Triple-tap the footer | 0, 3, 4 |
+| Debug view | Clock, table counts, Reset | Long-press the footer, or `/#/debug` | Not in demo |
+| QR stickers | Printable sheet of 18 codes | `/#/stickers` | Prop for 1 |
+| Offline | Works after the first load | Automatic | Not in demo |
+| Old URLs | `/#/tonight` and the like redirect into My Fridge | Old bookmarks | Not in demo |
+
+## Fixed here, each with a test
+
+- The 2 PM banner also fired at 7 PM, early and with a different meal from the AI's answer. It
+  now stays quiet from 7 PM.
+- At 7 PM the AI said nothing in its pick was about to spoil, because the whole fridge was seeded
+  as bought that morning. Class demo now has groceries of different ages.
+- Fridge labels could read out of order ("~6 days" above "~5"). Fixed by the Class demo ages; the
+  tie in `sortBySpoilage`/`formatSpoilageRange` itself remains and can show with other data.
+- Shop list told a new member with nothing tracked that "your fridge is stocked".
+- The demo strip opened partly below the fold on a phone. It now scrolls into view.
+
+## Pre-demo fixes
+
+ Home uses 10,000 points = $10 and a 10,000-point goal (50% at Reset).
+Checkout and stickers carry their required illustrative/concept labels; checkout explains camera
+fallback only once. Cart uses a generic concept store. Shop list pluralizes day/days. Direct
+7 PM cooks now record a completed plan atomically, so Tonight stops suggesting after Cooked it.
+The skit scans spinach, eggs and optionally tortillas (18/19 total rows), not extra ground beef.
+
+## Half-built, not changed
+
+6. There is no onboarding flow. First run shows empty states only.
+7. "Lunch and dinner" saves but changes nothing: every suggestion asks for dinner.
+8. "Cooked it" uses a whole pack: one stir-fry uses a dozen eggs and the bag of rice.
+9. Shop list is read-only (no add, remove or check off).
+10. Next week's missing-staple reminder always shows $2.49, whatever the staple.
+11. Next week can plan a yogurt parfait as dinner, and swapping Monday on Class demo reshuffles meals
+    without changing which groceries are needed.
+12. Home's Flyers and PC Insiders tiles do nothing.
+13. Reset from Settings or Debug stays on that screen; only the demo strip's Reset returns Home.
+14. Some shop-list wording is stiff ("You usually get to freezer in ~2 days").
+15. `components/Header.tsx` is used only by a test.
+16. Sync and Supabase are stubs; nothing leaves the device.

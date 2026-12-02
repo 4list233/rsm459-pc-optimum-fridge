@@ -8,15 +8,9 @@ import { FULL_CATALOG_ITEMS_BY_SKU } from '../data/seed/groceries';
 import { IllustrativeDataNote } from '../components/IllustrativeDataNote';
 import { ChevronRightIcon, FridgeIcon } from '../components/icons';
 
-/**
- * Points-to-goal milestone is this app's own illustrative addition (not sampled from any
- * real PC Optimum account) — the next round 1,000-point milestone above the seeded balance,
- * so the progress bar always has something plausible to show regardless of the seed's own
- * points_total (see ASSUMPTIONS.md "App shell restyle").
- */
-const GOAL_STEP = 1000;
-/** Illustrative redemption rate for "$ Redeemable Value" — $1 per 100 points, our own number. */
-const REDEEMABLE_PER_POINT = 0.01;
+/** PC Optimum redemption tiers: 10,000 points = $10 (1,000 points = $1). */
+const GOAL_STEP = 10000;
+const REDEEMABLE_PER_POINT = 0.001;
 const MAX_OFFERS = 3;
 
 /**
@@ -87,7 +81,7 @@ export function Home() {
   const points = user.points_total;
   const goal = Math.ceil((points + 1) / GOAL_STEP) * GOAL_STEP;
   const pointsToGoal = goal - points;
-  const progressPct = Math.max(0, Math.min(100, ((GOAL_STEP - pointsToGoal) / GOAL_STEP) * 100));
+  const progressPct = Math.max(0, Math.min(100, (points / goal) * 100));
   const redeemableValue = points * REDEEMABLE_PER_POINT;
 
   return (
@@ -107,7 +101,7 @@ export function Home() {
           Streak {user.streak_count}
         </p>
         <div className="home-points-progress">
-          <div className="home-points-progress-track">
+          <div className="home-points-progress-track" role="progressbar" aria-label="Points toward next redemption tier" aria-valuemin={0} aria-valuemax={goal} aria-valuenow={points}>
             <div className="home-points-progress-fill" style={{ width: `${progressPct}%` }} />
           </div>
           <div className="home-points-progress-label">

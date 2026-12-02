@@ -187,7 +187,7 @@ export interface SeedData {
  * skus outside the original 18, while today's checkout (ALL_SKUS below) still only ever
  * uses the day-1 list.
  */
-function skuRef(skuId: string) {
+export function skuRef(skuId: string) {
   const ref = SHELF_LIFE_REFERENCE_ALL.find((r) => r.sku_id === skuId);
   if (!ref) throw new Error(`Unknown sku_id in seed data: ${skuId}`);
   return ref;
@@ -198,7 +198,7 @@ function skuRef(skuId: string) {
  * day-1-only — see groceries.ts). Used by the Phase 2-3 history loop below, which draws
  * from skus outside the original 18 (carrots, cheddar, broccoli, ...).
  */
-function catalogPricing(skuId: string): { price: number; isNoName: boolean } {
+export function catalogPricing(skuId: string): { price: number; isNoName: boolean } {
   if (GROCERY_CATALOG[skuId]) return GROCERY_CATALOG[skuId];
   const item = FULL_CATALOG_ITEMS_BY_SKU[skuId];
   if (!item) throw new Error(`Unknown sku_id in catalog pricing: ${skuId}`);

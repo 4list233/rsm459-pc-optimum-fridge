@@ -7,6 +7,7 @@ import { startQrScanner, QrScannerError, type QrScannerHandle } from '../lib/qrS
 import { createScanDebouncer } from '../logic/scanDebounce';
 import { useDemoNow } from '../hooks/useDemoNow';
 import { ScanToast } from '../components/ScanToast';
+import { IllustrativeDataNote } from '../components/IllustrativeDataNote';
 import { TapToAddGrid } from '../components/TapToAddGrid';
 
 type CameraState = 'checking' | 'active' | 'unavailable';
@@ -208,6 +209,7 @@ export function Checkout() {
     return (
       <div className="checkout-screen checkout-receipt">
         <h2>Checkout complete</h2>
+        <IllustrativeDataNote />
         <div className="card">
           <p className="checkout-receipt-summary">
             {scannedThisSession.length} item{scannedThisSession.length === 1 ? '' : 's'} logged to My Fridge
@@ -230,6 +232,7 @@ export function Checkout() {
 
   return (
     <div className="checkout-screen">
+      <IllustrativeDataNote />
       <div
         className="checkout-till-header"
         onMouseDown={startHeaderLongPress}
@@ -269,7 +272,6 @@ export function Checkout() {
       {showTapGrid && (
         <TapToAddGrid
           onAdd={(skuId) => void handleAdd(skuId)}
-          reason={cameraState === 'unavailable' ? (cameraUnavailableReason ?? undefined) : undefined}
         />
       )}
 

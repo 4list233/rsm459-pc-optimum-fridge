@@ -84,14 +84,13 @@ describe('AiAssistant (app-shell restyle)', () => {
 
       await user.click(await screen.findByRole('button', { name: /Use up my fridge tonight/i }));
 
-      // Fridge-wide "soon" count (2: ground beef + chicken breast, both 2 days out on the
-      // seeded Dec 4 inventory) stays in the "Thinking…" checklist only — it must not leak
+      // Fridge-wide "soon" count (7 on the Class demo dataset, chicken breast among them) stays in the "Thinking…" checklist only — it must not leak
       // into the recipe-specific answer below as if the chosen meal used both.
       //
       // Flaky-test fix (Codex review of 3797b50): same exactly-1000ms-timer issue as above —
       // this is the second "Thinking…" step, revealed at exactly the default findBy* timeout.
       expect(
-        await screen.findByText(/2 items? estimated to need using within ~3 days/i, undefined, { timeout: 4000 })
+        await screen.findByText(/7 items? estimated to need using within ~3 days/i, undefined, { timeout: 4000 })
       ).toBeInTheDocument();
 
       const ctaButton = await screen.findByRole('button', { name: /View in Tonight/i }, { timeout: 4000 });
@@ -99,7 +98,7 @@ describe('AiAssistant (app-shell restyle)', () => {
       const answerText = answerCard.textContent!;
 
       // "Beef taco bowl" is the top `suggestTonightsMeal` pick for this seeded inventory
-      // (ground beef is the only ingredient within 3 days of its own estimate) — asserted by
+      // (all three of its ingredients are within 3 days of their estimates) — asserted by
       // name so a future change that silently swaps which recipe wins is caught here, not
       // just "some recipe, who knows which."
       expect(answerText).toContain('Beef taco bowl');
@@ -109,7 +108,7 @@ describe('AiAssistant (app-shell restyle)', () => {
       // regardless of the actual recipe (Beef taco bowl is 15 min, but the frozen
       // chicken-strip bowl the old buggy ranking could pick is 14).
       expect(answerText).not.toMatch(/tired-night meal/i);
-      // Only the recipe's own urgent ingredient (ground beef), never the unrelated
+      // Only the recipe's own urgent ingredients, never the unrelated
       // chicken breast the fridge-wide count above also includes.
       expect(answerText).not.toContain('chicken');
 

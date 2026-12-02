@@ -1,6 +1,8 @@
 import { db } from './db';
 import { buildSeedData, type SeedData } from '../data/seed/buildSeed';
+import { buildPresetSeed } from '../data/seed/presets';
 import { bumpResetGeneration, setNow } from './demoClock';
+import { getChosenPreset } from './demoPreset';
 
 /**
  * Review finding #3: reset previously anchored seed dates to `new Date()` (real wall-clock
@@ -24,14 +26,17 @@ export const SEED_ANCHOR: Date = new Date('2026-12-04T14:00:00.000Z');
  */
 const FLYER_SEED_CONTENT_VERSION = '2';
 const FLYER_SEED_VERSION_KEY = 'flyerSeedVersion';
+/** seedMeta key recording which demo dataset the last reset loaded (DemoControlStrip reads it). */
+export const LOADED_PRESET_KEY = 'loadedPreset';
 
 /**
  * F9 "Reset demo": restores every seeded table to the exact starting snapshot and sets the
  * demo clock back to the fixed SEED_ANCHOR (not real time — review finding #3), with no
- * stale data left over.
+ * stale data left over. The snapshot is whichever dataset is chosen (src/lib/demoPreset.ts).
  */
 export async function resetDemo(): Promise<void> {
-  const seed = buildSeedData(new Date(SEED_ANCHOR));
+  const presetId = getChosenPreset();
+  const seed = buildPresetSeed(presetId, new Date(SEED_ANCHOR));
 
   // `db.tables` (an array) is used here instead of listing each table, since Dexie's
   // typed `transaction()` overloads only go up to a handful of explicit table arguments.
@@ -95,6 +100,7 @@ export async function resetDemo(): Promise<void> {
         // (just added above), so it also always records the current version marker — a
         // reset is never itself "stale" and never needs its own flyer rows corrected.
         db.seedMeta.add({ key: FLYER_SEED_VERSION_KEY, value: FLYER_SEED_CONTENT_VERSION }),
+        db.seedMeta.add({ key: LOADED_PRESET_KEY, value: presetId }),
       ]);
     }
   );

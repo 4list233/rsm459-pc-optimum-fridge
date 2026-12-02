@@ -160,10 +160,14 @@ test('runs the full MVP-SCOPE.md §2 demo script end to end', async ({ page }) =
     expect(after).not.toEqual(groceryLinesBeforeSwap);
   }).toPass({ timeout: 10_000 });
   const groceryLinesAfterSwap = await groceryLineLocator.allTextContents();
-  const newlyNeededItemNames = groceryLinesAfterSwap
-    .map((line) => line.split(' — ')[0].trim())
-    .filter((name) => name.length > 0 && !groceryLinesBeforeSwap.some((before) => before.startsWith(name)));
-  expect(newlyNeededItemNames.length).toBeGreaterThan(0);
+  // "Rice — regular x2No Name$4.99 ..." -> the "Rice (regular) x2" the order summary prints.
+  const orderLine = (line: string) => {
+    const match = line.match(/^(.+) — (.+) x(\d+)/);
+    if (!match) throw new Error(`Unrecognized grocery line: "${line}"`);
+    return `${match[1]} (${match[2]}) x${match[3]}`;
+  };
+  const expectedOrderLines = groceryLinesAfterSwap.map(orderLine);
+  const droppedOrderLines = groceryLinesBeforeSwap.map(orderLine).filter((line) => !expectedOrderLines.includes(line));
 
   const stapleReminder = page.getByText(/needs soy sauce, and you're out/i);
   await expect(stapleReminder).toBeVisible();
@@ -177,10 +181,10 @@ test('runs the full MVP-SCOPE.md §2 demo script end to end', async ({ page }) =
   await expect(page.getByText('Concept mock: no real order placed.')).toBeVisible();
 
   const confirmationText = await page.locator('.delivery-confirmation').innerText();
-  // Finding #1: the swapped-in need(s) actually reached what got "ordered".
-  for (const name of newlyNeededItemNames) {
-    expect(confirmationText).toContain(name);
-  }
+  // Finding #1: what got "ordered" is the post-swap list, quantities included, and nothing
+  // only the pre-swap plan needed.
+  for (const line of expectedOrderLines) expect(confirmationText).toContain(line);
+  for (const line of droppedOrderLines) expect(confirmationText).not.toContain(line);
   // Finding #2: the added staple reached the delivered order's lines (and so its subtotal).
   expect(confirmationText).toMatch(/soy sauce/i);
 

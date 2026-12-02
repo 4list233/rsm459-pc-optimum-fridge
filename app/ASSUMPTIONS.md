@@ -517,10 +517,9 @@ on-stage opening path. Every assumption below was made without a further owner c
   (its brand colour) are both already spoken for. `--color-danger` reuses `--color-brand`
   rather than inventing a third, visually-similar red — the reference frames don't separate
   "alert red" from "brand red" either.
-- **[DATA] Home's "points to next goal" milestone is this app's own invention** — the next
-  round 1,000-point step above the seeded balance (`Home.tsx`'s `GOAL_STEP`), not a real PC
-  Optimum redemption tier. Same for "$ Redeemable Value" (`REDEEMABLE_PER_POINT = $0.01/pt`,
-  an illustrative made-up rate). Both are purely cosmetic — no logic elsewhere reads them.
+- **[DATA] Home uses PC Optimum's redemption rate: 10,000 points = $10** ($0.001/pt).
+  The goal is the next 10,000-point tier; progress measures the balance toward that tier.
+  The displayed equivalent value does not waive the minimum 10,000-point redemption.
 - **[DATA] Home's offers carousel reuses the real seeded weekly flyer** (`useFlyerDeals()` +
   `FULL_CATALOG_ITEMS_BY_SKU`, the same data Next-week's grocery list already uses) rather
   than inventing separate copy — the three soonest-ending deals, with the same "Illustrative
@@ -640,3 +639,21 @@ the regression coverage; `SHELL-SPEC.md` (new, finding #7) is the shell's own sp
   shell restyle" section above) is now actually removed via `git rm`, not merely left inert —
   the sandbox constraint that previously blocked deleting it no longer applies in this
   worktree. It had no dedicated test file to remove alongside it.
+
+## Demo datasets (Dec 2 2026)
+
+- **[DEMO] Three datasets, one seed builder.** `src/data/seed/presets.ts` transforms
+  `buildSeedData()`; `src/lib/demoPreset.ts` remembers the choice. Picking does nothing until Reset,
+  so a stray tap cannot wipe a live demo. All three keep the Dec 4, 9 AM anchor.
+- **[DEMO] Class demo ages are picked for the skit**, so 7 PM gives Beef taco bowl and the next 2 PM
+  gives Spinach & egg stir-fry. Change `CLASS_DEMO_TRIPS`; `presets.test.ts` pins the outcome.
+- **[DATA] Class demo leaves out bread and frozen chicken strips**, or the shopping list would be
+  empty at the end. The one egg carton is 18 days old so that eggs count as "soon".
+- **[DATA] Class demo starts with no December meals**, so the recap counts only what was cooked on
+  stage and "Cooked it" awards exactly 500. Lived-in week has the fuller totals.
+- **[DATA] Lived-in week's meals and prices are invented**, using the catalog's illustrative prices.
+  It is set to "Lunch and dinner" because its history includes a lunch.
+- **[UX] First run keeps two items instead of an empty fridge**, per the brief ("near-empty"). Its
+  staples are all in stock: an empty staple table would be refilled on reload.
+- **[UX] The 2 PM banner is silent from 7 PM** (`TONIGHT_AUTO_TIRED_NIGHT_HOUR`), when the app is in
+  tired-night mode and may suggest a different meal. This replaces "2 PM or later" above.

@@ -186,7 +186,7 @@ const inFlightCookCalls = new Map<string, Promise<CookResult>>();
  * soonest-to-spoil matching item first, per ASSUMPTIONS.md), writes a check_ins row and
  * points_ledger entries, and updates the user's points/streak via the existing recordCheckIn
  * logic (src/logic/points.ts) — the same logic the day-1 seed replays for its historical
- * check-ins. Also marks `planId`'s plan completed when the check-in came from a locked plan.
+ * check-ins. Completes the locked plan, or creates a completed plan for a direct cook.
  *
  * Guarded against a second concurrent call for the same plan/recipe submission (review
  * finding #5) — see `inFlightCookCalls` above.
@@ -264,10 +264,20 @@ async function performCookRecipe(
       };
       const result = recordCheckIn(currentState, now);
 
+      // Direct/tired-night cooks also finish tonight's decision, atomically with the meal.
+      let completedPlanId = planId;
+      if (!completedPlanId) {
+        completedPlanId = crypto.randomUUID();
+        await db.plans.add({
+          id: completedPlanId, user_id: USER_ID, plan_date: torontoDateKey(now),
+          recipe_id: recipe.id, status: 'completed', created_at: now.toISOString(),
+        });
+      }
+
       const checkIn: CheckIn = {
         id: crypto.randomUUID(),
         user_id: USER_ID,
-        plan_id: planId,
+        plan_id: completedPlanId,
         recipe_id: recipe.id,
         checked_in_at: now.toISOString(),
         points_awarded: result.pointsAwarded,

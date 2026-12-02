@@ -13,7 +13,7 @@ export function CartScreen() {
     <div className="cart-screen">
       <h2>Cart</h2>
       <span className="cart-store-chip">Loblaws</span>
-      <p className="cart-store-row">Loblaws Bayview Village · 2877 Bayview Village, Toronto, ON</p>
+      <p className="cart-store-row">Your local Loblaws — concept mock</p>
 
       <div className="card cart-empty-card">
         <h3>Your Cart is Empty</h3>
