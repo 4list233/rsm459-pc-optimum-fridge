@@ -82,6 +82,8 @@ The live demo (see `docs/MVP-SCOPE.md` §2 for the full script and timing):
 
 | Doc | What's in it |
 |---|---|
+| `DEMO-SKIT.md` | The live-demo script for Forest (phone + Jonathan) and Vlad (narrator): beat-by-beat lines, taps and screens timed to 4:55, sticky-note props, stage blocking, cuts, recovery lines, rehearsal checklist (draft — Vlad to confirm Thursday) |
+| `DEMO-LOGISTICS.md` | Demo-day AV plan: wired iPhone→Mac mirroring with QuickTime (primary), backup video, why not AirPlay on campus Wi-Fi, Personal Hotspot for the dev server, phone/laptop settings, T-24h / T-1h / T-10min checklists |
 | `docs/INDEX.md` | Context index: deadlines, files in this folder, research-source list |
 | `docs/CLAUDE.md` | Short brief for AI-assistant coding sessions — the concept, HMW, MVP scope |
 | `docs/design-concept.md` | Ratified design: HMW, persona, ideation scoring, core + 4 pillars, rollout, business case, open risks |
