@@ -12,6 +12,8 @@ and shows the deals he scored turning into savings instead of waste.
 the groceries he bought before they spoil, even on tiring nights when Uber Eats or takeout feels
 easier, so the deals he scored feel worth it instead of turning into wasted money and guilt?
 
+**Try it live:** https://rsm459-pc-optimum-fridge.vercel.app — open it on your phone; data stays on your device; mock data only.
+
 ## Presentation hub — start here
 
 Everyone building their part of the Dec 4 pitch: start with [`PLAN.md`](PLAN.md) (the central

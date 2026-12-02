@@ -4,10 +4,9 @@ Companion to `DEMO-SKIT.md` (the words and the hands). This file is the AV plan:
 screen reaches the classroom projector, how the phone reaches the app, what to do when either breaks,
 and the T-24h / T-1h / T-10min checklists.
 
-**Setup in one line:** the app runs on the **laptop** (`npm run dev:phone`, Vite dev server over
-HTTPS); the **iPhone** opens it in Safari over the **iPhone's own Personal Hotspot**; the iPhone's
-screen is **mirrored to the laptop over a USB cable with QuickTime Player**; the laptop goes to the
-**projector over HDMI**. No campus Wi-Fi anywhere in the chain.
+**Setup in one line:** the **iPhone** opens the public hosted app in Safari over any internet
+connection (cellular is fine); its screen is **mirrored to the laptop over a USB cable with QuickTime
+Player**; the laptop goes to the **projector over HDMI**. The laptop dev server is the fallback.
 
 **Verification note.** Items marked **[verified]** were checked against Apple's support pages or
 first-hand reports on 2026-12-02 (sources at the bottom). Items marked **[unverified — test Thu]** are
@@ -20,7 +19,7 @@ from experience/common knowledge and must be confirmed at Thursday's rehearsal o
 | | (a) **Wired: USB cable + QuickTime Player** | (b) **AirPlay to Mac** (macOS AirPlay Receiver) | (c) **Pre-recorded screen recording** | (d) iPhone Mirroring app (macOS Sequoia+) |
 |---|---|---|---|---|
 | How | Plug the iPhone into the Mac. QuickTime Player → **File → New Movie Recording** → click the ▾ next to the record button → pick the **iPhone** as the camera. The live preview *is* the mirror; you never press record. **[verified]** | Mac: **System Settings → General → AirDrop & Handoff → AirPlay Receiver** on. iPhone: Control Center → Screen Mirroring → pick the Mac. Needs Wi-Fi + Bluetooth on both and the same Apple ID (or "Everyone"). **[verified]** | Record a clean run on Thursday; play it full-screen from the laptop, Vlad narrates live. | Mac shows a window of the iPhone and you drive it *from the Mac*. |
-| Needs a network? | **No** for the mirror itself. (The app still needs the phone to reach the laptop — §3.) | **Yes** — device-to-device discovery (Bonjour/mDNS) on the same network. | No. | Same Wi-Fi + Bluetooth, same Apple ID. |
+| Needs a network? | **No** for the mirror itself. (The app uses the hosted URL, or the laptop fallback — §3.) | **Yes** — device-to-device discovery (Bonjour/mDNS) on the same network. | No. | Same Wi-Fi + Bluetooth, same Apple ID. |
 | Works on campus Wi-Fi? | Not relevant — no Wi-Fi in the mirror path. | **Often not.** University networks isolate clients, which blocks AirPlay discovery; reported failing even when the Mac is on the iPhone's Personal Hotspot. **[verified — forum reports]** | Yes. | Same isolation problem as AirPlay. |
 | Latency / quality | Low latency, sharp; shows a clean status bar (full battery, 9:41-style time) while connected. **[unverified — test Thu]** | Fine when it connects; can stutter on busy Wi-Fi. | Perfect picture, zero interactivity. | Fine, but… |
 | Camera (QR scan) on stage? | **Yes** — you hold the real phone. | Yes. | No — it's a video. | **No** — the phone must be locked/nearby and is driven from the Mac; camera apps don't work in the mirrored window. **[unverified — but rules it out either way: the skit needs the phone in Forest's hand]** |
@@ -73,6 +72,22 @@ video already open in a second window on the laptop before the talk starts. Don'
 
 ## 3. How the phone reaches the app when campus Wi-Fi blocks device-to-device traffic
 
+### Hosted option (now live)
+
+Open https://rsm459-pc-optimum-fridge.vercel.app on the phone over any internet connection
+(cellular is fine). This is the primary option: no dev server, hotspot, or self-signed certificate
+is needed. Wired QuickTime mirroring to the laptop/projector is unchanged (§1).
+
+Pre-demo: open the link on the phone, triple-tap the footer, pick **Class demo** once the dataset
+picker is merged, then tap **Reset demo** (until then, use plain **Reset demo**). All data lives in
+the visitor's own browser (IndexedDB), so each phone has its own demo copy. Use mock data only.
+Use the main URL above: per-deployment and PR-preview URLs require a Vercel login. Every push to
+`main` redeploys the hosted app automatically.
+
+### Laptop dev-server fallback
+
+If the hosted option is unavailable, keep the laptop dev server as the fallback:
+
 The app is served from the laptop's Vite dev server (`cd app && npm run dev:phone` → HTTPS, `--host`).
 On campus Wi-Fi the phone usually **cannot** reach another client's IP (client isolation), so:
 
@@ -109,11 +124,8 @@ On campus Wi-Fi the phone usually **cannot** reach another client's IP (client i
   the laptop with no Wi-Fi at all (one cable for mirror + network). Attractive, **[unverified — test
   Thu]**; if it works, prefer it and note the interface's IP (`ipconfig getifaddr en5` or whatever
   `ifconfig` shows for the iPhone USB interface).
-- **A static hosted build (e.g. a deployed `dist/`) would remove the whole dev-server dependency**
-  — the phone would just open a public HTTPS URL over cellular. That is an outward step that **needs
-  Forest's approval** (`app/README.md`, `app/ASSUMPTIONS.md`); it is **not done** and this plan
-  doesn't assume it. If approved on Thursday, the rest of this file still applies; only §3 gets
-  simpler.
+- The hosted option above removes these local-network requirements; keep this fallback tested in
+  case the hosted app cannot be reached on demo day.
 
 ---
 
@@ -153,7 +165,7 @@ Set at T-1h, re-check at T-10min:
   while connected, in case a Focus exception slips through.
 - **Keep portrait** (Control Center → Portrait Orientation Lock on).
 - Camera permission for the site already granted (§3 step 4).
-- Hotspot on, "Allow Others to Join" on, **Maximize Compatibility** on if the Mac can't see the hotspot.
+- For the dev-server fallback only: hotspot on, "Allow Others to Join" on, **Maximize Compatibility** on if the Mac can't see the hotspot.
 
 Laptop hygiene (it's on the projector too): **Mac Focus / Do Not Disturb on**, Slack/Messages/Mail
 quit, desktop clean, menu bar clock fine, **System Settings → Lock Screen → turn display off: Never**
@@ -166,7 +178,7 @@ room system if the room has one.
 
 ### T-24h — Thursday Dec 3 (right after the 10 AM meeting; the build is frozen tonight)
 
-- [ ] **Test the full chain end to end on the real devices:** hotspot → `npm run dev:phone` → phone opens the HTTPS URL, accepts the cert, camera scans a sticker → QuickTime mirror full-screen → HDMI to *any* external display/TV.
+- [ ] **Test the full chain end to end on the real devices:** phone opens https://rsm459-pc-optimum-fridge.vercel.app → camera scans a sticker → QuickTime mirror full-screen → HDMI to *any* external display/TV. Also test the hotspot/dev-server fallback (§3), including accepting its self-signed certificate.
 - [ ] Try **USB tethering** instead of Wi-Fi hotspot (§3 caveat); if it works, make it the plan and write the IP here: `__________`.
 - [ ] Rehearse the **⌘-Tab switch** slides ⇄ QuickTime with the laptop operator (Rex, TBC) three times.
 - [ ] **Record the backup video** (§4); save three copies; open it and test the switch to it.
@@ -175,14 +187,14 @@ room system if the room has one.
 - [ ] Charge: MacBook, iPhone, spare power bank. Pack: 2 m iPhone cable, USB-C→HDMI ×2, hub, power adapters, USB stick with the video + PDFs, printed script + speaker notes.
 - [ ] Decide **mirrored displays** vs presenter view (recommendation: mirrored) and set it so it sticks.
 - [ ] If possible, get into the classroom and plug into the lectern HDMI once.
-- [ ] Ask Forest whether to approve a **static hosted build** (would remove §3 entirely). Default: no.
+- [ ] Open the public hosted link on the demo phone; triple-tap footer → **Class demo** (once merged) → **Reset demo**.
 - [ ] Export both PDFs (report + slides) by evening — `PLAN.md`'s deadline is **9:00 AM Friday**.
 
 ### T-1h — Friday ~9:10 AM (PDFs are submitted; class starts before Team 6's 10:10 slot)
 
 - [ ] Phone settings per §5 (DND, Auto-Lock Never, brightness, Low Power off, portrait lock, volume).
 - [ ] Mac: Focus on, apps quit, display sleep off, `caffeinate -d` running.
-- [ ] Hotspot on → Mac joined → `cd app && npm run dev:phone` → read the `Network:` URL → open it on the phone → accept the cert if asked → **Checkout camera starts** (then back to Home).
+- [ ] Open https://rsm459-pc-optimum-fridge.vercel.app on the phone → **Checkout camera starts** (then back to Home). If unavailable: hotspot on → Mac joined → `cd app && npm run dev:phone` → open its `Network:` URL on the phone → accept the cert if asked.
 - [ ] Plug the phone in → QuickTime → New Movie Recording → iPhone as camera → full screen. Confirm the mirror follows a tap.
 - [ ] Open the backup video in a second QuickTime window, paused at 0:00, muted.
 - [ ] Open the slides full-screen. Rehearse ⌘-Tab: slides → phone → video → slides.
@@ -193,7 +205,7 @@ room system if the room has one.
 
 - [ ] HDMI in; projector shows the Mac (mirrored). Fix resolution if the picture is cropped.
 - [ ] Phone still unlocked, on Home, mirror live in QuickTime (wake it if the preview went black: unlock the phone, re-pick the camera in the ▾ menu).
-- [ ] Hotspot still joined; **re-check the IP** matches the URL open on the phone (if the hotspot restarted, reopen the URL **before** Reset).
+- [ ] Hosted app still open on the phone. If using the fallback: hotspot still joined; **re-check the IP** matches the phone URL (if it restarted, reopen the URL **before** Reset).
 - [ ] **Reset demo** once more on the Class demo preset (clears anything from the T-1h check). Dismiss any banner.
 - [ ] DND still on (phone and Mac). Volume up. Cable routed so nobody steps on it.
 - [ ] Slides full-screen on slide 1; QuickTime (phone) and the backup video one ⌘-Tab away.
@@ -207,8 +219,8 @@ room system if the room has one.
 |---|---|---|
 | Primary mirror | Wired QuickTime | Forest |
 | Backup | Pre-recorded video, Vlad narrates | Forest + Vlad |
-| Phone ↔ laptop network | Personal Hotspot (Wi-Fi); USB tethering if Thursday's test passes | Forest |
-| Static hosted build | **Not done** — needs Forest's approval | Forest |
+| App connection | Public hosted URL over any internet connection; Personal Hotspot/dev server as fallback | Forest |
+| Hosted build | **Live** at https://rsm459-pc-optimum-fridge.vercel.app; main pushes auto-redeploy | Confirmed |
 | Laptop operator | Rex (TBC) | Team, Thursday |
 | Mirrored displays vs presenter view | Mirrored | Forest / Rex |
 

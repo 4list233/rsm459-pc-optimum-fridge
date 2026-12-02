@@ -25,7 +25,7 @@ spoilage estimate a **planning guide, not an exact date**; label illustrative nu
 
 | Step | Who | Does on phone | Why |
 |---|---|---|---|
-| 0.1 | Forest | Open the app, triple-tap the footer "Concept prototype — Team 6, RSM459", tap **Reset demo** on the **"Class demo"** preset (if the preset picker isn't in the build yet, plain **Reset demo** is the same starting state). | Seed data starts from the exact known state; the strip closes itself and lands on **Home**. |
+| 0.1 | Forest | Open https://rsm459-pc-optimum-fridge.vercel.app on the phone (primary; laptop dev-server fallback: `npm run dev:phone`, then `https://<laptop-ip>:5173/` — see `DEMO-LOGISTICS.md` §3), triple-tap the footer "Concept prototype — Team 6, RSM459", tap **Reset demo** on the **"Class demo"** preset (if the preset picker isn't in the build yet, plain **Reset demo** is the same starting state). | Seed data starts from the exact known state; the strip closes itself and lands on **Home**. |
 | 0.2 | Forest | If a "PC Optimum" push-style banner appears right after reset, tap **Dismiss**. | The 2 PM banner fires on load if the real clock is already past 2 PM (afternoon rehearsals). At 10:10 AM it won't. |
 | 0.3 | Forest | Leave the phone on **Home**, screen awake, mirrored to the laptop (`DEMO-LOGISTICS.md`). | Slide 8 cues straight into Home. |
 | 0.4 | Vlad | Hold the sticky-note board (QR side out), stand stage right. | Beat 1 starts the second slide 8 ends. |
