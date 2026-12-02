@@ -48,16 +48,22 @@ the whole run of show.
 
 ### Slide 9 — Roadmap (0:20, clause E mostly)
 
-- **On-slide text (≤25 words):** "What's next: plan-ahead shopping, a staple reminder, habits that
-  learn, delivery in one tap. Concept only — not built for today."
-- **Visual direction:** one static slide, four small mockup tiles: Next week's grabs (weekly
-  planner), Staple reminder, My habits (learned preferences), Get it delivered (PC Express/Uber
-  Eats mock — "no real order placed"). Label the whole slide "Concept / future roadmap," not
-  "built."
-- **Draft speaker notes (≈18 s):** "Here's where this goes next — planning before you even shop, a
-  staple reminder so there's never an extra trip, habits the app learns over time, and one-tap
-  delivery. These are concept mockups for today, not working code — but they show the same
-  spoilage signal scaling into a full planning layer."
+- **Title:** "What's next: from dinner to the next basket"
+- **On-slide text (24 words, including title):** "What's next: from dinner to the next basket. Clickable: Next week, My habits, delivery mock. Concept: exact package dates. No Name staples → basket share."
+- **Visual direction:** four tiles: (1) Next week + staple reminder, (2) My habits,
+  (3) PC Express delivery handoff, (4) 2D barcodes / GS1 Digital Link. Badge the first two
+  "Clickable prototype — not demoed", the third "Clickable mock — no real order",
+  and the fourth "Concept — not built". A footer arrow connects No Name staples to basket share.
+  The title above is included in the quoted on-slide text, not added twice.
+- **Speaker notes (45 words, ≈18 s):** "Next week and its staple reminder, My habits, and delivery are clickable here, but delivery is mocked. Next: habits that learn, a real PC Express handoff, and GS1 Digital Link package dates replacing estimates where available. No Name staples build basket share. Vlad, the business case."
+- **Likely Q&A — What's actually built?** Next week has five dinner plans, swaps and a grocery
+  list; the staple reminder and My habits work with seeded/local history. Get it delivered is
+  clickable but places no order. Adaptive learning at production scale and a real PC Express
+  handoff are future work. See `app/FEATURES.md`.
+- **Likely Q&A — Can barcodes give an exact expiry date?** Today's product code alone cannot.
+  Future 2D barcodes using GS1 Digital Link could supply encoded package dates where producers
+  provide them; that integration is not built. A package date is not a guarantee of food safety.
+  Undated items still need estimates: a planning guide, not an exact date.
 
 ### Slide 11 — Close / Q&A handoff (0:10)
 
@@ -76,14 +82,14 @@ Reset once on the presenting device so the seed data starts from a known, clean 
 
 | Beat | Act | What happens on stage | Screen | Time |
 |---|---|---|---|---|
-| 1. Checkout skit | Act 1 — conflict setup | Scan 2 sticky-note QR stickers live with the phone camera; narrate that the rest of the 18 seeded items arrived the same way on past trips. | Checkout / Scan | 1:00 |
+| 1. Checkout skit | Act 1 — conflict setup | Scan Spinach, Eggs and Paper towels; collect illustrative points, accept the fridge-update prompt: two food items added, non-food skipped (verify counts after checkout merge). | Checkout / Scan | 1:00 |
 | 2. Fridge glance | Act 1 → 2 turn | **Narrated, not fully shown live:** one glance at the Fridge view — "it sorts itself soonest-to-spoil first." No scrolling. | Fridge (Inventory) | 0:20 |
 | 3. 7 PM tired moment | Act 2 — conflict peaks | Jump the demo clock to 7 PM. Open PC Optimum instead of a delivery app. Land on PC Optimum Home; tap the round AI button; it shows its three real cards plus the new "Use up my fridge tonight" card — tap it; it "thinks" ~2 s, then "View in Tonight"; tap through to the tired-night pick (≤15 min, ≤3 steps). | PC Optimum Home → AI assistant → Tonight | 1:05 |
 | 4. Cooked it | Act 3 — resolution begins | Tap "Cooked it." Points + streak animate; fridge updates, item is gone, not wasted. One spoken sentence folds in Freeze-it: "if he genuinely can't cook, one tap freezes it and saves the deal instead" — not clicked live. | Cook / Check-in | 0:30 |
 | 5. +1 day, 2 PM banner | Act 3 — resolution, second case | Jump the demo clock forward a day to 2 PM; the "tonight's meal" banner fires unprompted; one tap locks it in. | Tonight's Meal | 0:50 |
 | 6. The payoff | Act 3 — close | Savings Recap: "You saved $X" (food) and "You saved $X vs. takeout this month." ~15 s tap into the Smart Shopping List to point at the spinach "didn't finish last time" flag. | Savings Recap + Shop List | 1:10 |
 
-**Live-demo total: 4:55.**
+**Live-demo total: 4:55.** Canonical blocking: [DEMO-SKIT.md](../DEMO-SKIT.md); full narration: [VLAD-NARRATION.md](../VLAD-NARRATION.md).
 
 **Fallbacks:**
 - **If the camera scan fails (beat 1):** use the hidden tap-to-add fallback (same scan animation,

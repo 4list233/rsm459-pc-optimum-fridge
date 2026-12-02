@@ -57,6 +57,10 @@ new one.
 
 ## Demo co-presenter lines (if confirmed Thursday)
 
+**Full read-aloud script:** [VLAD-NARRATION.md](../VLAD-NARRATION.md) is the canonical narration
+for all six beats, with phone-action cues, visibility fallbacks and a printable cue card.
+Use it instead of the abbreviated sample split below when rehearsing.
+
 If you co-present, the cleanest split is: **Forest drives the phone and the "character" beats,
 you narrate the beats that don't require touching the device** — so handoffs are clean and no one
 is reaching across the other's hands on stage.

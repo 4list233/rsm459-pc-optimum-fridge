@@ -7,7 +7,9 @@
 This is the rehearsable script for the **4:55 live demo** slot in `PLAN.md`'s run of show (between
 Forest's slide 8 "Demo transition" and slide 9 "Roadmap"). It replaces nothing: the beat order is
 the one agreed on Dec 1 (`docs/MEETING-2026-12-01.md`) and already in `docs/MVP-SCOPE.md` §2 and
-`parts/forest.md`; this file adds the words, the hands, the props and the fallbacks. AV setup
+`parts/forest.md`; this file adds the words, the hands, the props and the fallbacks.
+Vlad’s full read-aloud version is [VLAD-NARRATION.md](VLAD-NARRATION.md); use its narration
+for the room and this file for blocking. The new checkout below supersedes older checkout descriptions. AV setup
 (mirroring the iPhone to the projector) lives in `DEMO-LOGISTICS.md`.
 
 **Roles.** Forest **drives the phone** and plays **Jonathan** in first person (short, in-character
@@ -50,16 +52,15 @@ Timings are per sub-beat, in seconds; each beat's total matches `PLAN.md` / `MVP
 
 | # | Who | Says | Does on phone | Screen shows | s |
 |---|---|---|---|---|---|
-| 1a | Vlad | "Friday, 5:30. Jonathan's at No Frills, and he has a plan: cook this weekend." | Forest taps the **My Fridge** card, then **Scan receipt**. | Home → My Fridge → Checkout: "Till · No Frills · 0 scanned", live camera. | 8 |
-| 1b | Forest (as Jonathan) | *(grinning, holding the phone up to the board)* "Score. No Name spinach, 40% off." | Vlad holds the **Spinach** sticky note to the camera; Forest holds the phone steady until the beep. | Beep; toast slides in: "Spinach — $3.49 · No Name"; "1 scanned". | 12 |
-| 1c | Vlad | "Every item he scans at the till is logged to his PC Optimum profile — the same card he's already tapping. No new app. No typing." | Vlad swaps to **Eggs (dozen)**; Forest scans it. | Toast: "Eggs (dozen) — $4.29 · No Name"; "2 scanned". | 12 |
-| 1d | Vlad | "And each one gets an estimate — not an exact date — of how long it's got." | Vlad holds **Tortillas**; Forest scans it. *(Optional — the first thing to cut if beat 1 runs long.)* | Toast: "Tortillas — $3.49 · No Name"; "3 scanned". | 10 |
-| 1e | Vlad | "The rest of the basket came in the same way — sixteen items already tracked, plus these three." | Forest taps **Finish checkout**, then **Go to Fridge**. | Receipt: "3 items logged to My Fridge", then the Fridge. | 10 |
-| 1f | — | *(breath — let the Fridge render; Forest turns the phone to the room)* | — | "Your Fridge". | 8 |
+| 1a | Vlad | "Friday, 5:30. Jonathan's at Loblaws. My Fridge, Add groceries, Checkout at Loblaws — here's Till 4." | Forest taps **My Fridge** → **Add groceries** → **Checkout at Loblaws**. | **Loblaws · Till 4**, camera. | 9 |
+| 1b | Forest → Vlad | Forest: "Score. No Name spinach." Vlad: "Spinach. Eggs. Paper towels. Three beeps; the basket and total grow." | Vlad presents **Spinach**, **Eggs (dozen)**, then **Paper towels**; Forest waits for each beep and list entry. | Three till rows and running total (illustrative). | 13 |
+| 1c | Vlad | "Finish and pay. Collect points? He taps his PC Optimum card. Points added — illustrative." | Forest taps **Finish & pay** → **Tap my PC Optimum card**. | **Collect PC Optimum points?** → **+N pts added to your PC Optimum account**. | 10 |
+| 1d | Vlad | "By default, every PC Optimum checkout asks to update My Fridge. Two food items go in; paper towels are skipped. No typing." | Forest pauses on the update sheet, then taps **Yes, update My Fridge**. | **You just checked out. Update My Fridge with this purchase?**; **Going in your fridge (2)**; **Not food — skipped (1)**. | 14 |
+| 1e | Vlad | "Two added. Go to Fridge. Other stores? Snap a receipt or Snap your fridge — simulated recognition here." | Forest taps **Go to Fridge**; do not open the two spoken photo paths. | Receipt **2 items added to My Fridge** → Fridge. | 10 |
+| 1f | — | *(hold; let the fridge render)* | Forest holds steady; Vlad lowers the board. | Fridge. | 4 |
 
-> Reset gives **16** fridge rows; spinach + eggs gives **18**, or **19** with optional tortillas.
-> If cutting 1d, say "plus these two" in 1e and the receipt reads "2 items logged".
-> Points conversion on Home: **10,000 points = $10** (5,000 = $5 equivalent; minimum redemption 10,000).
+> **Checkout build pending:** exact labels above are the agreed target. Counts **2 food / 1 non-food / 2 added**, points, totals and resulting inventory: **verify after the checkout build merges**. Do not claim a final fridge-row count. All till amounts and points are illustrative; no real payment or account credit occurs. The intended default is a prompt after every PC Optimum checkout, not silent enrolment. Anything you eat goes in; non-food is skipped. Checkout is simulated, not a live Loblaw integration.
+> Points conversion on Home: **10,000 points = $10** (minimum redemption 10,000).
 
 ### Beat 2 — Fridge glance · Act 1 → 2 turn · **20 s**
 
@@ -106,14 +107,14 @@ Timings are per sub-beat, in seconds; each beat's total matches `PLAN.md` / `MVP
 | 6c | Forest (as himself) | "So the recap shows what he saved — not what he lost. That's today." *(puts the phone down)* | Forest sets the phone face-up on the lectern; laptop operator switches back to slides. | Slide 9 — Roadmap. | 20 |
 
 **Timing sum:** 60 + 20 + 65 + 30 + 50 + 70 = **295 s = 4:55** (≤ 4:55 ✅). Sub-beats:
-(8+12+12+10+10+8) + 20 + (10+12+10+15+18) + (12+10+8) + (10+12+15+13) + (30+20+20) = 295.
+(9+13+10+14+10+4) + 20 + (10+12+10+15+18) + (12+10+8) + (10+12+15+13) + (30+20+20) = 295.
 
 ---
 
 ## 3. Handoff out — into slide 9 (Roadmap) and on to Vlad's slide 10
 
-Forest, already on slide 9: "That's today — here's where this could go, and what it's worth to
-Loblaw." *(Roadmap, 0:20, concept tiles labelled "Concept / future roadmap", not "built".)* Then
+Forest delivers slide 9 (0:20) from `parts/forest.md`: clickable prototype features are
+distinguished from the delivery mock and future barcode integration. End: "Vlad, the business case." Then
 Vlad takes over his own slide 10 directly: "That's the feature. Here's what it's worth to Loblaw."
 
 ---
@@ -126,7 +127,7 @@ demo starts, and the demo delivers panel 4.
 
 | Comic panel | Where in the demo | Line | Body |
 |---|---|---|---|
-| 1 — checkout delight | 1b | "Score. No Name spinach, 40% off." | Grin, eyebrows up, phone held up like a trophy. |
+| 1 — checkout delight | 1b | "Score. No Name spinach." | Grin, eyebrows up, phone held up like a trophy. |
 | 2 — 7 PM slump | 3a–3b | "Shift ran late. Again." / "Cooking? …Not tonight." | Shoulders drop, one-shoulder backpack shrug, thumb hovering over the phone. |
 | 3 — the guilt (averted) | 4a–4b | "Okay." | The wince the comic shows *doesn't* happen — a small smile instead, because the ground beef got used. Don't play it big. |
 | 4 — quiet satisfaction | 6a | "Okay. That deal actually counted for something." | Relaxed, feet-up energy; quiet, not triumphant. |
@@ -138,28 +139,19 @@ feeling. Don't ad-lib a fifth line — the beats are timed to the second.
 
 ## 5. Props — the sticky-note "groceries"
 
-The app's checkout recognises exactly the 18 seeded items (`app/src/data/seed/groceries.ts`); the
-printable QR sheet at `/#/stickers` has one QR per item, each sized to fit a sticky note (the QR
-encodes the item's id, e.g. `spinach`). Print at 100 %, matte paper if possible (glare kills
-scans), stick each QR on a 3×3-inch sticky note, and write the item name in thick marker above it.
+Print the checkout build's QR stickers at 100%, on matte paper; mount them on 3×3-inch
+sticky notes with names in thick marker. **Verify the Paper towels QR and printable sheet after
+the checkout build merges**; do not substitute an old food QR with a paper-towel label.
 
-| On the board (6 visible) | Scanned live? | Why this item |
+| On the board | Scanned live? | Purpose |
 |---|---|---|
-| **Spinach** (No Name, $3.49, shows ~5 days when scanned) | **Yes — 1b** | Persona comic panel 1; the Shop list flag in 6b ("bought spinach 3 times"). |
-| **Ground beef** (No Name, $7.49, 2–3 days) | No | Already seeded; the older pack drives dinner and is fully used in beat 4. |
-| **Tortillas** (No Name, $3.49, 7–10 days) | **Yes — 1d (optional)** | Third beep gives the rhythm; cut first if beat 1 runs long. |
-| Tomatoes ($3.49, 5–7 days) | No | Dressing — rounds out a believable basket (beef taco bowl). |
-| **Eggs (dozen)** (No Name, $4.29, 21–28 days) | **Yes — 1c** | Second beep; also the Q&A example of an item the Shop list does *not* flag. |
-| Rice (No Name, kit, 365+ days) | No | A visible No Name tired-night-kit item for Vlad to point at in 3e if asked. |
+| **Spinach** | Yes — 1b, first | No Name deal; later Shop list flag |
+| **Eggs (dozen)** | Yes — 1b, second | Food goes into inventory |
+| **Paper towels** | Yes — 1b, third | Non-food stays out of inventory |
+| Duplicate Spinach, Eggs and Paper towels QR notes | Spares only | Replace damaged/glare-prone codes; do not scan twice |
 
-Keep the other 12 printed stickers in a folder as spares (any of the 18 scans). Everything scanned
-is **in addition to** the seeded basket — Class demo starts with 16 active rows, so a scanned
-spinach shows as a second spinach row in the Fridge; Vlad's 1e line ("the rest of the basket came in
-the same way") covers it.
-
-Other props: the foam board or clipboard the sticky notes sit on (A3 / 11×17, so Vlad can bring the
-board *to the phone* — see blocking), a "No Frills — Till 4" header sheet for the laugh, and a 2 m
-USB-C cable (the phone is tethered to the laptop; see `DEMO-LOGISTICS.md`).
+No Tortillas scan. Bring a foam board/clipboard, a **"Loblaws — Till 4"** header sign,
+and a 2 m USB-C cable. Prior groceries are seeded; these two food purchases are added to them.
 
 ---
 
@@ -197,12 +189,12 @@ USB-C cable (the phone is tethered to the laptop; see `DEMO-LOGISTICS.md`).
 Decide at the clock check Vlad makes at the start of beat 3 (`PLAN.md` leaves only 35 s under the
 hard 10:00 cap). Cut in this order; nothing below the line changes the story:
 
-1. **Drop 1d** (the third sticker) — saves 10 s.
-2. **Collapse 1b–1d into tap-to-add** (no camera): Forest taps **+ Add manually** and taps Spinach and
-   Eggs in the grid; Vlad says the same lines — saves ~30 s and all camera risk.
-3. **Drop 5d and 4c** (the two spoken asides) — saves 21 s.
-4. **Skip 6b** (Shop list glance) — saves 20 s; Vlad folds one sentence into 6a: "and it even flags
-   what he didn't finish last time."
+1. **Use the till's verified tap-to-add fallback** for all three items instead of the camera;
+   preserve points, the update prompt and the non-food skip. Confirm its exact controls after merge.
+2. **Drop 5d and 4c** (spoken asides) — saves 21 s.
+3. **Skip 6b** (Shop list glance) — saves 20 s; fold into 6a: "It also flags what he didn't finish."
+
+Do not cut the non-food example or the update-consent step: they explain the new checkout.
 
 ### The 30-second version (if the demo slot itself collapses — e.g. the mirror died and came back late)
 
@@ -224,7 +216,7 @@ more than one try.
 
 | Failure | Recovery action | Line (Vlad, unless noted) |
 |---|---|---|
-| **Camera won't start / won't scan** (beat 1) | Forest taps **+ Add manually** (or long-presses the "Till · No Frills" header) and taps Spinach / Eggs in the grid — same beep, same toast. | "Same till, different lane — a self-checkout tap does the same thing." |
+| **Camera won't start / won't scan** (beat 1) | Forest taps the checkout build's verified tap-to-add fallback and adds Spinach / Eggs / Paper towels (verify controls after merge) — same beep, same toast. | "Same till, different lane — a self-checkout tap does the same thing." |
 | **"Camera needs HTTPS" message** | Same as above: tap-to-add. Don't fix the URL live. | *(no line needed — the grid is already on screen)* |
 | **AI assistant misfires** (beat 3) | Forest goes back to Home, taps the **My Fridge** card, then **Tonight** in the sub-nav — same tired-night pick, continue at 3e. | "He can also walk straight in from the My Fridge card — same place." |
 | **2 PM banner doesn't appear** (beat 5) | Wait 3 s; if nothing, Forest taps My Fridge → **Tonight** directly and locks in. | "At 2 PM that lands as a push — here's what's behind it." |
@@ -245,10 +237,10 @@ more than one try.
 - [ ] Confirm **Beef taco bowl** (3d/3e) and **Spinach & egg stir-fry** (5c) on the presenting phone; automated Class demo checks cover both.
 - [ ] Confirm **Reset** restores the exact starting state every time (same Fridge order, same points pill on Home).
 - [ ] Scan all three stickers under the **room's lighting** (fluorescent glare matters) at ~20 cm; confirm the tap-to-add fallback works too.
-- [ ] Rehearse the **tap-to-add cut** (§7 item 2) and the **30-second version** once each, timed.
+- [ ] Rehearse the **tap-to-add cut** (§7 item 1) and the **30-second version** once each, timed.
 - [ ] Rehearse **one failure drill**: unplug the cable mid-beat-3 and switch to the backup video within 10 s.
-- [ ] Check every number the two of you say is labelled illustrative where it should be (500 pts, $22 takeout, 40 % off) and that **"wasted" is never said**.
+- [ ] Check every number the two of you say is labelled illustrative where it should be (checkout totals and points, 500 cooking pts, $22 takeout) and that **"wasted" is never said**.
 - [ ] Record the **backup screen recording** of a clean run (Thursday, after the build is frozen) — see `DEMO-LOGISTICS.md`.
-- [ ] Print the sticker sheet (`/#/stickers`) and build the board; put the 12 spare stickers in a folder.
+- [ ] Print the sticker sheet (`/#/stickers`) and build the board; put duplicate Spinach, Eggs and Paper towels QR notes in a spares folder; verify the new non-food QR after the checkout build merges.
 - [ ] Walk the full **10-minute deck** once with the demo inside it, timed against `PLAN.md`'s run of show (9:25 target; 35 s under the cap).
 - [ ] Decide at the run-through which §7 cuts, if any, become the baseline.
