@@ -1,6 +1,7 @@
 import { Link, useInRouterContext } from 'react-router-dom';
 import { useUser } from '../hooks/useAppData';
 import { CartTabIcon } from '../components/icons';
+import { ScreenTopBar } from '../components/ScreenTopBar';
 
 /** Obviously-fake demo card number (ASSUMPTIONS.md "App shell restyle") — never a real PC Optimum number. */
 const FAKE_CARD_NUMBER = '6031 0000 0000 0001';
@@ -48,14 +49,17 @@ export function CardScreen() {
 
   return (
     <div className="card-screen">
-      <div className="screen-topbar">
-        <h2 className="card-screen-title">Scan Your Card</h2>
-        {inRouter && (
-          <Link to="/cart" className="cart-icon-button" aria-label="Cart">
-            <CartTabIcon />
-          </Link>
-        )}
-      </div>
+      <ScreenTopBar
+        title="Scan Your Card"
+        titleClassName="card-screen-title"
+        right={
+          inRouter ? (
+            <Link to="/cart" className="cart-icon-button" aria-label="Cart">
+              <CartTabIcon />
+            </Link>
+          ) : undefined
+        }
+      />
 
       <div className="card scan-card">
         <div className="scan-card-top">

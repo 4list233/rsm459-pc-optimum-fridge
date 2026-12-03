@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ScreenTopBar } from '../components/ScreenTopBar';
 
 /**
  * PC Optimum's Cart screen (app-shell restyle, design-refs/pc-optimum/frames f007/f008) —
@@ -11,7 +12,7 @@ export function CartScreen() {
 
   return (
     <div className="cart-screen">
-      <h2>Cart</h2>
+      <ScreenTopBar title="Cart" />
       <span className="cart-store-chip">Loblaws</span>
       <p className="cart-store-row">Your local Loblaws — concept mock</p>
 

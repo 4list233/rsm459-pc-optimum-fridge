@@ -99,6 +99,15 @@
   /* Round 4 (black-and-white pass): the page, cards and actions are neutral greys, white and
      near-black; brand red is kept only for "use soon" / error states. */
 
+  /* Round 5: Home's soft warm wash and coloured flyer tiles (the earlier look), and the
+     frosted-glass bottom bar. */
+  --gradient-home: linear-gradient(180deg, #f8e1d3 0%, #f7ece5 30%, var(--color-bg) 62%);
+  --gradient-home-tile-flyer-warm: linear-gradient(135deg, #c93a2e 0%, #5c1210 100%);
+  --gradient-home-tile-insiders-warm: linear-gradient(135deg, #2f5230 0%, #10200f 100%);
+  --color-glass-bar: rgba(255, 255, 255, 0.78);
+  --gradient-glass-selected: linear-gradient(180deg, rgba(48, 48, 48, 0.82) 0%, rgba(12, 12, 12, 0.9) 100%);
+  --shadow-glass-selected: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 16px rgba(0, 0, 0, 0.18);
+
   /* ---------- Type scale (5 sizes) ---------- */
   --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-size-xs: 0.75rem; /* 12px — badges, nav labels, captions */

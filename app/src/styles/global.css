@@ -3690,3 +3690,56 @@ h3 {
   font-size: 10.5px;
   letter-spacing: 0.02em;
 }
+
+/* =========================================================================================
+   Round 5: back buttons on Card and Cart, frosted-glass selected tab, a little warmth on Home
+   ========================================================================================= */
+
+.screen-topbar .screen-topbar-title {
+  margin: 0;
+  flex: 1;
+  text-align: center;
+}
+
+.screen-topbar-spacer {
+  width: var(--min-tap);
+  height: var(--min-tap);
+  flex-shrink: 0;
+}
+
+.screen-topbar .cart-icon-button {
+  margin-left: 0;
+}
+
+/* Selected tab: smoked, frosted glass — translucent black with a blur, a thin light edge on
+   top and a soft shadow, so it reads like a glass tile sitting on the white bar. */
+.pco-bottom-nav-pill {
+  background: var(--color-glass-bar);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+.pco-bottom-nav-tab.active {
+  background: var(--gradient-glass-selected);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: var(--shadow-glass-selected);
+}
+
+/* Home keeps a soft warm wash (like the earlier version) and its two coloured flyer tiles;
+   every other screen stays plain. */
+.home-screen {
+  background: var(--gradient-home);
+}
+
+.home-tile-flyer {
+  background: var(--gradient-home-tile-flyer-warm);
+}
+
+.home-tile-insiders {
+  background: var(--gradient-home-tile-insiders-warm);
+}
+
+.home-screen > .screen-topbar {
+  justify-content: flex-end;
+}
