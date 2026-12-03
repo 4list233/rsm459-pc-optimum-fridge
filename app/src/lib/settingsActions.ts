@@ -11,3 +11,8 @@ import type { CookTimePreference } from '../data/types';
 export async function setCookTimePreference(preference: CookTimePreference): Promise<void> {
   await db.users.update(USER_ID, { cook_time_preference: preference });
 }
+
+/** "Ask to update My Fridge after checkout": OFF adds food automatically (src/screens/Checkout.tsx). */
+export async function setAskFridgeUpdate(ask: boolean): Promise<void> {
+  await db.users.update(USER_ID, { ask_fridge_update: ask });
+}

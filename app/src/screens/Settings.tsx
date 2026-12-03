@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useUser } from '../hooks/useAppData';
-import { setCookTimePreference } from '../lib/settingsActions';
+import { setAskFridgeUpdate, setCookTimePreference } from '../lib/settingsActions';
 import { resetDemo } from '../lib/reset';
 import { BottomSheet } from '../components/BottomSheet';
 import type { CookTimePreference } from '../data/types';
@@ -22,6 +22,15 @@ export function Settings() {
     setBusy(true);
     try {
       await setCookTimePreference(preference);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleToggleAsk = async (ask: boolean) => {
+    setBusy(true);
+    try {
+      await setAskFridgeUpdate(ask);
     } finally {
       setBusy(false);
     }
@@ -59,6 +68,22 @@ export function Settings() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="card settings-section">
+        <h3>After checkout</h3>
+        <label className="settings-switch-row">
+          <input
+            type="checkbox"
+            checked={user?.ask_fridge_update ?? true}
+            disabled={busy || user === undefined}
+            onChange={(e) => void handleToggleAsk(e.target.checked)}
+          />
+          Ask to update My Fridge after checkout
+        </label>
+        <p className="settings-section-description">
+          When off, food from a PC Optimum checkout is added to My Fridge automatically.
+        </p>
       </div>
 
       <div className="card settings-section">

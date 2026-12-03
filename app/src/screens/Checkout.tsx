@@ -1,142 +1,139 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CATALOG_ITEMS, type CatalogItem } from '../data/seed/groceries';
-import { addCheckoutItem } from '../lib/checkout';
+import { CHECKOUT_ITEMS, type CatalogItem } from '../data/seed/groceries';
+import {
+  addToFridge,
+  checkoutTotal,
+  itemsAddedLabel,
+  recordCardCheckout,
+  shouldAskToUpdateFridge,
+  splitByFood,
+  type CardCheckoutResult,
+} from '../lib/checkout';
 import { playScanBeep } from '../lib/audio';
 import { startQrScanner, QrScannerError, type QrScannerHandle } from '../lib/qrScanner';
 import { createScanDebouncer } from '../logic/scanDebounce';
 import { useDemoNow } from '../hooks/useDemoNow';
+import { useUser } from '../hooks/useAppData';
+import { BottomSheet } from '../components/BottomSheet';
 import { ScanToast } from '../components/ScanToast';
 import { IllustrativeDataNote } from '../components/IllustrativeDataNote';
 import { TapToAddGrid } from '../components/TapToAddGrid';
 
 type CameraState = 'checking' | 'active' | 'unavailable';
 
+/** till -> collect -> tapping -> points -> ask -> receipt; "No thanks" goes collect -> receipt. */
+type Phase = 'till' | 'collect' | 'tapping' | 'points' | 'ask' | 'receipt';
+
+/** What happened to the fridge, for the receipt. */
+type FridgeOutcome = { kind: 'added'; count: number } | { kind: 'not-now' } | { kind: 'no-card' };
+
 const LONG_PRESS_MS = 800;
 /** How long the "scanned" toast stays up before auto-dismissing. */
 const TOAST_VISIBLE_MS = 1600;
+/** Long enough for the room to see the card tap. */
+const CARD_TAP_MS = 900;
+/** Long enough to read "+N pts" aloud before the fridge question replaces it. */
+const POINTS_VISIBLE_MS = 1600;
+/** How long the automatic-add toast stays on the receipt. */
+const FRIDGE_TOAST_MS = 4000;
 
-function catalogItemBySku(skuId: string): CatalogItem | undefined {
-  return CATALOG_ITEMS.find((item) => item.sku_id === skuId);
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+function PointsEarned({ points }: { points: number }) {
+  return (
+    <>
+      <p className="checkout-points-earned">+{points} pts added to your PC Optimum account</p>
+      <p className="illustrative-data-note">illustrative</p>
+    </>
+  );
 }
 
 /**
- * F1 Checkout/Scan: camera QR scan with the hidden tap-to-add fallback, both sharing one
- * add path (beep + slide-in toast + write to today's purchase/inventory). See
- * ASSUMPTIONS.md for the "checkout always starts a new session on top of the seed" and
- * "visible + long-press fallback trigger" decisions.
+ * F1 Checkout: a simulated Loblaws till. Camera QR scan and the tap-to-add fallback share one
+ * add path (beep + toast + receipt line). Nothing is written until the card is tapped, and
+ * nothing reaches the fridge until the member agrees — see src/lib/checkout.ts and
+ * ASSUMPTIONS.md "PC checkout".
  */
 export function Checkout() {
   const navigate = useNavigate();
   const now = useDemoNow();
+  const member = useUser();
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const scannerHandleRef = useRef<QrScannerHandle | null>(null);
   const debouncerRef = useRef(createScanDebouncer());
   const toastTimerRef = useRef<number | null>(null);
   const headerPressTimerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
+  const addingRef = useRef(false);
+  const toastKeyRef = useRef(0);
 
   const [cameraState, setCameraState] = useState<CameraState>('checking');
   const [cameraUnavailableReason, setCameraUnavailableReason] = useState<string | null>(null);
   const [showTapGrid, setShowTapGrid] = useState(false);
   const [toast, setToast] = useState<{ item: CatalogItem; key: number } | null>(null);
-  const [scannedThisSession, setScannedThisSession] = useState<CatalogItem[]>([]);
-  const [finished, setFinished] = useState(false);
+  const [scanned, setScanned] = useState<CatalogItem[]>([]);
   const [addError, setAddError] = useState<string | null>(null);
-  const toastKeyRef = useRef(0);
-  // Review finding #3: mirrors `finished` into a ref so the camera's async start()/onDecode
-  // callbacks (which can fire well after this render, including a startQrScanner() call that
-  // only resolves after "Finish checkout" was already pressed) can check the *current* value
-  // synchronously instead of a stale closure over the `finished` state at the time they were
-  // created.
-  const finishedRef = useRef(false);
+  const [result, setResult] = useState<CardCheckoutResult | null>(null);
+  const [outcome, setOutcome] = useState<FridgeOutcome | null>(null);
+  const [showFridgeToast, setShowFridgeToast] = useState(false);
+  const [phase, setPhase] = useState<Phase>('till');
+  // Mirrors `phase` so a late scan callback or a second tap sees the current value at once,
+  // not a stale closure over the state.
+  const phaseRef = useRef<Phase>('till');
+  const goTo = (next: Phase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  };
+  const tillOpen = phase === 'till';
 
-  const showScannedToast = useCallback((item: CatalogItem) => {
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
+  const handleAdd = useCallback((skuId: string) => {
+    if (phaseRef.current !== 'till') return; // a scan that lands after "Finish & pay"
+    // Deliberately real monotonic time, not the demo clock (which freezes and jumps): the
+    // debounce only collapses the camera re-reading one code across consecutive frames.
+    if (!debouncerRef.current.shouldAccept(skuId, performance.now())) return;
+    const item = CHECKOUT_ITEMS.find((c) => c.sku_id === skuId);
+    if (!item) {
+      setAddError(`Unrecognized item code: ${skuId}`);
+      return;
     }
+    playScanBeep();
+    setScanned((prev) => [...prev, item]);
+    setAddError(null);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     toastKeyRef.current += 1;
     setToast({ item, key: toastKeyRef.current });
     toastTimerRef.current = window.setTimeout(() => setToast(null), TOAST_VISIBLE_MS);
   }, []);
 
-  const handleAdd = useCallback(
-    async (skuId: string) => {
-      if (finishedRef.current) {
-        // Review finding #3: "Finish checkout" was already pressed — ignore any callback
-        // that still manages to fire (a late scanner decode, or a camera start that only
-        // resolves after finish; see the camera effect below). Checked before the debounce
-        // so a late duplicate doesn't even touch the debouncer's state.
-        return;
-      }
-      if (!debouncerRef.current.shouldAccept(skuId, performance.now())) {
-        // Review finding #1: deliberately real monotonic time here, not the demo clock
-        // (`now`, everywhere else in this file/app) — the demo clock freezes after a
-        // reset and can jump backwards (DemoControlStrip's "+1 day" etc.), either of which
-        // would make a genuine re-scan 2+ real seconds later look like an instant duplicate,
-        // or suppress a code outright. The debounce exists purely to collapse the camera
-        // re-firing the same code across consecutive video frames, which is about real
-        // elapsed wall-clock time, not where the demo clock currently points.
-        // Duplicate scan of the same code within the debounce window (build brief item 1)
-        // — expected steady state while the camera keeps the same code in frame, not an
-        // error, so there is nothing to show the user.
-        return;
-      }
-      const catalog = catalogItemBySku(skuId);
-      if (!catalog) {
-        setAddError(`Unrecognized item code: ${skuId}`);
-        return;
-      }
-      try {
-        await addCheckoutItem(skuId, now);
-        playScanBeep();
-        showScannedToast(catalog);
-        setScannedThisSession((prev) => [...prev, catalog]);
-        setAddError(null);
-      } catch (err) {
-        setAddError(err instanceof Error ? err.message : String(err));
-      }
-    },
-    [now, showScannedToast]
-  );
-
-  // handleAdd closes over `now`, which changes on every demo-clock tick; keep a ref so the
-  // scanner callback (bound once, below) always calls the latest version instead of a stale
-  // closure from whatever render happened to be active when the camera effect first ran.
-  const handleAddRef = useRef(handleAdd);
+  // The camera runs only while the till is open: "Finish & pay" stops it and releases its
+  // tracks (the camera light must go off), and closing the points sheet starts it again.
   useEffect(() => {
-    handleAddRef.current = handleAdd;
-  }, [handleAdd]);
-
-  useEffect(() => {
+    if (!tillOpen) return;
     let cancelled = false;
+    let handle: QrScannerHandle | null = null;
+    const videoEl = videoRef.current;
 
     async function start() {
+      setCameraState('checking');
       if (!window.isSecureContext) {
-        // getUserMedia is refused outside a secure context (HTTPS, or localhost). This is
-        // the single biggest demo-day technical risk (PRD §11) — fail straight to the
-        // fallback with a plain explanation rather than letting the browser throw.
-        if (!cancelled) {
-          setCameraUnavailableReason('Camera needs HTTPS (see README.md "On a phone, same Wi-Fi") — add items below instead.');
-          setCameraState('unavailable');
-          setShowTapGrid(true);
-        }
+        // getUserMedia is refused outside HTTPS/localhost — the biggest demo-day technical
+        // risk (PRD §11) — so go straight to the fallback with a plain explanation.
+        setCameraUnavailableReason('Camera needs HTTPS (see README.md "On a phone, same Wi-Fi") — add items below instead.');
+        setCameraState('unavailable');
+        setShowTapGrid(true);
         return;
       }
-      const videoEl = videoRef.current;
       if (!videoEl) return;
       try {
-        const handle = await startQrScanner(videoEl, (text) => {
-          void handleAddRef.current(text);
+        const started = await startQrScanner(videoEl, (text) => {
+          // A decode already in flight when this session stopped must not count as a scan.
+          if (!cancelled) handleAdd(text);
         });
-        if (cancelled || finishedRef.current) {
-          // Review finding #3: "Finish checkout" was pressed while the camera was still
-          // starting up (startQrScanner() resolved late) — stop it immediately instead of
-          // leaving the camera light on and setting cameraState to 'active' behind the
-          // receipt view.
-          handle.stop();
+        if (cancelled) {
+          started.stop(); // finished starting only after the till closed
           return;
         }
-        scannerHandleRef.current = handle;
+        handle = started;
         setCameraState('active');
       } catch (err) {
         if (cancelled) return;
@@ -156,44 +153,30 @@ export function Checkout() {
 
     return () => {
       cancelled = true;
-      scannerHandleRef.current?.stop();
-      scannerHandleRef.current = null;
+      handle?.stop();
+      // `MediaStream` doesn't exist in jsdom, hence the typeof guard.
+      const stream = videoEl?.srcObject;
+      if (videoEl && typeof MediaStream !== 'undefined' && stream instanceof MediaStream) {
+        stream.getTracks().forEach((track) => track.stop());
+        videoEl.srcObject = null;
+      }
     };
-    // handleAdd is intentionally not a dependency: re-running this effect every time `now`
-    // ticks would restart the camera stream, which would flicker the live preview for no
-    // reason. The scanner's onDecode closure reads `now` fresh via handleAddRef instead.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [tillOpen, handleAdd]);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
       if (headerPressTimerRef.current !== null) window.clearTimeout(headerPressTimerRef.current);
     };
   }, []);
 
-  // Review finding #3: "Finish checkout" shows the receipt but, without this, never actually
-  // stopped the camera — decoding kept running (so a late scan still added items, now behind
-  // a screen with no add-path UI at all) and the camera's light/MediaStream stayed on, which
-  // would be a visible, confusing bug live on stage. Stop decoding and release every track on
-  // the <video> element's stream the moment `finished` flips true, and keep finishedRef in
-  // sync so the async callbacks above can check it synchronously.
   useEffect(() => {
-    finishedRef.current = finished;
-    if (!finished) return;
-
-    scannerHandleRef.current?.stop();
-    scannerHandleRef.current = null;
-
-    // `MediaStream` doesn't exist at all in some test environments (jsdom) — guard with
-    // `typeof` so this stays a no-op there instead of throwing, the same "don't let a
-    // missing browser API break the flow" posture as src/lib/audio.ts's beep.
-    const stream = videoRef.current?.srcObject;
-    if (typeof MediaStream !== 'undefined' && stream instanceof MediaStream) {
-      stream.getTracks().forEach((track) => track.stop());
-      if (videoRef.current) videoRef.current.srcObject = null;
-    }
-  }, [finished]);
+    if (!showFridgeToast) return;
+    const timer = window.setTimeout(() => setShowFridgeToast(false), FRIDGE_TOAST_MS);
+    return () => window.clearTimeout(timer);
+  }, [showFridgeToast]);
 
   const startHeaderLongPress = () => {
     headerPressTimerRef.current = window.setTimeout(() => setShowTapGrid(true), LONG_PRESS_MS);
@@ -205,26 +188,119 @@ export function Checkout() {
     }
   };
 
-  if (finished) {
+  const showReceipt = (next: FridgeOutcome) => {
+    setOutcome(next);
+    goTo('receipt');
+  };
+
+  const handleTapCard = async () => {
+    if (phaseRef.current !== 'collect') return;
+    setAddError(null);
+    goTo('tapping');
+    await wait(CARD_TAP_MS);
+    if (!mountedRef.current) return; // left the screen (or Reset) before the tap registered
+    let recorded: CardCheckoutResult;
+    try {
+      recorded = await recordCardCheckout(scanned, now);
+    } catch (err) {
+      setAddError(err instanceof Error ? err.message : String(err));
+      goTo('collect');
+      return;
+    }
+    if (!mountedRef.current) return;
+    setResult(recorded);
+    goTo('points');
+    await wait(POINTS_VISIBLE_MS);
+    if (!mountedRef.current) return;
+    try {
+      if (await shouldAskToUpdateFridge()) {
+        if (mountedRef.current) goTo('ask');
+        return;
+      }
+      if (!mountedRef.current) return;
+      const count = await addToFridge(recorded.additions, now);
+      if (!mountedRef.current) return;
+      setShowFridgeToast(true);
+      showReceipt({ kind: 'added', count });
+    } catch (err) {
+      // The purchase is already recorded; asking lets the member retry only the fridge part.
+      setAddError(err instanceof Error ? err.message : String(err));
+      goTo('ask');
+    }
+  };
+
+  const handleUpdateFridge = async () => {
+    if (!result || addingRef.current) return; // a double tap must not add everything twice
+    addingRef.current = true;
+    try {
+      const count = await addToFridge(result.additions, now);
+      setAddError(null);
+      showReceipt({ kind: 'added', count });
+    } catch (err) {
+      setAddError(err instanceof Error ? err.message : String(err));
+    } finally {
+      addingRef.current = false;
+    }
+  };
+
+  const handleNotNow = () => {
+    if (addingRef.current) return;
+    showReceipt({ kind: 'not-now' });
+  };
+
+  const total = checkoutTotal(scanned);
+  const { food, nonFood } = splitByFood(scanned);
+  const errorNote = addError && (
+    <p className="checkout-add-error" role="alert">
+      {addError}
+    </p>
+  );
+
+  if (phase === 'receipt' && outcome) {
     return (
       <div className="checkout-screen checkout-receipt">
+        {showFridgeToast && outcome.kind === 'added' && (
+          <div className="scan-toast checkout-fridge-toast" role="status">
+            {itemsAddedLabel(outcome.count)}
+          </div>
+        )}
         <h2>Checkout complete</h2>
         <IllustrativeDataNote />
+        <p className="illustrative-data-note">Concept mock: no real order placed.</p>
         <div className="card">
           <p className="checkout-receipt-summary">
-            {scannedThisSession.length} item{scannedThisSession.length === 1 ? '' : 's'} logged to My Fridge
+            {outcome.kind === 'added' && itemsAddedLabel(outcome.count)}
+            {outcome.kind === 'not-now' && 'Not added to My Fridge'}
+            {outcome.kind === 'no-card' &&
+              "No PC Optimum card — this purchase isn't linked, so My Fridge wasn't updated"}
           </p>
+          {result && <PointsEarned points={result.points} />}
           <ul className="checkout-receipt-list">
-            {scannedThisSession.map((item, i) => (
+            {scanned.map((item, i) => (
               <li key={`${item.sku_id}-${i}`}>
                 {item.item_name} — ${item.price.toFixed(2)}
                 {item.is_no_name ? ' · No Name' : ''}
               </li>
             ))}
           </ul>
-          <button type="button" className="primary-button" onClick={() => navigate('/my-fridge')}>
-            Go to Fridge
-          </button>
+          <p className="till-total">
+            <span>Total</span>
+            <span>${total.toFixed(2)}</span>
+          </p>
+          <div className="checkout-flow-buttons">
+            {outcome.kind === 'no-card' && (
+              <button type="button" className="primary-button" onClick={() => navigate('/my-fridge/add/manual')}>
+                Add manually
+              </button>
+            )}
+            <button
+              type="button"
+              className={outcome.kind === 'no-card' ? 'btn-secondary' : 'primary-button'}
+              onClick={() => navigate('/my-fridge')}
+            >
+              Go to Fridge
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -233,6 +309,7 @@ export function Checkout() {
   return (
     <div className="checkout-screen">
       <IllustrativeDataNote />
+      <p className="illustrative-data-note">Concept mock: no real order placed.</p>
       <div
         className="checkout-till-header"
         onMouseDown={startHeaderLongPress}
@@ -242,8 +319,8 @@ export function Checkout() {
         onTouchEnd={cancelHeaderLongPress}
         onTouchCancel={cancelHeaderLongPress}
       >
-        <span className="checkout-till-header-label">Till · No Frills</span>
-        <span className="checkout-till-header-count">{scannedThisSession.length} scanned</span>
+        <span className="checkout-till-header-label">Loblaws · Till 4</span>
+        <span className="checkout-till-header-count">{scanned.length} scanned</span>
       </div>
 
       <div className="checkout-camera-wrap">
@@ -261,7 +338,34 @@ export function Checkout() {
         {toast && <ScanToast item={toast.item} animationKey={toast.key} />}
       </div>
 
-      {addError && <p className="checkout-add-error">{addError}</p>}
+      <div className="till-lines">
+        <ul className="checkout-receipt-list" aria-label="Scanned items">
+          {/* Newest first, so the item just scanned is always in view. */}
+          {scanned
+            .map((item, i) => (
+              <li key={i} className="till-line">
+                <span>{item.item_name}</span>
+                <span>${item.price.toFixed(2)}</span>
+              </li>
+            ))
+            .reverse()}
+        </ul>
+      </div>
+      <div className="till-total">
+        <span>Total</span>
+        <span data-testid="till-total">${total.toFixed(2)}</span>
+      </div>
+
+      <button
+        type="button"
+        className="primary-button checkout-finish-button"
+        onClick={() => goTo('collect')}
+        disabled={scanned.length === 0}
+      >
+        Finish &amp; pay
+      </button>
+
+      {tillOpen && errorNote}
 
       {cameraState === 'active' && !showTapGrid && (
         <button type="button" className="checkout-manual-add-button" onClick={() => setShowTapGrid(true)}>
@@ -269,20 +373,67 @@ export function Checkout() {
         </button>
       )}
 
-      {showTapGrid && (
-        <TapToAddGrid
-          onAdd={(skuId) => void handleAdd(skuId)}
-        />
-      )}
+      {showTapGrid && <TapToAddGrid onAdd={handleAdd} />}
 
-      <button
-        type="button"
-        className="primary-button checkout-finish-button"
-        onClick={() => setFinished(true)}
-        disabled={scannedThisSession.length === 0}
+      <BottomSheet
+        open={phase === 'collect' || phase === 'tapping'}
+        onClose={phase === 'collect' ? () => goTo('till') : undefined}
+        title="Collect PC Optimum points?"
       >
-        Finish checkout
-      </button>
+        <div className={`pc-mock-card${phase === 'tapping' ? ' pc-mock-card-tapping' : ''}`}>
+          <span>PC Optimum (mock card)</span>
+          <span>{member?.display_name ?? 'Jonathan'}</span>
+        </div>
+        {phase === 'tapping' ? (
+          <p role="status">Tapping card…</p>
+        ) : (
+          <div className="checkout-flow-buttons">
+            <button type="button" className="primary-button" onClick={() => void handleTapCard()}>
+              Tap my PC Optimum card
+            </button>
+            <button type="button" className="btn-secondary" onClick={() => showReceipt({ kind: 'no-card' })}>
+              No thanks
+            </button>
+          </div>
+        )}
+        {errorNote}
+      </BottomSheet>
+
+      <BottomSheet open={phase === 'points'} title="PC Optimum">
+        {result && <PointsEarned points={result.points} />}
+      </BottomSheet>
+
+      <BottomSheet open={phase === 'ask'} title="You just checked out. Update My Fridge with this purchase?">
+        <div className="checkout-sheet-lists">
+          <h4>Going in your fridge ({food.length})</h4>
+          <ul className="checkout-receipt-list">
+            {food.map((item, i) => (
+              <li key={i}>{item.item_name}</li>
+            ))}
+          </ul>
+          {/* Shown even at 0, so "nothing skipped" is stated rather than implied. */}
+          <h4>Not food — skipped ({nonFood.length})</h4>
+          <ul className="checkout-receipt-list">
+            {nonFood.map((item, i) => (
+              <li key={i}>{item.item_name}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="checkout-flow-buttons">
+          <button
+            type="button"
+            className="primary-button"
+            disabled={food.length === 0}
+            onClick={() => void handleUpdateFridge()}
+          >
+            Yes, update My Fridge
+          </button>
+          <button type="button" className="btn-secondary" onClick={handleNotNow}>
+            Not now
+          </button>
+        </div>
+        {errorNote}
+      </BottomSheet>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { checkoutAtLoblaws } from './helpers';
 
 /**
  * Build brief item 5's second spec: "reset demo" (F9) must restore the exact same starting
@@ -25,6 +26,8 @@ async function resetAndSnapshot(page: Page) {
     await dismissButton.click();
   }
 
+  // Reset's navigation can precede Dexie's live-query repaint; wait for the seeded balance.
+  await expect(page.locator('.home-points-value')).toHaveText('5,000');
   const pointsValue = await page.locator('.home-points-value').innerText();
   const pointsStreak = await page.getByTestId('home-points-streak').innerText();
 
@@ -39,14 +42,17 @@ async function resetAndSnapshot(page: Page) {
 test('reset demo restores the identical starting state on every run', async ({ page }) => {
   const first = await resetAndSnapshot(page);
 
-  // Mutate real state in between the two resets: add a checkout item (same tap-to-add
-  // fallback as the main demo-script spec — camera is unavailable in this headless test).
-  await page.getByRole('link', { name: 'Scan receipt' }).click();
-  await expect(page.locator('.tap-to-add-grid')).toBeVisible({ timeout: 10_000 });
-  await page.getByRole('button', { name: /^Spinach/ }).click();
-  await expect(page.getByText('1 scanned')).toBeVisible();
+  // Mutate real state in between the two resets: a full checkout (points, purchase, fridge),
+  // plus the setting it reads.
+  await checkoutAtLoblaws(page, ['Spinach', 'Eggs'], { food: 2, nonFood: 0 });
+  await expect(page.locator('.fridge-card-name')).toHaveCount(first.names.length + 2);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByLabel('Ask to update My Fridge after checkout').click();
+  await expect(page.getByLabel('Ask to update My Fridge after checkout')).not.toBeChecked();
 
   const second = await resetAndSnapshot(page);
 
   expect(second).toEqual(first);
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await expect(page.getByLabel('Ask to update My Fridge after checkout')).toBeChecked();
 });

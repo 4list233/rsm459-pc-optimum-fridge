@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { checkoutAtLoblaws } from './helpers';
 
 /**
  * Build brief item 5: runs the whole MVP-SCOPE.md §2 demo script against the real
@@ -60,18 +61,8 @@ test('runs the full MVP-SCOPE.md §2 demo script end to end', async ({ page }) =
 
   // --- Beat 1 (Act 1): into My Fridge, then Checkout via the tap-to-add fallback, 4 items. ---
   await page.getByRole('link', { name: /My Fridge/i }).click();
-  await page.getByRole('link', { name: 'Scan receipt' }).click();
-  const tapGrid = page.locator('.tap-to-add-grid');
-  await expect(tapGrid).toBeVisible({ timeout: 10_000 });
-
   const itemsToAdd = ['Spinach', 'Tomatoes', 'Bananas', 'Bread loaf'];
-  for (const name of itemsToAdd) {
-    await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
-  }
-  await expect(page.getByText(`${itemsToAdd.length} scanned`)).toBeVisible();
-
-  await page.getByRole('button', { name: 'Finish checkout' }).click();
-  await page.getByRole('button', { name: 'Go to Fridge' }).click();
+  await checkoutAtLoblaws(page, itemsToAdd, { food: 4, nonFood: 0 });
 
   // --- Beat 2 (Act 1→2 turn): Fridge, sorted soonest-first, ranges only — never exact dates. ---
   await expect(page.getByRole('heading', { name: 'Your Fridge' })).toBeVisible();

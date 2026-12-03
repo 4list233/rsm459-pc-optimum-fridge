@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { CATALOG_ITEMS } from '../data/seed/groceries';
+import { CHECKOUT_ITEMS } from '../data/seed/groceries';
 
 interface StickerEntry {
   skuId: string;
@@ -24,7 +24,7 @@ export function Stickers() {
     async function generate() {
       try {
         const results = await Promise.all(
-          CATALOG_ITEMS.map(async (item) => ({
+          CHECKOUT_ITEMS.map(async (item) => ({
             skuId: item.sku_id,
             itemName: item.item_name,
             // QR payload = the bare sku_id (ASSUMPTIONS.md) — the Checkout scanner
