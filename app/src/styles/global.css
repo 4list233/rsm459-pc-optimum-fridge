@@ -2214,3 +2214,89 @@ summary:focus-visible {
   color: var(--color-text-muted);
   font-style: italic;
 }
+
+/* ---------- PC checkout + add groceries (pc-checkout branch; keep this block together) ---------- */
+
+/* Fixed height: the tap-to-add grid below must not move under the thumb as lines are added. */
+.till-lines {
+  height: 112px;
+  overflow-y: auto;
+}
+
+.till-lines ul {
+  margin: 0;
+}
+
+.till-line,
+.till-total,
+.snap-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.till-total {
+  font-weight: 700;
+}
+
+.checkout-flow-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.checkout-sheet-lists {
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.checkout-sheet-lists h4 {
+  margin: 0;
+}
+
+.pc-mock-card {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-brand);
+  color: var(--color-brand-contrast);
+  font-weight: 700;
+}
+
+.pc-mock-card-tapping {
+  animation: pc-card-tap 300ms ease-in-out infinite alternate;
+}
+
+@keyframes pc-card-tap {
+  to {
+    transform: translateY(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-mock-card-tapping {
+    animation: none;
+  }
+}
+
+.checkout-points-earned {
+  font-weight: 700;
+}
+
+.checkout-fridge-toast {
+  position: static;
+}
+
+.snap-row,
+.settings-switch-row {
+  min-height: var(--min-tap);
+}
+
+.settings-switch-row,
+.snap-row label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}

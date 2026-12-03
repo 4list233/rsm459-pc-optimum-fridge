@@ -58,7 +58,7 @@ describe.each(DEMO_PRESETS)('preset $id is valid', ({ id }) => {
 
     const has = (rows: Array<{ id: string }>) => (rowId: string) => rows.some((r) => r.id === rowId);
     expect(seed.purchaseItems.every((pi) => has(seed.purchases)(pi.purchase_id))).toBe(true);
-    expect(seed.inventoryItems.every((i) => has(seed.purchaseItems)(i.purchase_item_id))).toBe(true);
+    expect(seed.inventoryItems.every((i) => i.purchase_item_id !== null && has(seed.purchaseItems)(i.purchase_item_id))).toBe(true);
     expect(seed.saveEvents.every((e) => has(seed.inventoryItems)(e.inventory_item_id))).toBe(true);
     expect(seed.checkIns.every((c) => has(seed.recipes)(c.recipe_id))).toBe(true);
     expect(seed.checkIns.every((c) => c.plan_id === null || has(seed.plans)(c.plan_id))).toBe(true);

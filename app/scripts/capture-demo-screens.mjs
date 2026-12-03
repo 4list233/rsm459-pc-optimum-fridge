@@ -126,7 +126,8 @@ async function main() {
   await shot(page, '16-next-week');
 
   await page.getByRole('link', { name: 'Fridge' }).click();
-  await page.getByRole('link', { name: 'Scan receipt' }).click();
+  await page.getByRole('button', { name: 'Add groceries' }).click();
+  await page.getByRole('button', { name: 'Checkout at Loblaws' }).click();
   await page.waitForSelector('.tap-to-add-grid, .checkout-camera-wrap', { timeout: 10_000 });
   await shot(page, '17-checkout', 800);
 

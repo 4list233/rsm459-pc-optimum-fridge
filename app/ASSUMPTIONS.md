@@ -640,6 +640,16 @@ the regression coverage; `SHELL-SPEC.md` (new, finding #7) is the shell's own sp
   the sandbox constraint that previously blocked deleting it no longer applies in this
   worktree. It had no dedicated test file to remove alongside it.
 
+## PC checkout (Dec 2 2026)
+
+- Scanning writes nothing. Card tap records one mock Loblaws purchase, all lines and illustrative points (10 per dollar); No thanks records nothing. This supersedes the old immediate-scan checkout implementation described above.
+- Food is explicit in the catalog; non-food has no shelf life and the canonical `addToFridge` filters it out. Snapped/manual items use null purchase links and earn no points.
+- Ask to update My Fridge after checkout defaults ON, including absent settings; Reset restores ON. OFF auto-adds food with a toast. Not now retains account history without updating the fridge.
+- The confirmation cannot be dismissed accidentally; food-empty baskets disable Yes but allow Not now. The collect-card sheet can close back to the till; the transient points sheet cannot close.
+- Photos are never read, decoded, uploaded or stored. Picking a file clears the input and starts a 1.5-second canned result, as does Use sample photo. FreshCo includes unchecked non-food; fridge detections say estimated, check me.
+- Manual add starts empty and lists food only. Sample prices and points are illustrative, not real retailer data.
+- The SQL stub mirrors these model changes only: checkout points, default-ON setting, non-food purchase lines without shelf-life links, nullable inventory purchase links. No backend is connected or deployed.
+
 ## Demo datasets (Dec 2 2026)
 
 - **[DEMO] Three datasets, one seed builder.** `src/data/seed/presets.ts` transforms

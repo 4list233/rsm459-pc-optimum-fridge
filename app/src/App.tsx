@@ -10,6 +10,7 @@ import { CardScreen } from './screens/CardScreen';
 import { CartScreen } from './screens/CartScreen';
 import { AiAssistant } from './screens/AiAssistant';
 import { Checkout } from './screens/Checkout';
+import { ManualAdd, SnapAdd } from './screens/AddGroceries';
 import { Fridge } from './screens/Fridge';
 import { Tonight } from './screens/Tonight';
 import { ShopList } from './screens/ShopList';
@@ -84,6 +85,9 @@ function AppShell() {
           <Route path="/my-fridge" element={<MyFridgeShell />}>
             <Route index element={<Fridge />} />
             <Route path="checkout" element={<Checkout />} />
+            <Route path="add/receipt" element={<SnapAdd key="receipt" kind="receipt" />} />
+            <Route path="add/fridge" element={<SnapAdd key="fridge" kind="fridge" />} />
+            <Route path="add/manual" element={<ManualAdd />} />
             <Route path="tonight" element={<Tonight />} />
             <Route path="shop-list" element={<ShopList />} />
             <Route path="next-week" element={<NextWeek />} />

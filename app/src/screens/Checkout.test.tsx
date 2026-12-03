@@ -2,20 +2,20 @@
 // queries) work in this component test, same convention as the day-1 Dexie tests.
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { Checkout } from './Checkout';
 import { Fridge } from './Fridge';
 import { resetDemo } from '../lib/reset';
+import { setAskFridgeUpdate } from '../lib/settingsActions';
 import { ALL_TABLE_NAMES, db } from '../lib/db';
 import { startQrScanner } from '../lib/qrScanner';
 
-// Build brief TESTS section: "Mock the camera library." Mocking src/lib/qrScanner.ts (the
-// wrapper, not @zxing/browser itself — see ASSUMPTIONS.md) to always fail to start makes
-// Checkout fall back to the tap-to-add grid automatically, exactly like a real camera
-// permission denial would. Individual tests below override this default with
-// `vi.mocked(startQrScanner).mockImplementationOnce(...)` when they need the camera to
+// Mocking src/lib/qrScanner.ts (the wrapper, not @zxing/browser itself — see ASSUMPTIONS.md)
+// to always fail to start makes Checkout fall back to the tap-to-add grid automatically,
+// exactly like a real camera permission denial would. Individual tests below override this
+// with `vi.mocked(startQrScanner).mockImplementationOnce(...)` when they need the camera to
 // "succeed" or hang instead.
 vi.mock('../lib/qrScanner', () => ({
   startQrScanner: vi.fn().mockRejectedValue(new Error('no camera in test environment')),
@@ -28,157 +28,229 @@ vi.mock('../lib/qrScanner', () => ({
   },
 }));
 
-// Checkout's camera effect early-returns (without ever calling startQrScanner()) when
-// `window.isSecureContext` is false, and jsdom's default test origin isn't considered a
-// secure context. Forcing it true here exercises the real startQrScanner()-call path for
-// every test in this file; tests that still want the "camera unavailable" fallback get it
-// via the mocked rejection below instead — same resulting UI either way.
+// jsdom's default origin isn't a secure context, and Checkout never calls startQrScanner()
+// outside one. Forcing it true exercises the real call path for every test in this file.
 Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
 
-describe('Checkout tap-to-add fallback (F1)', () => {
-  beforeEach(async () => {
-    await Promise.all(ALL_TABLE_NAMES.map((t) => db[t].clear()));
-    await resetDemo();
-  });
+const ASK_TITLE = 'You just checked out. Update My Fridge with this purchase?';
+/** Covers the card-tap and points pauses (0.9 s + 1.6 s). */
+const FLOW_TIMEOUT = { timeout: 4500 };
 
-  it('adds a scanned/tapped item to inventory, and it appears in the Fridge sorted correctly', async () => {
+const activeCount = () => db.inventoryItems.where('status').equals('active').count();
+const loblawsPurchases = () => db.purchases.filter((p) => p.store_banner === 'Loblaws').count();
+
+function renderCheckout() {
+  return render(
+    <MemoryRouter initialEntries={['/my-fridge/checkout']}>
+      <Routes>
+        <Route path="/my-fridge/checkout" element={<Checkout />} />
+        <Route path="/my-fridge" element={<Fridge />} />
+        <Route path="/my-fridge/add/manual" element={<p>manual add screen</p>} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
+/** Scans by tap-to-add, then presses "Finish & pay". */
+async function scanAndFinish(user: ReturnType<typeof userEvent.setup>, names: string[]) {
+  for (const name of names) await user.click(await screen.findByRole('button', { name: new RegExp(`^${name}`) }));
+  expect(screen.getByText(`${names.length} scanned`)).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Finish & pay' }));
+  expect(screen.getByRole('dialog', { name: 'Collect PC Optimum points?' })).toBeInTheDocument();
+}
+
+beforeEach(async () => {
+  await Promise.all(ALL_TABLE_NAMES.map((t) => db[t].clear()));
+  await resetDemo();
+});
+
+describe('Checkout till', () => {
+  it('lists what was scanned with a running total, and writes nothing before payment', async () => {
     const user = userEvent.setup();
-    const checkoutRender = render(
-      <MemoryRouter>
-        <Checkout />
-      </MemoryRouter>
-    );
-
-    // Camera rejected -> the fallback grid shows automatically (no camera available).
-    const chickenBreastButton = await screen.findByRole('button', { name: /Chicken breast/i });
+    const before = await activeCount();
+    renderCheckout();
+    expect(screen.getByText('Loblaws · Till 4')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /^Spinach/ }));
+    // Camera rejected -> the fallback grid shows by itself, with one explanation.
     expect(screen.getAllByText("The camera couldn't start — add items below instead.")).toHaveLength(1);
     expect(screen.getByText('Illustrative prices and deals — not real Loblaw data.')).toBeInTheDocument();
-    await user.click(chickenBreastButton);
+    await user.click(screen.getByRole('button', { name: /^Paper towels/ }));
 
-    // The receipt count updates immediately (same add path as a real scan).
-    expect(await screen.findByText('1 scanned')).toBeInTheDocument();
-    checkoutRender.unmount();
+    const list = screen.getByRole('list', { name: 'Scanned items' });
+    expect(within(list).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Paper towels$6.99',
+      'Spinach$3.49',
+    ]);
+    expect(screen.getByTestId('till-total')).toHaveTextContent('$10.48');
+    expect(await activeCount()).toBe(before);
+    expect(await loblawsPurchases()).toBe(0);
+  });
 
-    const { container } = render(
-      <MemoryRouter>
-        <Fridge />
-      </MemoryRouter>
-    );
-    const names = await screen.findAllByText('Chicken breast');
-    // One from the seed's today's-checkout basket, one from the tap-to-add above.
-    expect(names).toHaveLength(2);
+  it('closing the points sheet goes back to the till, and scanning continues', async () => {
+    const user = userEvent.setup();
+    renderCheckout();
+    await scanAndFinish(user, ['Spinach']);
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await user.click(await screen.findByRole('button', { name: /^Eggs/ }));
+    expect(screen.getByText('2 scanned')).toBeInTheDocument();
+  });
+});
 
-    // Yesterday's chicken and beef lead, then the 2-day tie the fresh chicken (2-3 day shelf
-    // life) joins, ahead of everything that keeps longer (PRD §8.4).
-    const order = Array.from(container.querySelectorAll('.fridge-card-name')).map((el) => el.textContent);
+describe('Checkout with the PC Optimum card', () => {
+  it('"Yes, update My Fridge" adds the food, skips non-food, and the fridge sorts it correctly', async () => {
+    const user = userEvent.setup();
+    const before = await activeCount();
+    renderCheckout();
+    await scanAndFinish(user, ['Chicken breast', 'Eggs', 'Paper towels']);
+    await user.click(screen.getByRole('button', { name: 'Tap my PC Optimum card' }));
+
+    // 8.99 + 4.29 + 6.99 = 20.27 -> 203 illustrative points
+    expect(await screen.findByText('+203 pts added to your PC Optimum account', undefined, FLOW_TIMEOUT)).toBeInTheDocument();
+    expect(screen.getByText('illustrative')).toBeInTheDocument();
+    const sheet = await screen.findByRole('dialog', { name: ASK_TITLE }, FLOW_TIMEOUT);
+    expect(await loblawsPurchases()).toBe(1);
+    expect(await activeCount()).toBe(before); // recorded, but not in the fridge until "Yes"
+    expect(within(sheet).getByText('Going in your fridge (2)')).toBeInTheDocument();
+    expect(within(sheet).getByText('Not food — skipped (1)')).toBeInTheDocument();
+    expect(within(sheet).queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+
+    await user.click(within(sheet).getByRole('button', { name: 'Yes, update My Fridge' }));
+    expect(await screen.findByText('2 items added to My Fridge')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Go to Fridge' }));
+
+    // One from the seed, one from this checkout.
+    expect(await screen.findAllByText('Chicken breast')).toHaveLength(2);
+    expect(screen.queryByText('Paper towels')).not.toBeInTheDocument();
+    // Yesterday's chicken and beef lead, then the 2-day tie the fresh chicken joins.
+    const order = Array.from(document.querySelectorAll('.fridge-card-name')).map((el) => el.textContent);
     expect(order.slice(0, 2).sort()).toEqual(['Chicken breast', 'Ground beef']);
     expect(order.slice(2, 6).sort()).toEqual(['Bananas', 'Chicken breast', 'Spinach', 'Tomatoes']);
+  }, 12_000);
+
+  it('"Not now" adds nothing', async () => {
+    const user = userEvent.setup();
+    const before = await activeCount();
+    renderCheckout();
+    await scanAndFinish(user, ['Spinach']);
+    await user.click(screen.getByRole('button', { name: 'Tap my PC Optimum card' }));
+    await user.click(await screen.findByRole('button', { name: 'Not now' }, FLOW_TIMEOUT));
+    expect(await screen.findByText('Not added to My Fridge')).toBeInTheDocument();
+    expect(await activeCount()).toBe(before);
+    expect(await loblawsPurchases()).toBe(1);
+  }, 12_000);
+
+  it('with the Settings toggle off, adds the food without asking and says so', async () => {
+    const user = userEvent.setup();
+    const before = await activeCount();
+    await setAskFridgeUpdate(false);
+    renderCheckout();
+    await scanAndFinish(user, ['Spinach', 'Eggs', 'Toothpaste']);
+    await user.click(screen.getByRole('button', { name: 'Tap my PC Optimum card' }));
+    expect(await screen.findByRole('status', undefined, FLOW_TIMEOUT)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('2 items added to My Fridge'), FLOW_TIMEOUT);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await activeCount()).toBe(before + 2);
+  }, 12_000);
+
+  it('a double tap on "Yes" adds the food once', async () => {
+    const user = userEvent.setup();
+    const before = await activeCount();
+    renderCheckout();
+    await scanAndFinish(user, ['Spinach']);
+    await user.click(screen.getByRole('button', { name: 'Tap my PC Optimum card' }));
+    const yes = await screen.findByRole('button', { name: 'Yes, update My Fridge' }, FLOW_TIMEOUT);
+    fireEvent.click(yes);
+    fireEvent.click(yes);
+    expect(await screen.findByText('1 item added to My Fridge')).toBeInTheDocument();
+    expect(await activeCount()).toBe(before + 1);
+  }, 12_000);
+
+  it('leaving the screen during the card tap records nothing', async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderCheckout();
+    await scanAndFinish(user, ['Spinach']);
+    await user.click(screen.getByRole('button', { name: 'Tap my PC Optimum card' }));
+    unmount();
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    expect(await loblawsPurchases()).toBe(0);
+  });
+});
+
+describe('Checkout without a card', () => {
+  it('"No thanks" records nothing, says why, and offers "Add manually"', async () => {
+    const user = userEvent.setup();
+    const before = await activeCount();
+    const purchasesBefore = await db.purchases.count();
+    const pointsBefore = (await db.users.toArray())[0].points_total;
+    renderCheckout();
+    await scanAndFinish(user, ['Spinach']);
+    await user.click(screen.getByRole('button', { name: 'No thanks' }));
+    expect(
+      screen.getByText("No PC Optimum card — this purchase isn't linked, so My Fridge wasn't updated")
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/pts added/)).not.toBeInTheDocument();
+    expect(await activeCount()).toBe(before);
+    expect(await db.purchases.count()).toBe(purchasesBefore);
+    expect((await db.users.toArray())[0].points_total).toBe(pointsBefore);
+    await user.click(screen.getByRole('button', { name: 'Add manually' }));
+    expect(screen.getByText('manual add screen')).toBeInTheDocument();
   });
 });
 
 describe('Checkout duplicate-scan debounce uses real monotonic time, not the demo clock (review finding #1)', () => {
-  beforeEach(async () => {
-    await Promise.all(ALL_TABLE_NAMES.map((t) => db[t].clear()));
-    await resetDemo();
-  });
-
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.mocked(startQrScanner).mockRejectedValue(new Error('no camera in test environment'));
   });
 
-  it('accepts the same code again 2.5 real seconds later, even with the demo clock frozen', async () => {
+  it('accepts the same code 2.5 real seconds later (demo clock frozen) but not 0.5 s later', async () => {
     const user = userEvent.setup();
-    render(
-      <MemoryRouter>
-        <Checkout />
-      </MemoryRouter>
-    );
-
-    // Camera rejected by the module mock -> tap-to-add grid shows automatically.
-    const chickenBreastButton = await screen.findByRole('button', { name: /Chicken breast/i });
+    renderCheckout();
+    const chicken = await screen.findByRole('button', { name: /^Chicken breast/ });
 
     const perfNow = vi.spyOn(performance, 'now');
     perfNow.mockReturnValue(0);
-    await user.click(chickenBreastButton);
-    expect(await screen.findByText('1 scanned')).toBeInTheDocument();
-
-    // The demo clock (resetDemo pins it to SEED_ANCHOR) never moved — only real time did —
-    // yet this must still be accepted as a genuine re-scan, not suppressed as a duplicate.
-    perfNow.mockReturnValue(2500);
-    await user.click(chickenBreastButton);
-    await waitFor(() => expect(screen.getByText('2 scanned')).toBeInTheDocument());
-  });
-
-  it('still ignores a duplicate scan of the same code inside the 2s real-time window', async () => {
-    const user = userEvent.setup();
-    render(
-      <MemoryRouter>
-        <Checkout />
-      </MemoryRouter>
-    );
-
-    const chickenBreastButton = await screen.findByRole('button', { name: /Chicken breast/i });
-
-    const perfNow = vi.spyOn(performance, 'now');
-    perfNow.mockReturnValue(0);
-    await user.click(chickenBreastButton);
-    expect(await screen.findByText('1 scanned')).toBeInTheDocument();
+    await user.click(chicken);
+    expect(screen.getByText('1 scanned')).toBeInTheDocument();
 
     perfNow.mockReturnValue(500);
-    await user.click(chickenBreastButton);
-
-    // Let any async handleAdd settle, then confirm it was rejected as a duplicate.
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await user.click(chicken);
     expect(screen.getByText('1 scanned')).toBeInTheDocument();
-    expect(screen.queryByText('2 scanned')).not.toBeInTheDocument();
+
+    perfNow.mockReturnValue(2500);
+    await user.click(chicken);
+    expect(screen.getByText('2 scanned')).toBeInTheDocument();
   });
 });
 
-describe('Checkout stops the camera on "Finish checkout" and ignores late callbacks (review finding #3)', () => {
-  beforeEach(async () => {
-    await Promise.all(ALL_TABLE_NAMES.map((t) => db[t].clear()));
-    await resetDemo();
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('stops decoding and ignores a late scan callback once finished', async () => {
+describe('Checkout stops the camera on "Finish & pay" and ignores late callbacks (review finding #3)', () => {
+  it('stops decoding, ignores a late scan, and restarts if the till reopens', async () => {
     const stop = vi.fn();
-    // A box object, not a bare `let`, so TS doesn't narrow the captured callback down to
-    // its initial `null` literal at the read site below (it was only ever reassigned
-    // inside the mock's closure, not in this function's own visible control flow).
-    const decodeCallback: { current: ((text: string) => void) | null } = { current: null };
+    const decode: { current: ((text: string) => void) | null } = { current: null };
+    vi.mocked(startQrScanner).mockClear();
     vi.mocked(startQrScanner).mockImplementationOnce((_video, onDecode) => {
-      decodeCallback.current = onDecode;
+      decode.current = onDecode;
       return Promise.resolve({ stop });
     });
 
     const user = userEvent.setup();
-    render(
-      <MemoryRouter>
-        <Checkout />
-      </MemoryRouter>
-    );
-
-    // Camera "started" successfully this time -> active state, manual-add button visible.
+    renderCheckout();
+    // Camera "started" this time -> active state, manual-add button visible.
     await user.click(await screen.findByRole('button', { name: /\+ Add manually/i }));
-    const chickenBreastButton = await screen.findByRole('button', { name: /Chicken breast/i });
-    await user.click(chickenBreastButton);
-    expect(await screen.findByText('1 scanned')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Finish checkout/i }));
-    expect(await screen.findByText('Checkout complete')).toBeInTheDocument();
+    await scanAndFinish(user, ['Chicken breast']);
     expect(stop).toHaveBeenCalledTimes(1);
 
-    // A scan callback that still fires after finish must be a no-op.
-    decodeCallback.current?.('eggs');
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(screen.getByText('1 item logged to My Fridge')).toBeInTheDocument();
+    decode.current?.('eggs');
+    expect(screen.getByText('1 scanned')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(startQrScanner).toHaveBeenCalledTimes(2));
+    // The first session is over: its callback must stay dead even though the till is open.
+    decode.current?.('eggs');
+    expect(screen.getByText('1 scanned')).toBeInTheDocument();
   });
 
-  it('stops a camera that only finishes starting after "Finish checkout" was already pressed', async () => {
+  it('stops a camera that only finishes starting after "Finish & pay" was pressed', async () => {
     const stop = vi.fn();
     let resolveStart!: (handle: { stop: () => void }) => void;
     vi.mocked(startQrScanner).mockImplementationOnce(
@@ -189,26 +261,12 @@ describe('Checkout stops the camera on "Finish checkout" and ignores late callba
     );
 
     const user = userEvent.setup();
-    render(
-      <MemoryRouter>
-        <Checkout />
-      </MemoryRouter>
-    );
-
-    // The camera is still "checking" (its start promise is pending) — long-press the till
-    // header to reach the hidden tap-to-add fallback without waiting on it.
-    const tillHeader = screen.getByText('Till · No Frills').closest('div')!;
-    fireEvent.mouseDown(tillHeader);
+    renderCheckout();
+    // The camera is still starting — long-press the till header to reach the tap-to-add grid.
+    fireEvent.mouseDown(screen.getByText('Loblaws · Till 4').closest('div')!);
     await new Promise((resolve) => setTimeout(resolve, 850));
+    await scanAndFinish(user, ['Chicken breast']);
 
-    const chickenBreastButton = await screen.findByRole('button', { name: /Chicken breast/i });
-    await user.click(chickenBreastButton);
-    expect(await screen.findByText('1 scanned')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Finish checkout/i }));
-    expect(await screen.findByText('Checkout complete')).toBeInTheDocument();
-
-    // The camera only finishes starting now, well after finish — must be stopped right away.
     resolveStart({ stop });
     await waitFor(() => expect(stop).toHaveBeenCalledTimes(1));
   });

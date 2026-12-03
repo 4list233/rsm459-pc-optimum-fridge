@@ -18,6 +18,8 @@ export interface User {
   streak_count: number;
   /** CAD. Default $22.00 — approved addition for the "saved vs takeout" savings figure. */
   takeout_cost_per_meal: number;
+  /** "Ask to update My Fridge after checkout". Absent means ON, so rows saved by an older build keep the default. */
+  ask_fridge_update?: boolean;
   created_at: string; // ISO 8601
 }
 
@@ -38,6 +40,8 @@ export interface PurchaseItem {
   unit_price: number;
   is_no_name: boolean;
   quantity: number;
+  /** false = household item, never goes in the fridge. Absent means food: every seeded row is. */
+  food?: boolean;
 }
 
 export interface ShelfLifeReference {
@@ -149,7 +153,8 @@ export type InventoryStatus = 'active' | 'cooked' | 'frozen' | 'discarded';
 export interface InventoryItem {
   id: UUID;
   user_id: UUID;
-  purchase_item_id: UUID;
+  /** null when the item was not bought through a PC Optimum checkout (snapped or added manually). */
+  purchase_item_id: UUID | null;
   item_name: string;
   category: string;
   sku_id: string;
@@ -207,7 +212,7 @@ export interface CheckIn {
   streak_at_time: number;
 }
 
-export type PointsEventType = 'check_in' | 'streak_bonus';
+export type PointsEventType = 'check_in' | 'streak_bonus' | 'checkout';
 
 export interface PointsLedgerEntry {
   id: UUID;

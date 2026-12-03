@@ -14,7 +14,7 @@ function ingredient(recipeId: string, skuId: string, quantity = 1): RecipeIngred
 }
 
 function catalogItem(skuId: string, overrides: Partial<CatalogItem> = {}): CatalogItem {
-  return { sku_id: skuId, item_name: skuId, category: 'Produce', price: 2.0, is_no_name: false, ...overrides };
+  return { sku_id: skuId, item_name: skuId, category: 'Produce', price: 2.0, is_no_name: false, food: true, ...overrides };
 }
 
 function invItem(skuId: string, overrides: Partial<InventoryItem> = {}): InventoryItem {

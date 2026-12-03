@@ -1,6 +1,6 @@
 # Feature inventory
 
-Checked on branch `demo-datasets`, Dec 2 2026, by the unit and Playwright suites in a desktop
+Checked on branch `pc-checkout`, Dec 2 2026, by the unit and Playwright suites in a desktop
 Chromium (390×844, Toronto time). **Not checked:** a real iPhone, its camera, or audio.
 
 Beats are the agreed class-demo order: 0 Reset, 1 checkout, 2 fridge glance, 3 the 7 PM moment
@@ -17,7 +17,10 @@ numbers "Cooked it" separately, so its beats 4/5/6 are 3/4/5 here.
 | AI: Use up my fridge tonight | Thinking steps, then a real pick from the fridge; opens Tonight | Round AI button | 3 |
 | AI: other three cards | Scripted answers linking to Tonight, Shop list and Home | Round AI button | Not in demo |
 | AI: text box, history | Scripted reply; "No past conversations yet" | Round AI button | Not in demo |
-| Checkout | QR scan or tap-to-add, beep and toast, receipt; items land in the fridge | My Fridge, Scan receipt | 1 |
+| Add groceries | Checkout at Loblaws, Snap a receipt, Snap your fridge, Add manually | My Fridge, Add groceries | 1 |
+| Checkout | Loblaws · Till 4; QR or tap-to-add, live prices/total; Finish & pay, card tap and illustrative points; food-only fridge confirmation | Add groceries, Checkout at Loblaws | 1 |
+| No card / Not now | No thanks records nothing and offers Add manually; Not now keeps the purchase but adds nothing to the fridge | Checkout | Q&A |
+| Photo add | Photo picker or Use sample photo; simulated results with checkboxes; photos never uploaded or stored | Add groceries | Q&A |
 | Checkout fallback | Tap-to-add grid opens by itself without a camera | Automatic, "+ Add manually", or long-press the till header | 1 (backup) |
 | Fridge list | Soonest first, estimate ranges, urgency colours, No Name badge | My Fridge | 2 |
 | Looks off? Update it | Overrides an estimate (1, 2, 3, 5 or 7 days) and re-sorts | Tap a fridge item | Not in demo |
@@ -33,10 +36,10 @@ numbers "Cooked it" separately, so its beats 4/5/6 are 3/4/5 here.
 | Next week | Five dinners with reasons, swaps, deals, grocery list | Next week tab | Not in demo |
 | Missing staple | "You're out of soy sauce. Add it" | Next week; Tonight when relevant | Not in demo |
 | Get it delivered | Three mock options, "no real order placed" summary | Next week, Get it delivered | Not in demo |
-| Settings | Cook-time choice, how estimates work, Reset demo | Gear icon in My Fridge | Not in demo |
+| Settings | Cook-time choice, Ask to update My Fridge after checkout (default ON; OFF auto-adds food), how estimates work, Reset demo | Gear icon in My Fridge | Not in demo |
 | Demo strip | 2 PM, 7 PM, +1 day, dataset picker, Reset demo | Triple-tap the footer | 0, 3, 4 |
 | Debug view | Clock, table counts, Reset | Long-press the footer, or `/#/debug` | Not in demo |
-| QR stickers | Printable sheet of 18 codes | `/#/stickers` | Prop for 1 |
+| QR stickers | Printable sheet of 21 codes (18 food, Paper towels, Dish soap, Toothpaste) | `/#/stickers` | Prop for 1 |
 | Offline | Works after the first load | Automatic | Not in demo |
 | Old URLs | `/#/tonight` and the like redirect into My Fridge | Old bookmarks | Not in demo |
 
@@ -57,7 +60,7 @@ numbers "Cooked it" separately, so its beats 4/5/6 are 3/4/5 here.
 Checkout and stickers carry their required illustrative/concept labels; checkout explains camera
 fallback only once. Cart uses a generic concept store. Shop list pluralizes day/days. Direct
 7 PM cooks now record a completed plan atomically, so Tonight stops suggesting after Cooked it.
-The skit scans spinach, eggs and optionally tortillas (18/19 total rows), not extra ground beef.
+The checkout acceptance run scans Spinach, Eggs (dozen), Paper towels: 16 fridge rows become 18; paper towels are skipped.
 
 ## Half-built, not changed
 

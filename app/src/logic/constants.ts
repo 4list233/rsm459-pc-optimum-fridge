@@ -164,3 +164,6 @@ export const DELIVERY_LEAD_HOURS: Record<'pc_express_delivery' | 'pc_express_pic
 
 /** Delivery mock: illustrative PC Optimum points per dollar spent on a mock Get-it-delivered order. */
 export const DELIVERY_POINTS_PER_DOLLAR = 10;
+
+/** Simulated till: illustrative points per dollar, the same rate as the delivery mock so the two agree on stage. */
+export const CHECKOUT_POINTS_PER_DOLLAR = DELIVERY_POINTS_PER_DOLLAR;

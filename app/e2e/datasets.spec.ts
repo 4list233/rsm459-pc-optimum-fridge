@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { checkoutAtLoblaws } from './helpers';
 
 /** Dataset presets, plus the agreed class-demo order (beats 0-5) on the Class demo dataset. */
 
@@ -43,22 +44,16 @@ test('Class demo: beats 0-5 in the agreed order, with no dead ends', async ({ pa
   const banner = page.locator('.notification-banner');
   await expect(banner).toHaveCount(0);
 
-  // Beat 1: checkout skit. The scanned groceries land in the fridge.
+  // Beat 1: checkout skit. The food lands in the fridge, the paper towels don't.
   await page.getByRole('link', { name: /My Fridge/i }).click();
   await expect(page.locator(ACTIVE_CARD)).toHaveCount(16);
-  await page.getByRole('link', { name: 'Scan receipt' }).click();
-  await page.getByRole('button', { name: /^Spinach/ }).click();
-  await page.getByRole('button', { name: /^Eggs/ }).click();
-  await page.getByRole('button', { name: /^Tortillas/ }).click();
-  await expect(page.getByText('3 scanned')).toBeVisible();
-  await page.getByRole('button', { name: 'Finish checkout' }).click();
-  await expect(page.getByText('3 items logged to My Fridge')).toBeVisible();
-  await expect(page.getByText('Illustrative prices and deals — not real Loblaw data.')).toBeVisible();
-  await page.getByRole('button', { name: 'Go to Fridge' }).click();
+  await checkoutAtLoblaws(page, ['Spinach', 'Eggs', 'Paper towels'], { food: 2, nonFood: 1 });
 
   // Beat 2: fridge glance, soonest to spoil first.
-  await expect(page.locator(ACTIVE_CARD)).toHaveCount(19);
+  await expect(page.locator(ACTIVE_CARD)).toHaveCount(18);
   await expect(page.locator(ACTIVE_CARD, { hasText: 'Spinach' })).toHaveCount(2);
+  await expect(page.locator(ACTIVE_CARD, { hasText: 'Eggs' })).toHaveCount(2);
+  await expect(page.locator(ACTIVE_CARD, { hasText: 'Paper towels' })).toHaveCount(0);
   const ranges = await page.locator('.fridge-card-range').allTextContents();
   expect(ranges.slice(0, 2)).toEqual(['use within ~2 days', 'use within ~2 days']);
   await expect(page.locator('.fridge-card', { hasText: 'Spinach' }).filter({ hasText: 'use within ~5 days' })).toHaveCount(1);
@@ -68,6 +63,9 @@ test('Class demo: beats 0-5 in the agreed order, with no dead ends', async ({ pa
   // Beat 3: 7 PM, Home -> AI -> Tonight -> Cooked it. No banner may pop up early.
   await jump(page, '7 PM');
   await page.getByRole('link', { name: 'Home', exact: true }).click();
+  // 5,000 + 148 for the $14.77 checkout; the fresh groceries don't change the use-soon count.
+  await expect(page.locator('.home-points-value')).toHaveText('5,148');
+  await expect(page.getByText('7 items to use soon')).toBeVisible();
   await page.getByRole('link', { name: 'AI assistant' }).click();
   await expect(page.getByText('Good evening Jonathan! How can I help you today?')).toBeVisible();
   await page.getByRole('button', { name: /Use up my fridge tonight/i }).click();

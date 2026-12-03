@@ -51,6 +51,18 @@ If the AI entry misfires on stage for any reason, tap "My Fridge" on Home direct
 and open straight to the Fridge list / Tonight tab — the rest of the script is unaffected
 either way, picking back up at beat 4 (Cooked it).
 
+## Checkout before the AI walk-in
+
+My Fridge → **Add groceries** → **Checkout at Loblaws**. Tap-to-add **Spinach**, **Eggs (dozen)**,
+**Paper towels** → **Finish & pay** → **Tap my PC Optimum card**. After the illustrative points
+message, the sheet asks **You just checked out. Update My Fridge with this purchase?**
+Choose **Yes, update My Fridge** → **2 items added to My Fridge** → **Go to Fridge**.
+Class demo has **18 active rows** (16 + 2), including two spinach and two eggs, no paper towels.
+Continue the 7 PM and next-day 2 PM beats below. Reprint `/#/stickers` for the three non-food codes.
+
+For Q&A, Add groceries also offers **Snap a receipt**, **Snap your fridge**, and **Add manually**.
+Photos are simulated locally; **Use sample photo** needs no camera.
+
 ## Choosing a demo dataset
 
 1. Triple-tap the footer ("Concept prototype — Team 6, RSM459") to open the demo strip.

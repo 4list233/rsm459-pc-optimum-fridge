@@ -8,7 +8,7 @@ create extension if not exists "pgcrypto"; -- gen_random_uuid()
 create type cook_time_preference as enum ('dinner_only', 'lunch_and_dinner');
 create type inventory_status as enum ('active', 'cooked', 'frozen', 'discarded');
 create type plan_status as enum ('suggested', 'locked', 'rejected', 'completed');
-create type points_event_type as enum ('check_in', 'streak_bonus');
+create type points_event_type as enum ('check_in', 'streak_bonus', 'checkout');
 
 create table users (
   id uuid primary key default gen_random_uuid(),
@@ -19,6 +19,7 @@ create table users (
   -- Default $22.00 CAD cost of a comparable takeout/delivery meal, used by the savings
   -- recap's "saved vs takeout" figure (approved addition, Nov 27 2026).
   takeout_cost_per_meal numeric(6, 2) not null default 22.00,
+  ask_fridge_update boolean not null default true,
   created_at timestamptz not null default now()
 );
 
@@ -42,12 +43,13 @@ create table purchases (
 create table purchase_items (
   id uuid primary key default gen_random_uuid(),
   purchase_id uuid not null references purchases (id) on delete cascade,
-  sku_id text not null references shelf_life_reference (sku_id),
+  sku_id text not null, -- no shelf_life_reference FK: non-food items have no shelf life
   item_name text not null,
   category text not null,
   unit_price numeric(7, 2) not null,
   is_no_name boolean not null default false,
-  quantity integer not null default 1
+  quantity integer not null default 1,
+  food boolean not null default true
 );
 
 create table recipes (
@@ -70,7 +72,7 @@ create table recipe_ingredients (
 create table inventory_items (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users (id) on delete cascade,
-  purchase_item_id uuid not null references purchase_items (id) on delete cascade,
+  purchase_item_id uuid references purchase_items (id) on delete cascade, -- null: snapped or added manually
   item_name text not null,
   category text not null,
   sku_id text not null references shelf_life_reference (sku_id),

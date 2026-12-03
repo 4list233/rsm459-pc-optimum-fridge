@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useInventoryRaw } from '../hooks/useAppData';
 import { useDemoNow } from '../hooks/useDemoNow';
 import { formatSpoilageRange, getUrgencyLevel, sortBySpoilage } from '../logic/spoilage';
@@ -10,15 +10,24 @@ import type { InventoryItem } from '../data/types';
 /** F2 "Looks off? update it" offers these day choices, per the build brief. */
 const OVERRIDE_DAY_CHOICES = [1, 2, 3, 5, 7];
 
+const ADD_OPTIONS = [
+  { label: 'Checkout at Loblaws', to: '/my-fridge/checkout' },
+  { label: 'Snap a receipt', to: '/my-fridge/add/receipt' },
+  { label: 'Snap your fridge', to: '/my-fridge/add/fridge' },
+  { label: 'Add manually', to: '/my-fridge/add/manual' },
+];
+
 export function Fridge() {
   const inventoryRaw = useInventoryRaw();
   const now = useDemoNow();
+  const navigate = useNavigate();
+  const [addOpen, setAddOpen] = useState(false);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   // Demo-safety fix (Codex review): useInventory() used to default to `[]` for one tick
   // after every mount/"Reset demo" remount, which briefly rendered "Nothing active yet —
-  // check out some groceries first" as if the fridge were genuinely empty — see Home.tsx's
+  // add some groceries first" as if the fridge were genuinely empty — see Home.tsx's
   // `user === undefined` guard for the same pattern used elsewhere in this app.
   if (inventoryRaw === undefined) {
     return (
@@ -64,12 +73,12 @@ export function Fridge() {
     <div className="fridge-screen">
       <div className="section-header">
         <h2>Your Fridge</h2>
-        <Link to="/my-fridge/checkout" className="btn-secondary fridge-scan-receipt-link">
-          Scan receipt
-        </Link>
+        <button type="button" className="btn-secondary fridge-scan-receipt-link" onClick={() => setAddOpen(true)}>
+          Add groceries
+        </button>
       </div>
       {active.length === 0 ? (
-        <p className="fridge-empty">Nothing active yet — check out some groceries first.</p>
+        <p className="fridge-empty">Nothing active yet — add some groceries first.</p>
       ) : (
         <ul className="fridge-list">
           {active.map((item) => (
@@ -91,6 +100,16 @@ export function Fridge() {
           </ul>
         </details>
       )}
+
+      <BottomSheet open={addOpen} onClose={() => setAddOpen(false)} title="Add groceries">
+        <div className="checkout-flow-buttons">
+          {ADD_OPTIONS.map((option) => (
+            <button key={option.to} type="button" className="btn-secondary" onClick={() => navigate(option.to)}>
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </BottomSheet>
 
       <BottomSheet open={selectedItem !== null} onClose={closeSheet} title={selectedItem?.item_name ?? ''}>
         <div className="fridge-sheet-section">

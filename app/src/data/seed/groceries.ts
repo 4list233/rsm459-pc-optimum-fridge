@@ -182,16 +182,18 @@ export interface CatalogItem {
   category: string;
   price: number;
   is_no_name: boolean;
+  /** false = household item: on the receipt, never in the fridge. */
+  food: boolean;
   brand?: string;
   is_staple?: boolean;
   pack_sizes?: PackSizeOption[];
 }
 
 /**
- * The day-1 18-item catalog, unchanged — used by Checkout's tap-to-add grid and the
- * printable QR sticker sheet. Deliberately NOT the Phase 2-3-expanded list: the physical
- * stage prop is 18 printed sticky notes, and the tap-to-add fallback must offer exactly
- * those 18, not all ~80 mock SKUs (see FULL_CATALOG_ITEMS below for the expanded catalog).
+ * The day-1 18 food items, unchanged — the food half of CHECKOUT_ITEMS below, which is what
+ * Checkout's tap-to-add grid and the printable QR sticker sheet use. Deliberately NOT the Phase 2-3-expanded list: the physical
+ * stage prop is printed sticky notes, and the tap-to-add fallback must offer exactly
+ * those, not all ~80 mock SKUs (see FULL_CATALOG_ITEMS below for the expanded catalog).
  */
 export const CATALOG_ITEMS: CatalogItem[] = SHELF_LIFE_REFERENCE.map((ref) => ({
   sku_id: ref.sku_id,
@@ -199,7 +201,21 @@ export const CATALOG_ITEMS: CatalogItem[] = SHELF_LIFE_REFERENCE.map((ref) => ({
   category: ref.category,
   price: GROCERY_CATALOG[ref.sku_id].price,
   is_no_name: GROCERY_CATALOG[ref.sku_id].isNoName,
+  food: true,
 }));
+
+/**
+ * Household items, so the checkout can show non-food being skipped. Kept out of the
+ * shelf-life tables: they never spoil, so nothing may compute an estimate for them.
+ */
+export const NON_FOOD_ITEMS: CatalogItem[] = [
+  { sku_id: 'paper_towels', item_name: 'Paper towels', category: 'Household', price: 6.99, is_no_name: true, food: false },
+  { sku_id: 'dish_soap', item_name: 'Dish soap', category: 'Household', price: 2.99, is_no_name: true, food: false },
+  { sku_id: 'toothpaste', item_name: 'Toothpaste', category: 'Household', price: 3.49, is_no_name: false, food: false },
+];
+
+/** Everything the till can scan: the QR sticker sheet, the camera scan and the tap-to-add grid. */
+export const CHECKOUT_ITEMS: CatalogItem[] = [...CATALOG_ITEMS, ...NON_FOOD_ITEMS];
 
 /**
  * The full ~80-item mock catalog (day-1's 18 plus the Phase 2-3 expansion) — used by the
@@ -215,6 +231,7 @@ export const FULL_CATALOG_ITEMS: CatalogItem[] = [
     category: spec.category,
     price: spec.pack_sizes[0].price,
     is_no_name: spec.brand === 'No Name',
+    food: true,
     brand: spec.brand,
     is_staple: spec.is_staple,
     pack_sizes: spec.pack_sizes,

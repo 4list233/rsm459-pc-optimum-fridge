@@ -50,6 +50,39 @@ test('Fridge "Looks off?" re-sorts and "Freeze it" moves to the Freezer', async 
   await expect(page.getByText('Freezer (2)')).toBeVisible();
 });
 
+test('Add groceries: snap a receipt, snap the fridge and add manually all reach the fridge', async ({ page }) => {
+  await page.goto('/#/my-fridge');
+  const cards = page.locator('.fridge-list:not(.fridge-list-frozen) .fridge-card-name');
+  await expect(cards).toHaveCount(16);
+
+  const add = async (option: string) => {
+    await page.getByRole('button', { name: 'Add groceries' }).click();
+    await page.getByRole('button', { name: option }).click();
+  };
+
+  await add('Snap a receipt');
+  await page.getByTestId('snap-input').setInputFiles({ name: 'r.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+  await expect(page.getByText('Reading receipt…')).toBeVisible();
+  await expect(page.getByLabel('Dish soap')).not.toBeChecked();
+  await page.getByRole('button', { name: 'Add 3 to My Fridge' }).click();
+  await expect(page.getByText('3 items added to My Fridge')).toBeVisible();
+  await page.getByRole('button', { name: 'Go to Fridge' }).click();
+  await expect(cards).toHaveCount(19);
+
+  await add('Snap your fridge');
+  await page.getByRole('button', { name: 'Use sample photo' }).click();
+  await expect(page.getByText('Looking at your fridge…')).toBeVisible();
+  await page.getByRole('button', { name: 'Add 3 to My Fridge' }).click();
+  await page.getByRole('button', { name: 'Go to Fridge' }).click();
+  await expect(cards).toHaveCount(22);
+
+  await add('Add manually');
+  await page.getByRole('button', { name: /^Rice/ }).click();
+  await page.getByRole('button', { name: 'Add 1 to My Fridge' }).click();
+  await page.getByRole('button', { name: 'Go to Fridge' }).click();
+  await expect(cards).toHaveCount(23);
+});
+
 test('Settings, the debug view, the sticker sheet and old URLs work', async ({ page }) => {
   await page.goto('/#/my-fridge/settings');
   await page.getByRole('button', { name: 'Lunch and dinner' }).click();
@@ -62,7 +95,7 @@ test('Settings, the debug view, the sticker sheet and old URLs work', async ({ p
   await expect(page.getByRole('row', { name: /^recipes 20$/ })).toBeVisible();
 
   await page.goto('/#/stickers');
-  await expect(page.locator('.sticker')).toHaveCount(18);
+  await expect(page.locator('.sticker')).toHaveCount(21);
   await expect(page.locator('.stickers-page')).toContainText('Concept prototype — Team 6, RSM459');
 
   for (const path of ['checkout', 'tonight', 'shop-list', 'next-week', 'delivery', 'savings', 'settings']) {
