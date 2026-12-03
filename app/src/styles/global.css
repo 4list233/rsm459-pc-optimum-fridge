@@ -3555,3 +3555,107 @@ summary:focus-visible {
   width: 72px;
   height: 72px;
 }
+
+/* =========================================================================================
+   Round 3: bottom bar = Home · Fridge (centre, raised) · Cart + AI; card opens from Home
+   ========================================================================================= */
+
+.pco-bottom-nav {
+  padding: var(--space-2) var(--space-3) var(--space-2);
+}
+
+.pco-bottom-nav-pill {
+  justify-content: space-around;
+  padding: 4px var(--space-2);
+}
+
+.pco-bottom-nav-tab {
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+}
+
+.pco-bottom-nav-tab.active {
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.pco-bottom-nav-icon {
+  width: 40px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pco-bottom-nav-tab.active .pco-bottom-nav-icon {
+  background: var(--color-nav-pill-selected);
+}
+
+.pco-bottom-nav-label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Fridge: the raised navy circle in the middle — the one thing on the bar that is ours. */
+.pco-bottom-nav-tab-hero .pco-bottom-nav-icon {
+  width: 52px;
+  height: 52px;
+  margin-top: -22px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  box-shadow: 0 6px 14px rgba(28, 38, 115, 0.3), 0 0 0 4px var(--color-nav-pill-bg);
+}
+
+.pco-bottom-nav-tab-hero .pco-bottom-nav-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.pco-bottom-nav-tab-hero.active .pco-bottom-nav-icon {
+  background: var(--color-accent);
+}
+
+.pco-bottom-nav-tab-hero {
+  color: var(--color-accent);
+}
+
+.pco-ai-button {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pco-ai-button .pco-bottom-nav-label {
+  color: var(--color-text-muted);
+}
+
+/* Home points card: number on the left, "Show card" pill on the right. */
+.home-points-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.home-card-button {
+  width: auto;
+  flex-shrink: 0;
+  text-decoration: none;
+  min-height: 40px;
+  padding: 4px 14px;
+}
+
+.pco-ai-button,
+.pco-bottom-nav-tab {
+  text-decoration: none;
+}
+
+.pco-bottom-nav-tab:not(.active):not(.pco-bottom-nav-tab-hero) .pco-bottom-nav-label {
+  color: var(--color-text-muted);
+}

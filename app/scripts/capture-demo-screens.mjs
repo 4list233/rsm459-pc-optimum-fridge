@@ -109,7 +109,7 @@ async function main() {
   await page.waitForSelector('.shop-list-screen h3');
   await shot(page, '13-shop-list');
 
-  await page.getByRole('link', { name: 'Fridge' }).click();
+  await page.getByRole('link', { name: 'Fridge', exact: true }).click();
   await page.waitForSelector('.fridge-card-name');
   await shot(page, '14-fridge');
 
@@ -125,7 +125,7 @@ async function main() {
   await page.waitForSelector('.next-week-days');
   await shot(page, '16-next-week');
 
-  await page.getByRole('link', { name: 'Fridge' }).click();
+  await page.getByRole('link', { name: 'Fridge', exact: true }).click();
   await page.getByRole('link', { name: 'Scan receipt' }).click();
   await page.waitForSelector('.tap-to-add-grid, .checkout-camera-wrap', { timeout: 10_000 });
   await shot(page, '17-checkout', 800);
