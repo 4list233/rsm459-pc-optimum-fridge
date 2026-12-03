@@ -14,9 +14,9 @@ numbers "Cooked it" separately, so its beats 4/5/6 are 3/4/5 here.
 | Home | Points, streak, goal bar, "N items to use soon", three offers | Bottom bar, Home | 0, 3 |
 | Card | Fake member card, barcode and live points | Bottom bar, Card | Not in demo |
 | Cart | Empty state; "Start Shopping" shows a concept note | Bottom bar, Cart | Not in demo |
-| AI: Use up my fridge tonight | Thinking steps, then a real pick from the fridge; opens Tonight | Round AI button | 3 |
-| AI: other three cards | Scripted answers linking to Tonight, Shop list and Home | Round AI button | Not in demo |
-| AI: text box, history | Scripted reply; "No past conversations yet" | Round AI button | Not in demo |
+| AI: Use up my fridge tonight | Thinking steps, then a real pick from the fridge; opens Tonight | Bottom bar, AI | 3 |
+| AI: other three cards | Scripted answers linking to Tonight, Shop list and Home | Bottom bar, AI | Not in demo |
+| AI: text box, history | Scripted reply; "No past conversations yet" | Bottom bar, AI | Not in demo |
 | Checkout | QR scan or tap-to-add, beep and toast, receipt; items land in the fridge | My Fridge, Scan receipt | 1 |
 | Checkout fallback | Tap-to-add grid opens by itself without a camera | Automatic, "+ Add manually", or long-press the till header | 1 (backup) |
 | Fridge list | Soonest first, estimate ranges, urgency colours, No Name badge | My Fridge | 2 |

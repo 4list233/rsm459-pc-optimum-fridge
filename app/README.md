@@ -155,7 +155,7 @@ PC Optimum's own AI assistant. See `DEMO-ENTRY.md` for the new on-stage opening 
 - **Cart** (`src/screens/CartScreen.tsx`, `/cart`): an empty-state cart, matching PC
   Optimum's own "Your Cart is Empty" screen — "Start Shopping" is a labelled no-op (this
   prototype only builds out My Fridge).
-- **AI assistant** (`src/screens/AiAssistant.tsx`, `/ai`, reached via the round button on the
+- **AI assistant** (`src/screens/AiAssistant.tsx`, `/ai`, reached via the AI tab on the
   bottom bar): recreates PC Optimum's own assistant — its real three suggestions plus a new,
   highlighted first card, **"Use up my fridge tonight."** Tapping it shows a user bubble, a
   ~2s "Thinking…" checklist using a real soon-to-spoil item count, then a response card that
@@ -163,14 +163,15 @@ PC Optimum's own AI assistant. See `DEMO-ENTRY.md` for the new on-stage opening 
   response is explicitly labelled "Concept mock — responses are scripted for this prototype."
 - **My Fridge** (`src/components/MyFridgeShell.tsx`, `/my-fridge/*`): every screen from the
   pre-shell build (Fridge/Checkout/Tonight/Shop list/Next week/Savings/Settings/Delivery) now
-  lives here, reached from Home's "My Fridge" card or the AI assistant's highlighted card. A
-  circular back button returns to Home; a compact sub-nav (Fridge/Tonight/Shop list/Next
+  lives here, reached from Home's "My Fridge" card, the bottom bar's Fridge tab or the AI
+  assistant's highlighted card. Home is always on the bottom bar (no back button); a compact sub-nav (Fridge/Tonight/Shop list/Next
   week/Savings) replaces the old 7-tab bottom nav for exactly those five screens; Checkout is
   one tap away via "Scan receipt" on the Fridge screen, Settings via a gear icon in the
   topbar. Every pre-shell URL (`/#/checkout`, `/#/tonight`, ...) still works, redirecting into
   the matching `/#/my-fridge/...` path.
 - **PCO bottom nav** (`src/components/PcoBottomNav.tsx`): the app-wide floating bottom bar —
-  Home / Card / Cart (icon-only) plus a separate round button holding an original AI mark
+  Home · Card · Fridge · Cart · AI, each an icon with a small label, Fridge in the middle; the
+  selected tab is a dark frosted-glass pill. The AI screen keeps the original AI mark
   (`src/components/icons.tsx`'s `AiMark` — not traced from PC Optimum's own flower mark).
 - **Savings Recap** (F7, `src/screens/Savings.tsx`): this month's (by the demo clock) two
   hero numbers — "You saved by cooking what you bought" (`computeMonthlySaved`) and "You
@@ -263,7 +264,7 @@ fallback — the camera is unavailable in a headless browser):
   offline-reload assertion if the service worker doesn't register under this environment's
   `npm run preview`, rather than reporting a false pass.
 - `e2e/ai-entry.spec.ts` (app-shell restyle) — the new on-stage opening path end to end:
-  Reset -> Home -> the round AI button -> "Use up my fridge tonight" -> "View in Tonight" ->
+  Reset -> Home -> the AI tab -> "Use up my fridge tonight" -> "View in Tonight" ->
   "Lock it in." See `DEMO-ENTRY.md`.
 
 ## What's tested

@@ -21,7 +21,7 @@ skit + fridge glance (beats 1–2) are done.
    like a real member's home screen would look.
 2. **Point out the "My Fridge" card** sitting under the tiles — "N items to use soon." Don't
    tap it yet; it's there to show our feature has an obvious home inside the real app too.
-3. **Tap the round AI button** on the bottom bar (next to Home/Card/Cart). PC Optimum's AI
+3. **Tap AI** on the bottom bar (Home · Card · Fridge · Cart · AI). PC Optimum's AI
    assistant opens with its real three suggestions — "Dinner ideas for tonight," "Help me
    plan my shopping list," "Find me PC Optimum Offers" — plus a new, highlighted first card:
    **"Use up my fridge tonight."**

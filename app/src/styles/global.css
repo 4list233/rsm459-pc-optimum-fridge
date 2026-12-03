@@ -3606,45 +3606,6 @@ summary:focus-visible {
   gap: var(--space-2);
 }
 
-.home-card-button {
-  width: auto;
-  flex-shrink: 0;
-  text-decoration: none;
-  min-height: 40px;
-  padding: 4px 14px;
-}
-
-/* Cart moved off the bottom bar: a round icon button at the top right of Home and Card. */
-.screen-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.screen-topbar .card-screen-title {
-  margin: 0;
-}
-
-.cart-icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--min-tap);
-  height: var(--min-tap);
-  margin-left: auto;
-  border-radius: 50%;
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: 0 0 0 1px var(--color-border);
-  flex-shrink: 0;
-}
-
-.cart-icon-button svg {
-  width: 20px;
-  height: 20px;
-}
-
 /* =========================================================================================
    Round 4: black-and-white. Numbers and key lines go near-black; red stays only where it
    means "use this soon" or "something went wrong".
@@ -3692,24 +3653,8 @@ h3 {
 }
 
 /* =========================================================================================
-   Round 5: back buttons on Card and Cart, frosted-glass selected tab, a little warmth on Home
+   Round 5: frosted-glass selected tab, a little warmth on Home
    ========================================================================================= */
-
-.screen-topbar .screen-topbar-title {
-  margin: 0;
-  flex: 1;
-  text-align: center;
-}
-
-.screen-topbar-spacer {
-  width: var(--min-tap);
-  height: var(--min-tap);
-  flex-shrink: 0;
-}
-
-.screen-topbar .cart-icon-button {
-  margin-left: 0;
-}
 
 /* Selected tab: smoked, frosted glass — translucent black with a blur, a thin light edge on
    top and a soft shadow, so it reads like a glass tile sitting on the white bar. */
@@ -3740,6 +3685,31 @@ h3 {
   background: var(--gradient-home-tile-insiders-warm);
 }
 
-.home-screen > .screen-topbar {
-  justify-content: flex-end;
+/* =========================================================================================
+   Round 6: five tabs (Home · Card · Fridge · Cart · AI), rounder bar and tabs, no back
+   buttons on screens the bar already reaches.
+   ========================================================================================= */
+
+.pco-bottom-nav-pill {
+  border-radius: var(--radius-pill);
+  padding: 5px;
+  gap: 2px;
+}
+
+.pco-bottom-nav-tab {
+  border-radius: var(--radius-pill);
+  padding: 7px 0 6px;
+  min-width: 0;
+}
+
+.my-fridge-topbar-spacer {
+  width: var(--min-tap);
+  height: var(--min-tap);
+  flex-shrink: 0;
+}
+
+/* Card and Cart titles sit centred, like My Fridge's. */
+.cart-screen > h2 {
+  margin: var(--space-4) 0 0;
+  text-align: center;
 }

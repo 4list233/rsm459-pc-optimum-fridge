@@ -7,7 +7,7 @@ import { torontoDateKey, daysUntil } from '../logic/dateMath';
 import { FULL_CATALOG_ITEMS_BY_SKU } from '../data/seed/groceries';
 import { IllustrativeDataNote } from '../components/IllustrativeDataNote';
 import { FoodIcon } from '../components/FoodArt';
-import { CardTabIcon, CartTabIcon, ChevronRightIcon, ClockIcon, FridgeIcon } from '../components/icons';
+import { ChevronRightIcon, ClockIcon, FridgeIcon } from '../components/icons';
 
 /** PC Optimum redemption tiers: 10,000 points = $10 (1,000 points = $1). */
 const GOAL_STEP = 10000;
@@ -87,23 +87,12 @@ export function Home() {
 
   return (
     <div className="home-screen">
-      {/* Round 4: Cart left the bottom bar; it lives here, top right. */}
-      <div className="screen-topbar">
-        <Link to="/cart" className="cart-icon-button" aria-label="Cart">
-          <CartTabIcon />
-        </Link>
-      </div>
       <section className="card home-points-card" aria-label="Points balance">
         <div className="home-points-top">
           <div>
             <span className="home-points-value">{points.toLocaleString()}</span>
             <span className="home-points-unit">points</span>
           </div>
-          {/* Round 3: the member card opens from here instead of its own bottom-bar tab. */}
-          <Link to="/card" className="btn-secondary home-card-button" aria-label="Card">
-            <CardTabIcon width={18} height={18} />
-            Show card
-          </Link>
         </div>
         <p className="home-points-redeemable">${redeemableValue.toFixed(2)} Redeemable Value</p>
         {/* Review finding #6: this used to also mount <Header /> right above this card, a
