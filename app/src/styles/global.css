@@ -105,6 +105,11 @@ summary:focus-visible {
   background: var(--color-bg);
   position: relative;
   z-index: 1;
+  /* UI polish (§3.0, problem #1): the presenter triple-taps this label on stage — stop the
+     browser from text-selecting it (the blue highlight used to stay for the whole demo). */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .placeholder-screen {
@@ -122,16 +127,18 @@ summary:focus-visible {
 
 .card {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
+  /* UI polish (§3.0): borderless white card + soft shadow, the real app's card shape. */
+  border: none;
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-card);
+  padding: 20px;
 }
 
 /* A card whose border carries a semantic (warning) meaning — e.g. the shopping-list
    "didn't finish last time" flag and the missing-staple reminder. One shared variant
    instead of each screen repeating `border-color: var(--color-warning)` itself. */
 .card-warning {
-  border-color: var(--color-warning);
+  box-shadow: var(--shadow-card), inset 0 0 0 1.5px var(--color-warning);
 }
 
 /* Title + optional trailing meta, shared by every screen's top-of-screen heading row
@@ -175,8 +182,8 @@ summary:focus-visible {
 
 .badge {
   display: inline-block;
-  padding: 1px 8px;
-  border-radius: var(--radius-sm);
+  padding: 2px 10px;
+  border-radius: var(--radius-chip);
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   color: var(--color-text-muted);
@@ -227,8 +234,10 @@ summary:focus-visible {
   background: var(--color-accent);
   color: var(--color-accent-contrast);
   border: none;
-  border-radius: var(--radius-sm);
-  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-button);
+  min-height: 48px;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
   font-size: var(--font-size-md);
   font-weight: 600;
   cursor: pointer;
@@ -244,12 +253,14 @@ summary:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   min-height: var(--min-tap);
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
-  border-radius: var(--radius-sm);
-  padding: var(--space-3) var(--space-4);
+  /* UI polish (§3.0): white pill with a navy outline — the real app's "Shop Now" button. */
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-accent);
+  color: var(--color-accent);
+  border-radius: var(--radius-button);
+  padding: var(--space-2) var(--space-4);
   font-size: var(--font-size-sm);
   font-weight: 600;
   cursor: pointer;
@@ -2213,4 +2224,1140 @@ summary:focus-visible {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   font-style: italic;
+}
+
+/* =========================================================================================
+   UI polish pass (parts/rex-ui-polish.md) — shape, spacing and hierarchy only. Same screens,
+   words, data and logic. Every value reads from tokens.css. Rules here come last on purpose
+   so they win over the older per-screen rules above without rewriting them one by one.
+   ========================================================================================= */
+
+/* ---------- Global ---------- */
+
+.primary-button:focus-visible,
+.btn-secondary:focus-visible,
+.celebration-done:focus-visible,
+.cart-start-shopping-button:focus-visible,
+.my-fridge-subnav a:focus-visible,
+.tonight-mode-toggle button:focus-visible {
+  border-radius: var(--radius-button);
+}
+
+.celebration-done,
+.cart-start-shopping-button {
+  border-radius: var(--radius-button);
+}
+
+.badge-kit,
+.badge-chip {
+  background: var(--color-chip-bg);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+/* The brand mention on Fridge rows: visible, not shouting (§3.8). */
+.badge-noname {
+  font-size: 11px;
+  padding: 0 8px;
+  background: var(--color-chip-bg);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.section-header h2,
+.my-fridge-content h2 {
+  font-size: var(--font-size-title);
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.section-header {
+  align-items: center;
+}
+
+/* Phone frame on the classroom display (≥560px) reads as a phone when mirrored. */
+@media (min-width: 560px) {
+  .app-frame {
+    border-radius: 40px;
+    box-shadow: 0 0 0 10px var(--color-phone-bezel), var(--shadow-frame);
+  }
+}
+
+/* ---------- Bottom sheet ---------- */
+
+.bottom-sheet {
+  border-top: none;
+  border-radius: 20px 20px 0 0;
+  padding: 28px 20px 24px;
+  position: relative;
+  box-shadow: var(--shadow-banner);
+}
+
+.bottom-sheet::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.bottom-sheet-header h3 {
+  font-size: var(--font-size-title);
+}
+
+.bottom-sheet-close {
+  min-width: 32px;
+  min-height: 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-chip-bg);
+  font-size: 1.2rem;
+  /* Keep a 44px hit area around the visible 32px circle. */
+  position: relative;
+}
+
+.bottom-sheet-close::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.fridge-sheet-section h4 {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fridge-sheet-day-choices .btn-secondary {
+  min-height: var(--min-tap);
+  padding: var(--space-1) var(--space-4);
+}
+
+/* ---------- My Fridge sub-nav (problem #2: never clipped mid-word) ---------- */
+
+/* One white segmented track (like Tonight's toggle) so all five tabs fit at 390px with no
+   clipped "Nex…" — icons are dropped here to make room; the labels carry the meaning. */
+.my-fridge-subnav {
+  gap: 0;
+  margin: 0 var(--space-4) var(--space-3);
+  padding: 3px;
+  background: var(--color-surface);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-card);
+  scrollbar-width: none;
+}
+
+.my-fridge-subnav::-webkit-scrollbar {
+  display: none;
+}
+
+.my-fridge-subnav a {
+  flex: 1 0 auto;
+  justify-content: center;
+  min-height: var(--min-tap);
+  padding: 0 7px;
+  font-size: 13px;
+  box-shadow: none;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.my-fridge-subnav a.active {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.my-fridge-subnav a svg {
+  display: none;
+}
+
+/* ---------- Home ---------- */
+
+.home-points-card {
+  gap: var(--space-2);
+}
+
+.home-points-value {
+  font-size: var(--font-size-hero);
+  letter-spacing: -0.01em;
+}
+
+.home-points-streak {
+  align-self: flex-start;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-chip);
+  background: var(--color-chip-bg);
+  font-size: 13px;
+}
+
+.home-points-progress {
+  background: var(--color-chip-bg);
+  border-radius: 12px;
+}
+
+.home-points-progress-track {
+  height: 6px;
+}
+
+.home-tile {
+  position: relative;
+  overflow: hidden;
+  min-height: 110px;
+  border-radius: 16px;
+  font-size: var(--font-size-card-title);
+}
+
+.home-tile::before {
+  content: '';
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  top: -40px;
+  right: -36px;
+  border-radius: 50%;
+  background: var(--color-on-dark-soft);
+}
+
+.home-tile-label {
+  position: relative;
+}
+
+.home-fridge-card {
+  border: none;
+  padding: var(--space-4);
+}
+
+.home-fridge-card-icon {
+  width: 48px;
+  height: 48px;
+}
+
+.home-fridge-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.home-fridge-card-body h3 {
+  font-size: var(--font-size-card-title);
+}
+
+.home-fridge-card-chevron {
+  color: var(--color-accent);
+}
+
+.home-offers {
+  margin-top: var(--space-2);
+}
+
+.home-offers h2 {
+  font-size: var(--font-size-title);
+}
+
+.home-offers-carousel {
+  scroll-snap-type: x mandatory;
+  margin: var(--space-2) calc(-1 * var(--space-4)) 0;
+  padding: var(--space-1) var(--space-4) var(--space-3);
+  scroll-padding-left: var(--space-4);
+  scrollbar-width: none;
+}
+
+.home-offers-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.home-offer-card {
+  width: 220px;
+  padding: 0 0 var(--space-4);
+  overflow: hidden;
+  scroll-snap-align: start;
+  gap: 2px;
+}
+
+.home-offer-card > :not(.home-offer-card-image) {
+  padding: 0 var(--space-4);
+}
+
+.home-offer-card-image {
+  display: block;
+  height: 88px;
+  margin-bottom: var(--space-3);
+}
+
+.home-offer-card-keyline {
+  color: var(--color-brand);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.home-offer-card-name {
+  font-size: var(--font-size-card-title);
+}
+
+.home-offer-card-meta {
+  font-size: 13px;
+}
+
+.home-offer-card-ends {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--space-1);
+}
+
+/* ---------- Tinted "image area" blocks (offer + recipe tiles) ---------- */
+
+.recipe-card-image-1,
+.recipe-card-image-2,
+.recipe-card-image-3 {
+  position: relative;
+  overflow: hidden;
+}
+
+.recipe-card-image-1 { background: var(--color-tile-image-1); }
+.recipe-card-image-2 { background: var(--color-tile-image-2); }
+.recipe-card-image-3 { background: var(--color-tile-image-3); }
+
+/* A simple plate seen from above (white rim, tinted centre) so the block reads as "a picture
+   of the dish goes here", not an empty box. Pure CSS, no imagery. */
+.recipe-card-image-1::after,
+.recipe-card-image-2::after,
+.recipe-card-image-3::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 72%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-tile-image-ink) 0 52%, var(--color-surface) 54% 100%);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---------- AI assistant ---------- */
+
+.ai-greeting {
+  font-size: 30px;
+  line-height: 1.15;
+  max-width: 13ch;
+}
+
+.ai-mark {
+  width: 44px;
+  height: 44px;
+}
+
+.ai-card {
+  padding: var(--space-4) 20px;
+}
+
+.ai-card-body strong {
+  font-size: 15px;
+}
+
+.ai-card-body span {
+  font-size: 13px;
+}
+
+.ai-card-highlighted {
+  border: none;
+  box-shadow: var(--shadow-card), inset 0 0 0 1.5px var(--color-accent);
+}
+
+.ai-card-new-badge {
+  top: 10px;
+  right: 12px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.ai-timestamp {
+  text-align: center;
+  margin: 0;
+}
+
+.ai-user-bubble {
+  align-self: flex-end;
+  border-radius: 18px 18px 4px 18px;
+  margin: 0;
+}
+
+.ai-thinking-steps {
+  gap: var(--space-2);
+}
+
+.ai-thinking-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ai-thinking-step::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-accent);
+  flex-shrink: 0;
+}
+
+.ai-answer-card {
+  padding: 20px;
+}
+
+.ai-answer-card p {
+  font-size: 15px;
+}
+
+.ai-answer-eyebrow {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.ai-input-row {
+  border-radius: 28px;
+  min-height: 56px;
+}
+
+/* ---------- Tonight: segmented control ---------- */
+
+.tonight-mode-toggle {
+  gap: 0;
+  padding: 4px;
+  background: var(--color-chip-bg);
+  border-radius: var(--radius-pill);
+}
+
+.tonight-mode-toggle button {
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  min-height: 40px;
+}
+
+.tonight-mode-toggle button.active {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---------- Recipe tile ---------- */
+
+.recipe-card {
+  padding: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+.recipe-card-image {
+  height: 112px;
+}
+
+.recipe-card-inner {
+  padding: var(--space-4) 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.recipe-card-header-button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recipe-card-time {
+  color: var(--color-brand);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.recipe-card-header h3 {
+  font-size: var(--font-size-lg);
+}
+
+.recipe-card-highlight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+}
+
+.recipe-card-highlight svg {
+  flex-shrink: 0;
+}
+
+.recipe-card-actions {
+  margin-top: var(--space-2);
+}
+
+.tired-night-takeout-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-style: normal;
+  font-size: 13px;
+}
+
+.tired-night-list {
+  gap: var(--space-3);
+}
+
+/* ---------- Locked-in card ---------- */
+
+.tonight-locked-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tonight-locked-row p {
+  margin: 0;
+  font-size: var(--font-size-card-title);
+}
+
+.tonight-locked-icon {
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.tonight-locked-eyebrow {
+  display: block;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Recipe detail ---------- */
+
+.recipe-detail-back {
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 32px;
+}
+
+.recipe-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.recipe-detail-card h2 {
+  margin: -4px 0 0;
+}
+
+.recipe-detail-card .recipe-detail-meta {
+  color: var(--color-brand);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.recipe-detail-steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 0;
+  gap: var(--space-3);
+}
+
+.recipe-detail-steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.recipe-detail-steps li::before {
+  content: counter(step);
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.recipe-detail-ingredients {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+}
+
+.recipe-detail-ingredients h4 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.recipe-detail-ingredients li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 15px;
+}
+
+.recipe-detail-ingredients li.ingredient-soon::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-danger);
+}
+
+.cook-it-button {
+  position: sticky;
+  bottom: 12px;
+  min-height: 52px;
+  box-shadow: var(--shadow-card);
+}
+
+/* ---------- Celebration ---------- */
+
+@keyframes celebration-card-in {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.celebration-card {
+  border: none;
+  border-radius: 28px;
+  padding: var(--space-6);
+  width: min(320px, 86vw);
+  box-shadow: var(--shadow-banner);
+  animation: celebration-card-in 260ms ease-out;
+  gap: var(--space-2);
+}
+
+.celebration-points {
+  font-size: var(--font-size-celebration);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.celebration-points-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.celebration-streak {
+  margin-top: var(--space-2);
+  padding: 4px 12px;
+  border-radius: var(--radius-chip);
+  background: var(--color-chip-bg);
+  font-size: var(--font-size-sm);
+}
+
+.celebration-done {
+  min-height: 48px;
+  min-width: 160px;
+  margin-top: var(--space-3);
+  font-size: var(--font-size-md);
+}
+
+@keyframes confetti-fall-wobble {
+  from {
+    transform: translateY(-10vh) rotate(0deg) rotateX(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(110vh) rotate(420deg) rotateX(540deg);
+    opacity: 0.8;
+  }
+}
+
+.confetti-piece {
+  animation: confetti-fall-wobble 2400ms linear forwards;
+}
+
+.confetti-piece:nth-child(even) {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* ---------- Notification banner (iOS-style push card) ---------- */
+
+@keyframes notification-banner-slide {
+  from {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.notification-banner {
+  /* Fixed (not absolute) so it is always on screen even when the page has scrolled; the
+     max() keeps it inside the phone frame on the wide classroom display too. */
+  position: fixed;
+  top: 8px;
+  left: max(8px, calc(50% - var(--phone-width) / 2 + 8px));
+  right: max(8px, calc(50% - var(--phone-width) / 2 + 8px));
+  z-index: 50;
+  background: var(--color-surface);
+  border: none;
+  border-radius: 14px;
+  box-shadow: var(--shadow-banner);
+  animation: notification-banner-slide 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.notification-banner-body {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 12px 4px 12px 14px;
+}
+
+.notification-banner-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notification-banner-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notification-banner-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.notification-banner-title {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.notification-banner-time {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.notification-banner-text {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notification-banner-dismiss {
+  align-self: flex-start;
+  margin: 4px 4px 0 0;
+  font-size: 1.2rem;
+}
+
+/* ---------- Savings ---------- */
+
+.savings-hero-card-main {
+  gap: var(--space-2);
+}
+
+.savings-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.savings-hero-top .savings-month-label {
+  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+  padding: 2px 10px;
+  border-radius: var(--radius-chip);
+  background: var(--color-chip-bg);
+}
+
+.savings-hero-value {
+  color: var(--color-brand);
+}
+
+.savings-hero-card-main .savings-hero-value {
+  font-size: var(--font-size-hero);
+  letter-spacing: -0.01em;
+}
+
+.savings-hero-card-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) 20px;
+}
+
+.savings-hero-card-row .savings-hero-value {
+  font-size: var(--font-size-title);
+  font-weight: 700;
+}
+
+.savings-stats-grid {
+  gap: 0;
+}
+
+.savings-stat {
+  padding: 0 var(--space-2);
+}
+
+.savings-stat + .savings-stat {
+  border-left: 1px solid var(--color-border);
+}
+
+.savings-stat-value {
+  font-size: var(--font-size-title);
+}
+
+.savings-my-habits-details {
+  padding: 0 20px;
+}
+
+.savings-my-habits-details > summary {
+  list-style: none;
+  justify-content: space-between;
+  min-height: 56px;
+}
+
+.savings-my-habits-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.savings-my-habits-details > summary::after {
+  content: '›';
+  font-size: 1.4rem;
+  color: var(--color-text-muted);
+  transition: transform 150ms ease-out;
+}
+
+.savings-my-habits-details[open] > summary::after {
+  transform: rotate(90deg);
+}
+
+.savings-my-habits-details[open] {
+  padding-bottom: 20px;
+}
+
+.savings-illustrative-note {
+  text-align: center;
+}
+
+/* ---------- Shop list ---------- */
+
+.shop-list-flags {
+  gap: var(--space-3);
+}
+
+.shop-list-flag-card {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: var(--space-3);
+  row-gap: 6px;
+  align-items: start;
+}
+
+.shop-list-flag-card p {
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.shop-list-flag-icon {
+  grid-row: span 2;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-warning);
+  color: var(--color-warning);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shop-list-flag-rate {
+  justify-self: start;
+  padding: 1px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--color-warning);
+  font-weight: 600;
+}
+
+.shop-list-screen h3 {
+  font-size: var(--font-size-card-title);
+  margin: var(--space-3) 0 0;
+}
+
+.shop-list-items {
+  gap: 0;
+  padding: var(--space-1) 20px;
+}
+
+.shop-list-item {
+  padding: var(--space-3) 0;
+}
+
+.shop-list-item + .shop-list-item {
+  border-top: 1px solid var(--color-border);
+}
+
+.shop-list-item-name {
+  font-size: 15px;
+}
+
+.shop-list-item-finish-line {
+  font-size: 13px;
+}
+
+.shop-list-suggestion-chips {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.shop-list-suggestion-chips .badge {
+  font-size: 13px;
+  padding: 6px 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text);
+}
+
+/* ---------- Fridge ---------- */
+
+.fridge-screen {
+  gap: var(--space-4);
+}
+
+.fridge-scan-receipt-link {
+  min-height: 36px;
+  padding: 4px 14px;
+}
+
+.fridge-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.fridge-group-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+}
+
+.fridge-group-title {
+  margin: 0;
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.fridge-group-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.fridge-group-dot-soon { background: var(--color-danger); }
+.fridge-group-dot-this-week { background: var(--color-warning); }
+.fridge-group-dot-fine { background: var(--color-success); }
+
+.fridge-group-count {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.fridge-list {
+  gap: 0;
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-1) 0;
+}
+
+.fridge-card,
+.fridge-card-soon,
+.fridge-card-this-week,
+.fridge-card-fine {
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+.fridge-card + .fridge-card {
+  border-top: 1px solid var(--color-border);
+  margin-left: var(--space-4);
+}
+
+.fridge-card + .fridge-card .fridge-card-button {
+  padding-left: 0;
+}
+
+.fridge-card-button {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-4);
+}
+
+.fridge-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fridge-card-name {
+  font-size: 15px;
+}
+
+.fridge-card-range {
+  font-size: 13px;
+}
+
+.fridge-card-chevron {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.fridge-freezer {
+  margin-top: 0;
+}
+
+.fridge-freezer summary {
+  padding: 0 var(--space-1);
+  color: var(--color-text);
+}
+
+.fridge-card-frozen {
+  padding: var(--space-3) var(--space-4);
+}
+
+/* ---------- Settings / Next week (light touch) ---------- */
+
+.settings-cook-time-toggle {
+  gap: 0;
+  padding: 4px;
+  background: var(--color-chip-bg);
+  border-radius: var(--radius-pill);
+}
+
+.settings-cook-time-toggle button {
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  min-height: 40px;
+  padding: var(--space-2);
+}
+
+.settings-cook-time-toggle button.active {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-card);
+}
+
+.next-week-day-busy {
+  box-shadow: var(--shadow-card), inset 0 0 0 1.5px var(--color-accent);
+}
+
+/* ---------- Demo control strip (presenter-only, quieter) ---------- */
+
+.demo-control-strip button {
+  border-radius: var(--radius-pill);
+}
+
+.demo-control-strip button.danger {
+  background: var(--color-surface);
+  color: var(--color-danger);
+  border: 1.5px solid var(--color-danger);
+}
+
+/* ---------- Checkout till (CSS only — the checkout screen is being rebuilt on its own branch) ---------- */
+
+.checkout-till-header {
+  background: var(--color-surface);
+  border: none;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.checkout-camera-wrap {
+  border-radius: 16px;
+}
+
+.tap-to-add-item {
+  border: none;
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  padding: var(--space-3);
+}
+
+.tap-to-add-item-name {
+  font-size: var(--font-size-sm);
+}
+
+.tap-to-add-item-price {
+  font-size: 13px;
+}
+
+.tap-to-add-item .badge-accent {
+  background: var(--color-chip-bg);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+
+@media (min-width: 560px) {
+  .notification-banner {
+    top: calc(var(--space-6) + 8px);
+  }
+}
+
+.shop-list-suggestions .shop-list-suggestion-chips {
+  padding: 0;
 }

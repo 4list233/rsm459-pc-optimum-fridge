@@ -96,6 +96,7 @@ export function ShopList() {
             const finishedCount = skuOutcomes.filter((o) => o.finished).length;
             return (
               <div key={tracked.sku_id} className="card card-warning shop-list-flag-card">
+                <span className="shop-list-flag-icon" aria-hidden="true">!</span>
                 <p>
                   You bought {tracked.item_name.toLowerCase()} {skuOutcomes.length} time
                   {skuOutcomes.length === 1 ? '' : 's'} and finished it {finishedCount} time{finishedCount === 1 ? '' : 's'}.
@@ -118,7 +119,7 @@ export function ShopList() {
             : "Nothing's run out yet — your fridge is stocked."}
         </p>
       ) : (
-        <ul className="shop-list-items">
+        <ul className="card shop-list-items">
           {ranOutItems.map((entry) => {
             const shelfLife = shelfLifeBySku[entry.skuId];
             const records = buildCategoryCheckInRecords(
@@ -133,7 +134,7 @@ export function ShopList() {
             const willFinishLine = shelfLife ? describeWillFinishBeforeSpoils(entry.category, shelfLife, avgDays) : null;
 
             return (
-              <li key={entry.skuId} className="card shop-list-item">
+              <li key={entry.skuId} className="shop-list-item">
                 <div className="shop-list-item-row">
                   <span className="shop-list-item-name">{entry.itemName}</span>
                   {entry.tag && <span className="badge badge-kit">{entry.tag}</span>}
@@ -148,9 +149,11 @@ export function ShopList() {
       {suggestions.length > 0 && (
         <div className="shop-list-suggestions">
           <h3>You could make…</h3>
-          <ul>
+          <ul className="shop-list-suggestion-chips">
             {suggestions.map((recipe) => (
-              <li key={recipe.id}>{recipe.name}</li>
+              <li key={recipe.id} className="badge badge-chip">
+                {recipe.name}
+              </li>
             ))}
           </ul>
         </div>

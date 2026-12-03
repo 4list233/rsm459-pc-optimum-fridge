@@ -218,3 +218,61 @@ export function AiMark(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/* ---------- UI polish pass (parts/rex-ui-polish.md) — same 24px single-stroke set ---------- */
+
+export function ClockIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <polyline points="12 7.5 12 12 15 14" />
+    </Icon>
+  );
+}
+
+export function LeafIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z" />
+      <line x1="5" y1="19" x2="12" y2="12" />
+    </Icon>
+  );
+}
+
+export function BoltIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <polygon points="13 3 5 14 11 14 10 21 19 10 13 10 13 3" />
+    </Icon>
+  );
+}
+
+export function CheckCircleIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <polyline points="8 12.5 11 15.5 16.5 9.5" />
+    </Icon>
+  );
+}
+
+export function CameraIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </Icon>
+  );
+}
+
+export function SnowflakeIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <line x1="12" y1="3" x2="12" y2="21" />
+      <line x1="4.2" y1="7.5" x2="19.8" y2="16.5" />
+      <line x1="4.2" y1="16.5" x2="19.8" y2="7.5" />
+      <polyline points="9.5 4.5 12 6.5 14.5 4.5" />
+      <polyline points="9.5 19.5 12 17.5 14.5 19.5" />
+    </Icon>
+  );
+}

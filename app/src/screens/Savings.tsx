@@ -61,18 +61,21 @@ export function Savings() {
   return (
     <div className="savings-screen">
       <h2>Savings Recap</h2>
-      <p className="savings-month-label">
-        {now.toLocaleDateString('en-CA', { month: 'long', year: 'numeric' })}
-      </p>
 
-      <div className="card savings-hero-card">
-        <span className="savings-hero-label">You saved by cooking what you bought</span>
+      {/* UI polish (§3.6): one hero number, one compact support row — both in brand red. */}
+      <div className="card savings-hero-card savings-hero-card-main">
+        <div className="savings-hero-top">
+          <span className="savings-hero-label">You saved by cooking what you bought</span>
+          <span className="savings-month-label">
+            {now.toLocaleDateString('en-CA', { month: 'long', year: 'numeric' })}
+          </span>
+        </div>
         <span className="savings-hero-value">
           <CountUpNumber value={Math.max(0, foodSaved)} format={formatDollars} />
         </span>
       </div>
 
-      <div className="card savings-hero-card">
+      <div className="card savings-hero-card savings-hero-card-row">
         <span className="savings-hero-label">You saved vs takeout this month</span>
         <span className="savings-hero-value">
           <CountUpNumber value={savedVsTakeout} format={formatDollars} />
@@ -100,18 +103,18 @@ export function Savings() {
           : `${Math.round(noNameShare)}% of what you cooked was No Name.`}
       </p>
 
-      <p className="savings-illustrative-note">
-        Illustrative numbers — a concept prototype for the Dec 4 pitch, not real PC Optimum figures.
-      </p>
-
       {/* Build brief item 4 (de-clutter): the two hero $ numbers are this screen's payoff —
           "My habits" is useful detail, not the headline, so it's tucked behind a tap instead
           of always-on stacked below the fold (ASSUMPTIONS.md). Same collapsed-by-default
           pattern Fridge.tsx already uses for the Freezer section. */}
-      <details className="savings-my-habits-details">
+      <details className="card savings-my-habits-details">
         <summary>My habits</summary>
         <MyHabitsCard />
       </details>
+
+      <p className="savings-illustrative-note">
+        Illustrative numbers — a concept prototype for the Dec 4 pitch, not real PC Optimum figures.
+      </p>
     </div>
   );
 }

@@ -11,7 +11,7 @@ interface CelebrationProps {
 const COUNT_UP_STEPS = 20;
 const COUNT_UP_DURATION_MS = 900;
 /** Confetti piece count: enough to read as "confetti" without being a performance/visual mess. */
-const CONFETTI_PIECE_COUNT = 24;
+const CONFETTI_PIECE_COUNT = 48;
 
 /**
  * F5 "Cooked it" celebration (build brief item 5): points count-up, a streak flame with the
@@ -91,12 +91,13 @@ export function Celebration({ pointsAwarded, streakCount, streakBonusAwarded, on
           <span
             key={i}
             className={`confetti-piece confetti-piece-${i % 6}`}
-            style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 8) * 70}ms` }}
+            style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 12) * 60}ms` }}
           />
         ))}
       </div>
       <div className="celebration-card">
         <div className="celebration-points">+{displayedPoints} pts</div>
+        <p className="celebration-points-note">Added to your PC Optimum balance</p>
         <div className="celebration-streak">
           <span className="flame-shape" aria-hidden="true" />
           {streakCount}-day streak{streakBonusAwarded ? ' · bonus!' : ''}

@@ -6,6 +6,14 @@ import { formatSpoilageRange, getUrgencyLevel, sortBySpoilage } from '../logic/s
 import { freezeItem, setManualOverride } from '../lib/kitchenActions';
 import { BottomSheet } from '../components/BottomSheet';
 import type { InventoryItem } from '../data/types';
+import { CameraIcon, ChevronRightIcon, SnowflakeIcon } from '../components/icons';
+
+/** UI polish (§3.8): the active list is shown in three urgency groups, same sort order inside each. */
+const URGENCY_GROUPS = [
+  { level: 'soon', label: 'Use soon' },
+  { level: 'this-week', label: 'This week' },
+  { level: 'fine', label: 'Fine for now' },
+] as const;
 
 /** F2 "Looks off? update it" offers these day choices, per the build brief. */
 const OVERRIDE_DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -65,17 +73,31 @@ export function Fridge() {
       <div className="section-header">
         <h2>Your Fridge</h2>
         <Link to="/my-fridge/checkout" className="btn-secondary fridge-scan-receipt-link">
+          <CameraIcon width={16} height={16} />
           Scan receipt
         </Link>
       </div>
       {active.length === 0 ? (
         <p className="fridge-empty">Nothing active yet — check out some groceries first.</p>
       ) : (
-        <ul className="fridge-list">
-          {active.map((item) => (
-            <FridgeCard key={item.id} item={item} now={now} onClick={() => setSelectedItemId(item.id)} />
-          ))}
-        </ul>
+        URGENCY_GROUPS.map(({ level, label }) => {
+          const group = active.filter((item) => getUrgencyLevel(item, now) === level);
+          if (group.length === 0) return null;
+          return (
+            <section key={level} className="fridge-group" aria-label={label}>
+              <div className="fridge-group-header">
+                <span className={`fridge-group-dot fridge-group-dot-${level}`} aria-hidden="true" />
+                <span className="fridge-group-title">{label}</span>
+                <span className="fridge-group-count">{group.length}</span>
+              </div>
+              <ul className="fridge-list">
+                {group.map((item) => (
+                  <FridgeCard key={item.id} item={item} now={now} onClick={() => setSelectedItemId(item.id)} />
+                ))}
+              </ul>
+            </section>
+          );
+        })
       )}
 
       {frozen.length > 0 && (
@@ -112,6 +134,7 @@ export function Fridge() {
         <div className="fridge-sheet-section">
           <h4>Can't get to it tonight?</h4>
           <button type="button" className="primary-button" disabled={busy} onClick={() => void handleFreeze()}>
+            <SnowflakeIcon width={18} height={18} />
             Freeze it
           </button>
         </div>
@@ -131,11 +154,14 @@ function FridgeCard({ item, now, onClick }: FridgeCardProps) {
   return (
     <li className={`fridge-card fridge-card-${urgency}`}>
       <button type="button" className="fridge-card-button" onClick={onClick}>
-        <div className="fridge-card-row">
-          <span className="fridge-card-name">{item.item_name}</span>
-          {item.is_no_name && <span className="badge badge-accent badge-sm">No Name</span>}
-        </div>
-        <span className={`fridge-card-range fridge-card-range-${urgency}`}>{formatSpoilageRange(item, now)}</span>
+        <span className="fridge-card-text">
+          <span className="fridge-card-row">
+            <span className="fridge-card-name">{item.item_name}</span>
+            {item.is_no_name && <span className="badge badge-noname">No Name</span>}
+          </span>
+          <span className={`fridge-card-range fridge-card-range-${urgency}`}>{formatSpoilageRange(item, now)}</span>
+        </span>
+        <ChevronRightIcon className="fridge-card-chevron" width={16} height={16} />
       </button>
     </li>
   );

@@ -26,6 +26,7 @@ import { buildNoFridgeSuggestionCopy } from '../logic/aiCopy';
 import { RecipeCard } from '../components/RecipeCard';
 import { Celebration } from '../components/Celebration';
 import { StapleReminder } from '../components/StapleReminder';
+import { BoltIcon, CheckCircleIcon } from '../components/icons';
 import type { InventoryItem, Recipe, RecipeIngredient, ShelfLifeReference } from '../data/types';
 
 interface IngredientInfo {
@@ -264,25 +265,27 @@ export function Tonight() {
         <button type="button" className="recipe-detail-back" onClick={() => setDetailRecipe(null)} disabled={busy}>
           ← Back
         </button>
-        <h2>{detailRecipe.name}</h2>
-        <p className="recipe-detail-meta">
-          {detailRecipe.time_minutes} min · {detailRecipe.step_count} step{detailRecipe.step_count === 1 ? '' : 's'}
-        </p>
-        <ol className="recipe-detail-steps">
-          {detailRecipe.instructions.map((step, i) => (
-            <li key={i}>{step}</li>
-          ))}
-        </ol>
-        <div className="recipe-detail-ingredients">
-          <h4>Ingredients used</h4>
-          <ul>
-            {ingredients.map((ing) => (
-              <li key={ing.name} className={ing.isSoonToSpoil ? 'ingredient-soon' : undefined}>
-                {ing.name}
-                {ing.isKit ? ' · No Name kit' : ''}
-              </li>
+        <div className="card recipe-detail-card">
+          <p className="recipe-detail-meta">
+            {detailRecipe.time_minutes} min · {detailRecipe.step_count} step{detailRecipe.step_count === 1 ? '' : 's'}
+          </p>
+          <h2>{detailRecipe.name}</h2>
+          <ol className="recipe-detail-steps">
+            {detailRecipe.instructions.map((step, i) => (
+              <li key={i}>{step}</li>
             ))}
-          </ul>
+          </ol>
+          <div className="recipe-detail-ingredients">
+            <h4>Ingredients used</h4>
+            <ul>
+              {ingredients.map((ing) => (
+                <li key={ing.name} className={ing.isSoonToSpoil ? 'ingredient-soon' : undefined}>
+                  <span className="ingredient-name">{ing.name}</span>
+                  {ing.isKit && <span className="badge badge-kit">No Name kit</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         <button
           type="button"
@@ -332,12 +335,16 @@ export function Tonight() {
 
       {lockedRecipe && (
         <div className="card tonight-locked-card">
-          <p>
-            Locked in for tonight: <strong>{lockedRecipe.name}</strong>
-            {activePlan?.status === 'completed' ? ' · cooked' : ''}
-          </p>
+          <div className="tonight-locked-row">
+            <CheckCircleIcon className="tonight-locked-icon" width={28} height={28} />
+            <p>
+              <span className="tonight-locked-eyebrow">Locked in for tonight: </span>
+              <strong>{lockedRecipe.name}</strong>
+              {activePlan?.status === 'completed' ? ' · cooked' : ''}
+            </p>
+          </div>
           {activePlan?.status === 'locked' && (
-            <button type="button" className="primary-button" onClick={() => setDetailRecipe(lockedRecipe)}>
+            <button type="button" className="btn-secondary" onClick={() => setDetailRecipe(lockedRecipe)}>
               View recipe
             </button>
           )}
@@ -396,7 +403,12 @@ export function Tonight() {
                   recipe={recipe}
                   tags={kitTags}
                   onClick={() => setDetailRecipe(recipe)}
-                  footer={<p className="tired-night-takeout-line">Ready before delivery would arrive.</p>}
+                  footer={
+                    <p className="tired-night-takeout-line">
+                      <BoltIcon width={14} height={14} />
+                      <span>Ready before delivery would arrive.</span>
+                    </p>
+                  }
                 />
               );
             })

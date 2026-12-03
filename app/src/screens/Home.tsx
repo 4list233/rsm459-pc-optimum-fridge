@@ -6,7 +6,7 @@ import { getUrgencyLevel } from '../logic/spoilage';
 import { torontoDateKey, daysUntil } from '../logic/dateMath';
 import { FULL_CATALOG_ITEMS_BY_SKU } from '../data/seed/groceries';
 import { IllustrativeDataNote } from '../components/IllustrativeDataNote';
-import { ChevronRightIcon, FridgeIcon } from '../components/icons';
+import { ChevronRightIcon, ClockIcon, FridgeIcon } from '../components/icons';
 
 /** PC Optimum redemption tiers: 10,000 points = $10 (1,000 points = $1). */
 const GOAL_STEP = 10000;
@@ -112,8 +112,12 @@ export function Home() {
       </section>
 
       <div className="home-tiles">
-        <div className="home-tile home-tile-flyer">Flyers ›</div>
-        <div className="home-tile home-tile-insiders">PC Insiders Report ›</div>
+        <div className="home-tile home-tile-flyer">
+          <span className="home-tile-label">Flyers ›</span>
+        </div>
+        <div className="home-tile home-tile-insiders">
+          <span className="home-tile-label">PC Insiders Report ›</span>
+        </div>
       </div>
 
       <Link to="/my-fridge" className="card home-fridge-card">
@@ -121,7 +125,10 @@ export function Home() {
           <FridgeIcon />
         </span>
         <span className="home-fridge-card-body">
-          <h3>My Fridge</h3>
+          <span className="home-fridge-card-title-row">
+            <h3>My Fridge</h3>
+            <span className="badge badge-accent badge-sm">New</span>
+          </span>
           <p>
             {itemsToUseSoon} item{itemsToUseSoon === 1 ? '' : 's'} to use soon
             {tonightReady ? ' · Tonight’s meal ready' : ''}
@@ -134,23 +141,29 @@ export function Home() {
         <section className="home-offers">
           <h2>Discover Popular Offers This Week</h2>
           <p className="home-offers-subtitle">Discover some of the best deals this week.</p>
-          <IllustrativeDataNote />
           <div className="home-offers-carousel">
-            {offers.map(({ deal, catalogItem, daysLeft }) => {
+            {offers.map(({ deal, catalogItem, daysLeft }, index) => {
               const regular = catalogItem!.price;
               const savePct = Math.round((1 - deal.sale_price / regular) * 100);
               return (
                 <div key={deal.id} className="card home-offer-card">
-                  <span className="badge badge-accent badge-sm home-offer-card-badge">Save {savePct}%</span>
+                  {/* UI polish (§3.1): offer-tile anatomy — a flat tinted block stands in for
+                      the product photo the real app would show (no imagery used). */}
+                  <span className={`home-offer-card-image recipe-card-image-${(index % 3) + 1}`} aria-hidden="true" />
+                  <span className="home-offer-card-keyline">Save {savePct}%</span>
                   <p className="home-offer-card-name">{catalogItem!.item_name}</p>
                   <p className="home-offer-card-meta">
                     ${deal.sale_price.toFixed(2)} (reg. ${regular.toFixed(2)})
                   </p>
-                  <p className="home-offer-card-meta">Ends in {daysLeft} day{daysLeft === 1 ? '' : 's'}</p>
+                  <p className="home-offer-card-meta home-offer-card-ends">
+                    <ClockIcon width={14} height={14} />
+                    Ends in {daysLeft} day{daysLeft === 1 ? '' : 's'}
+                  </p>
                 </div>
               );
             })}
           </div>
+          <IllustrativeDataNote />
         </section>
       )}
     </div>

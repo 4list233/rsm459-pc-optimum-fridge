@@ -337,6 +337,7 @@ function AnswerCard({
       <div className="card ai-answer-card">
         {tonightRecipe ? (
           <>
+            <span className="ai-answer-eyebrow">Suggested from your fridge</span>
             <p>{buildFridgeAnswerCopy({ recipe: tonightRecipe, urgentIngredients, planStatus })}</p>
             {/*
               Review finding #1: the exact recipe this card just named is passed along as

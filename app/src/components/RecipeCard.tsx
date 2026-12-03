@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Recipe } from '../data/types';
+import { LeafIcon } from './icons';
 
 interface RecipeCardProps {
   recipe: Recipe;
@@ -20,35 +21,49 @@ interface RecipeCardProps {
  * every button's label too).
  */
 export function RecipeCard({ recipe, highlightNote, tags, footer, onClick }: RecipeCardProps) {
+  // UI polish (parts/rex-ui-polish.md §3.3): offer-tile anatomy — a tinted "image" block on
+  // top (a flat stand-in, never a photo), then the red key line, the bold title, and the
+  // rest. The tint rotates by recipe name so neighbouring tiles don't all look the same.
+  const tint = (recipe.name.length % 3) + 1;
   const header = (
-    <div className="recipe-card-header">
-      <h3>{recipe.name}</h3>
+    <>
       <span className="recipe-card-time">
         {recipe.time_minutes} min · {recipe.step_count} step{recipe.step_count === 1 ? '' : 's'}
       </span>
-    </div>
+      <div className="recipe-card-header">
+        <h3>{recipe.name}</h3>
+      </div>
+    </>
   );
 
   return (
     <div className="card recipe-card">
-      {onClick ? (
-        <button type="button" className="recipe-card-header-button" onClick={onClick}>
-          {header}
-        </button>
-      ) : (
-        header
-      )}
-      {highlightNote && <p className="recipe-card-highlight">{highlightNote}</p>}
-      {tags && tags.length > 0 && (
-        <div className="recipe-card-tags">
-          {tags.map((tag) => (
-            <span key={tag} className="badge badge-kit">
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
-      {footer}
+      <div className={`recipe-card-image recipe-card-image-${tint}`} aria-hidden="true" />
+      <div className="recipe-card-inner">
+        {onClick ? (
+          <button type="button" className="recipe-card-header-button" onClick={onClick}>
+            {header}
+          </button>
+        ) : (
+          header
+        )}
+        {highlightNote && (
+          <p className="recipe-card-highlight">
+            <LeafIcon width={16} height={16} />
+            <span>{highlightNote}</span>
+          </p>
+        )}
+        {tags && tags.length > 0 && (
+          <div className="recipe-card-tags">
+            {tags.map((tag) => (
+              <span key={tag} className="badge badge-kit">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+        {footer}
+      </div>
     </div>
   );
 }
