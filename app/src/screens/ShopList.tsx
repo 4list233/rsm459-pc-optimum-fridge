@@ -19,6 +19,7 @@ import {
   shouldFlagDidntFinishLastTime,
   suggestMealsFromListAndInventory,
 } from '../logic/shoppingList';
+import { FoodIcon } from '../components/FoodArt';
 
 /** Build brief item 2: show at most this many "You could make…" suggestions. */
 const MAX_MEAL_SUGGESTIONS = 3;
@@ -135,11 +136,16 @@ export function ShopList() {
 
             return (
               <li key={entry.skuId} className="shop-list-item">
-                <div className="shop-list-item-row">
-                  <span className="shop-list-item-name">{entry.itemName}</span>
-                  {entry.tag && <span className="badge badge-kit">{entry.tag}</span>}
+                <span className="shop-list-item-art" aria-hidden="true">
+                  <FoodIcon name={entry.itemName} category={entry.category} />
+                </span>
+                <div className="shop-list-item-text">
+                  <div className="shop-list-item-row">
+                    <span className="shop-list-item-name">{entry.itemName}</span>
+                    {entry.tag && <span className="badge badge-kit">{entry.tag}</span>}
+                  </div>
+                  {willFinishLine && <p className="shop-list-item-finish-line">{willFinishLine}</p>}
                 </div>
-                {willFinishLine && <p className="shop-list-item-finish-line">{willFinishLine}</p>}
               </li>
             );
           })}

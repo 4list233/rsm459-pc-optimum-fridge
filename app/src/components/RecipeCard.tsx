@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Recipe } from '../data/types';
 import { LeafIcon } from './icons';
+import { RecipeBanner } from './FoodArt';
 
 interface RecipeCardProps {
   recipe: Recipe;
@@ -38,7 +39,9 @@ export function RecipeCard({ recipe, highlightNote, tags, footer, onClick }: Rec
 
   return (
     <div className="card recipe-card">
-      <div className={`recipe-card-image recipe-card-image-${tint}`} aria-hidden="true" />
+      <div className={`recipe-card-image recipe-card-image-${tint}`} aria-hidden="true">
+        <RecipeBanner name={recipe.name} className="recipe-art" />
+      </div>
       <div className="recipe-card-inner">
         {onClick ? (
           <button type="button" className="recipe-card-header-button" onClick={onClick}>

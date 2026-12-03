@@ -143,6 +143,29 @@
   --font-size-card-title: 1.0625rem; /* 17px — card / tile titles */
   --font-size-celebration: 2.75rem; /* 44px — "+500 pts" */
 
+  /* Illustration palette — only for the hand-drawn food/dish art (FoodArt.tsx). Flat,
+     friendly food colours; never used for text or UI chrome. */
+  --art-plate: #ffffff;
+  --art-plate-rim: #efe7e3;
+  --art-table-shadow: rgba(60, 30, 20, 0.10);
+  --art-red: #e2483a;
+  --art-red-dark: #b8302a;
+  --art-orange: #f28c38;
+  --art-yellow: #f6c445;
+  --art-cream: #fbe9c6;
+  --art-tan: #e2b77a;
+  --art-brown: #8a5a3c;
+  --art-brown-dark: #5e3b26;
+  --art-pink: #f2a39b;
+  --art-green: #4fa44d;
+  --art-green-dark: #2f7a3a;
+  --art-green-light: #9ccf6a;
+  --art-purple: #8b5cc7;
+  --art-blue: #6aa7e0;
+  --art-white: #fffdf8;
+  --art-grey: #c9c3c6;
+  --art-ink: #3a2c2a;
+
   /* ---------- Layout ---------- */
   /* Mobile-first target viewport (PRD §3 assumptions: mobile-first PWA). */
   --phone-width: 390px;

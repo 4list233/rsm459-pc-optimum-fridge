@@ -6,6 +6,7 @@ import { getUrgencyLevel } from '../logic/spoilage';
 import { torontoDateKey, daysUntil } from '../logic/dateMath';
 import { FULL_CATALOG_ITEMS_BY_SKU } from '../data/seed/groceries';
 import { IllustrativeDataNote } from '../components/IllustrativeDataNote';
+import { FoodIcon } from '../components/FoodArt';
 import { ChevronRightIcon, ClockIcon, FridgeIcon } from '../components/icons';
 
 /** PC Optimum redemption tiers: 10,000 points = $10 (1,000 points = $1). */
@@ -149,7 +150,9 @@ export function Home() {
                 <div key={deal.id} className="card home-offer-card">
                   {/* UI polish (§3.1): offer-tile anatomy — a flat tinted block stands in for
                       the product photo the real app would show (no imagery used). */}
-                  <span className={`home-offer-card-image recipe-card-image-${(index % 3) + 1}`} aria-hidden="true" />
+                  <span className={`home-offer-card-image home-offer-card-image-${(index % 3) + 1}`} aria-hidden="true">
+                    <FoodIcon name={catalogItem!.item_name} category={catalogItem!.category} className="home-offer-card-art" />
+                  </span>
                   <span className="home-offer-card-keyline">Save {savePct}%</span>
                   <p className="home-offer-card-name">{catalogItem!.item_name}</p>
                   <p className="home-offer-card-meta">

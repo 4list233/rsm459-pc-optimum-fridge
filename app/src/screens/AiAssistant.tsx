@@ -15,6 +15,7 @@ import {
 import { buildFridgeAnswerCopy, buildNoFridgeSuggestionCopy, type RecipePlanStatus } from '../logic/aiCopy';
 import type { Recipe } from '../data/types';
 import { AiMark, CloseIcon, HistoryIcon, SendIcon } from '../components/icons';
+import { RecipeBanner } from '../components/FoodArt';
 
 type CardKey = 'fridge' | 'dinner' | 'shopping' | 'offers';
 type Phase = 'thinking' | 'answered';
@@ -337,6 +338,9 @@ function AnswerCard({
       <div className="card ai-answer-card">
         {tonightRecipe ? (
           <>
+            <div className="recipe-card-image recipe-card-image-1" aria-hidden="true">
+              <RecipeBanner name={tonightRecipe.name} className="recipe-art" />
+            </div>
             <span className="ai-answer-eyebrow">Suggested from your fridge</span>
             <p>{buildFridgeAnswerCopy({ recipe: tonightRecipe, urgentIngredients, planStatus })}</p>
             {/*

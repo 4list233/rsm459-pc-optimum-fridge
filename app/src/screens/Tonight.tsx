@@ -27,6 +27,7 @@ import { RecipeCard } from '../components/RecipeCard';
 import { Celebration } from '../components/Celebration';
 import { StapleReminder } from '../components/StapleReminder';
 import { BoltIcon, CheckCircleIcon } from '../components/icons';
+import { RecipeBanner, RecipeThumb } from '../components/FoodArt';
 import type { InventoryItem, Recipe, RecipeIngredient, ShelfLifeReference } from '../data/types';
 
 interface IngredientInfo {
@@ -266,6 +267,9 @@ export function Tonight() {
           ← Back
         </button>
         <div className="card recipe-detail-card">
+          <div className={`recipe-card-image recipe-card-image-${(detailRecipe.name.length % 3) + 1}`} aria-hidden="true">
+            <RecipeBanner name={detailRecipe.name} className="recipe-art" />
+          </div>
           <p className="recipe-detail-meta">
             {detailRecipe.time_minutes} min · {detailRecipe.step_count} step{detailRecipe.step_count === 1 ? '' : 's'}
           </p>
@@ -336,7 +340,10 @@ export function Tonight() {
       {lockedRecipe && (
         <div className="card tonight-locked-card">
           <div className="tonight-locked-row">
-            <CheckCircleIcon className="tonight-locked-icon" width={28} height={28} />
+            <span className="tonight-locked-art" aria-hidden="true">
+              <RecipeThumb name={lockedRecipe.name} />
+              <CheckCircleIcon className="tonight-locked-icon" width={20} height={20} />
+            </span>
             <p>
               <span className="tonight-locked-eyebrow">Locked in for tonight: </span>
               <strong>{lockedRecipe.name}</strong>
@@ -396,7 +403,9 @@ export function Tonight() {
           ) : (
             tiredNightRanked.map(({ recipe }) => {
               const ingredients = describeIngredients(recipe.id, recipeIngredients, inventory, shelfLifeBySku, now);
-              const kitTags = ingredients.filter((i) => i.isKit).map((i) => `No Name kit: ${i.name}`);
+              // Round 2 simplification: one compact line instead of one chip per kit item.
+              const kitItems = ingredients.filter((i) => i.isKit).map((i) => i.name);
+              const kitTags = kitItems.length > 0 ? [`No Name kit: ${kitItems.join(', ')}`] : [];
               return (
                 <RecipeCard
                   key={recipe.id}

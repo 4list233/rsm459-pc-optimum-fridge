@@ -5,6 +5,7 @@ import { useDemoNow } from '../hooks/useDemoNow';
 import { useStapleAdditions } from '../hooks/useAppData';
 import { StapleReminder, type StapleReminderItem } from '../components/StapleReminder';
 import { IllustrativeDataNote } from '../components/IllustrativeDataNote';
+import { RecipeThumb } from '../components/FoodArt';
 import { addStapleToNextWeekList, swapWeeklyPlanMeal } from '../lib/kitchenActions';
 
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -88,8 +89,13 @@ export function NextWeek() {
               <span className="next-week-day-label">{WEEKDAY_NAMES[day.weekday]}</span>
               {day.isTiredNight && <span className="badge badge-kit">Tired-night meal</span>}
             </div>
-            <h3>{day.recipe.name}</h3>
-            <p className="next-week-day-reason">{day.reason}</p>
+            <div className="next-week-day-main">
+              <RecipeThumb name={day.recipe.name} className="next-week-day-art" />
+              <div className="next-week-day-text">
+                <h3>{day.recipe.name}</h3>
+                <p className="next-week-day-reason">{day.reason}</p>
+              </div>
+            </div>
             <div className="next-week-day-actions">
               <button type="button" className="btn-secondary" onClick={() => handleSwap(day.recipe.id)}>
                 Swap this meal

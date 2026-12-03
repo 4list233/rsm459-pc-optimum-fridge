@@ -2520,26 +2520,12 @@ summary:focus-visible {
   overflow: hidden;
 }
 
-.recipe-card-image-1 { background: var(--color-tile-image-1); }
-.recipe-card-image-2 { background: var(--color-tile-image-2); }
-.recipe-card-image-3 { background: var(--color-tile-image-3); }
-
-/* A simple plate seen from above (white rim, tinted centre) so the block reads as "a picture
-   of the dish goes here", not an empty box. Pure CSS, no imagery. */
-.recipe-card-image-1::after,
-.recipe-card-image-2::after,
-.recipe-card-image-3::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  height: 72%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--color-tile-image-ink) 0 52%, var(--color-surface) 54% 100%);
-  box-shadow: var(--shadow-card);
-}
+.recipe-card-image-1,
+.home-offer-card-image-1 { background: var(--color-tile-image-1); }
+.recipe-card-image-2,
+.home-offer-card-image-2 { background: var(--color-tile-image-2); }
+.recipe-card-image-3,
+.home-offer-card-image-3 { background: var(--color-tile-image-3); }
 
 /* ---------- AI assistant ---------- */
 
@@ -3360,4 +3346,212 @@ summary:focus-visible {
 
 .shop-list-suggestions .shop-list-suggestion-chips {
   padding: 0;
+}
+
+/* =========================================================================================
+   Round 2: one fixed app shell + food art
+   ========================================================================================= */
+
+/* The bottom menu is always on screen. Before, the whole page scrolled, so on long screens
+   (Fridge, Next week, Checkout) the menu sat below the content and looked missing. Now only
+   the middle area scrolls; the menu and the footer label stay put on every screen. */
+.app-frame {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 560px) {
+  .app-frame {
+    height: var(--phone-height);
+    min-height: 0;
+  }
+}
+
+.pco-bottom-nav {
+  flex-shrink: 0;
+}
+
+/* ---------- Dish banners ---------- */
+
+.recipe-card-image {
+  height: 120px;
+  overflow: hidden;
+}
+
+.recipe-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.recipe-detail-card .recipe-card-image {
+  margin: -20px -20px 4px;
+  height: 140px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+/* Locked-in card: the dish thumbnail with a small navy check on it. */
+.tonight-locked-art {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-tile-image-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tonight-locked-art svg:first-child {
+  width: 50px;
+  height: 50px;
+}
+
+.tonight-locked-art .tonight-locked-icon {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  background: var(--color-surface);
+  border-radius: 50%;
+}
+
+/* ---------- Next week day cards ---------- */
+
+.next-week-day-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-2) 0;
+}
+
+.next-week-day-art {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-tile-image-1);
+}
+
+.next-week-day-text h3 {
+  margin: 0 0 2px;
+  font-size: var(--font-size-card-title);
+}
+
+.next-week-day-text .next-week-day-reason {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* ---------- Food icons in list rows ---------- */
+
+.fridge-card-art,
+.shop-list-item-art {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-chip-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fridge-card-art svg,
+.shop-list-item-art svg {
+  width: 38px;
+  height: 38px;
+}
+
+/* A thin urgency ring round the icon — the group header carries the word, this carries the
+   colour, so a glance down the list still reads red / amber / green. */
+.fridge-card-art-soon { box-shadow: 0 0 0 1.5px var(--color-danger); }
+.fridge-card-art-this-week { box-shadow: 0 0 0 1.5px var(--color-warning); }
+.fridge-card-art-fine { box-shadow: none; }
+.fridge-card-art-frozen { background: var(--color-tile-image-2); }
+
+.fridge-card-button {
+  justify-content: flex-start;
+  gap: var(--space-3);
+}
+
+.fridge-card-text {
+  flex: 1;
+}
+
+/* Hairline between rows, starting after the icon (like the real app's lists). */
+.fridge-list .fridge-card {
+  position: relative;
+}
+
+.fridge-list .fridge-card + .fridge-card {
+  border-top: none;
+  margin-left: 0;
+}
+
+.fridge-list .fridge-card + .fridge-card .fridge-card-button {
+  padding-left: var(--space-4);
+}
+
+.fridge-list .fridge-card + .fridge-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 72px;
+  right: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.fridge-card-frozen {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.shop-list-item {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.shop-list-item-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---------- Home offer tiles: the product drawn large on its tint ---------- */
+
+.home-offer-card-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-offer-card-art {
+  width: 64px;
+  height: 64px;
+}
+
+.ai-answer-card .recipe-card-image {
+  margin: -20px -20px 4px;
+  height: 110px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.home-offer-card-art {
+  width: 72px;
+  height: 72px;
 }

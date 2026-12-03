@@ -7,6 +7,7 @@ import { freezeItem, setManualOverride } from '../lib/kitchenActions';
 import { BottomSheet } from '../components/BottomSheet';
 import type { InventoryItem } from '../data/types';
 import { CameraIcon, ChevronRightIcon, SnowflakeIcon } from '../components/icons';
+import { FoodIcon } from '../components/FoodArt';
 
 /** UI polish (§3.8): the active list is shown in three urgency groups, same sort order inside each. */
 const URGENCY_GROUPS = [
@@ -106,8 +107,13 @@ export function Fridge() {
           <ul className="fridge-list fridge-list-frozen">
             {frozen.map((item) => (
               <li key={item.id} className="fridge-card fridge-card-frozen">
-                <span className="fridge-card-name">{item.item_name}</span>
-                <span className="fridge-card-saved">deal saved — frozen before it spoiled</span>
+                <span className="fridge-card-art fridge-card-art-frozen" aria-hidden="true">
+                  <FoodIcon name={item.item_name} category={item.category} />
+                </span>
+                <span className="fridge-card-text">
+                  <span className="fridge-card-name">{item.item_name}</span>
+                  <span className="fridge-card-saved">deal saved — frozen before it spoiled</span>
+                </span>
               </li>
             ))}
           </ul>
@@ -154,6 +160,9 @@ function FridgeCard({ item, now, onClick }: FridgeCardProps) {
   return (
     <li className={`fridge-card fridge-card-${urgency}`}>
       <button type="button" className="fridge-card-button" onClick={onClick}>
+        <span className={`fridge-card-art fridge-card-art-${urgency}`} aria-hidden="true">
+          <FoodIcon name={item.item_name} category={item.category} />
+        </span>
         <span className="fridge-card-text">
           <span className="fridge-card-row">
             <span className="fridge-card-name">{item.item_name}</span>
