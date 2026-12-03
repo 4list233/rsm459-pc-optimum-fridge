@@ -85,7 +85,9 @@ export function Savings() {
       <div className="card savings-stats-grid">
         <div className="savings-stat">
           <span className="savings-stat-value">{cookedCheckInsThisMonth}</span>
-          <span className="savings-stat-label">meals cooked this month</span>
+          <span className="savings-stat-label">
+            {cookedCheckInsThisMonth === 1 ? 'meal' : 'meals'} cooked this month
+          </span>
         </div>
         <div className="savings-stat">
           <span className="savings-stat-value">{user?.streak_count ?? 0}</span>

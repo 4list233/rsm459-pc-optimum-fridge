@@ -53,9 +53,23 @@ describe('Savings Recap screen (F7)', () => {
       { timeout: 2000 }
     );
 
-    const mealsCookedLabel = await screen.findByText('meals cooked this month');
+    const mealsCookedLabel = await screen.findByText('meal cooked this month');
     const mealsCookedStat = mealsCookedLabel.closest('.savings-stat');
     expect(mealsCookedStat!.querySelector('.savings-stat-value')?.textContent).toBe('1');
+  });
+
+  it.each([
+    [1, 'meal cooked this month'],
+    [2, 'meals cooked this month'],
+  ])('labels %i cooked this month as "%s"', async (count, label) => {
+    const recipe = (await db.recipes.toArray()).find((r) => r.name === 'Beef taco bowl')!;
+    const recipeIngredients = await db.recipeIngredients.toArray();
+    // Empty portions: the meal counts without using up the fridge, so it can be cooked twice.
+    for (let i = 0; i < count; i++) await cookRecipe(recipe, recipeIngredients, getNow(), null, {});
+
+    render(<Savings />);
+    const stat = (await screen.findByText(label)).closest('.savings-stat');
+    expect(stat!.querySelector('.savings-stat-value')?.textContent).toBe(String(count));
   });
 
   it('shows an honest "no data" message instead of "0%" when nothing has been cooked yet', async () => {
