@@ -1,4 +1,6 @@
+import { Link, useInRouterContext } from 'react-router-dom';
 import { useUser } from '../hooks/useAppData';
+import { CartTabIcon } from '../components/icons';
 
 /** Obviously-fake demo card number (ASSUMPTIONS.md "App shell restyle") — never a real PC Optimum number. */
 const FAKE_CARD_NUMBER = '6031 0000 0000 0001';
@@ -28,6 +30,8 @@ function FakeBarcode() {
  */
 export function CardScreen() {
   const user = useUser();
+  // The cart shortcut is a router link; unit tests render this screen without a router.
+  const inRouter = useInRouterContext();
 
   // Demo-safety fix (Codex review): useUser() is `undefined` for one tick after every
   // mount/"Reset demo" remount — falling through to `user?.points_total ?? 0` during that
@@ -44,7 +48,14 @@ export function CardScreen() {
 
   return (
     <div className="card-screen">
-      <h2 className="card-screen-title">Scan Your Card</h2>
+      <div className="screen-topbar">
+        <h2 className="card-screen-title">Scan Your Card</h2>
+        {inRouter && (
+          <Link to="/cart" className="cart-icon-button" aria-label="Cart">
+            <CartTabIcon />
+          </Link>
+        )}
+      </div>
 
       <div className="card scan-card">
         <div className="scan-card-top">

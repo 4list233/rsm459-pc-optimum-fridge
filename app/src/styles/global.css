@@ -1570,21 +1570,6 @@ summary:focus-visible {
   color: var(--color-text);
 }
 
-.pco-ai-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--nav-height);
-  height: var(--nav-height);
-  border-radius: 50%;
-  background: var(--color-nav-pill-bg);
-  box-shadow: var(--shadow-card);
-  flex-shrink: 0;
-}
-
-.pco-ai-button.active {
-  background: var(--color-nav-pill-selected);
-}
 
 /* ---------- Home ---------- */
 
@@ -3557,82 +3542,60 @@ summary:focus-visible {
 }
 
 /* =========================================================================================
-   Round 3: bottom bar = Home · Fridge (centre, raised) · Cart + AI; card opens from Home
+   Round 3 + 4: bottom bar = Home · Fridge (centre) · AI. Black-and-white: the selected tab is
+   a black tile with white icon + label, the others are plain on the white bar.
    ========================================================================================= */
 
 .pco-bottom-nav {
-  padding: var(--space-2) var(--space-3) var(--space-2);
+  padding: var(--space-2) var(--space-4) 10px;
+  background: var(--color-bg);
 }
 
 .pco-bottom-nav-pill {
-  justify-content: space-around;
-  padding: 4px var(--space-2);
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: 6px;
+  min-height: 0;
+  background: var(--color-surface);
+  border-radius: 22px;
+  box-shadow: 0 0 0 1px var(--color-border), 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
 .pco-bottom-nav-tab {
   flex: 1;
   flex-direction: column;
-  gap: 2px;
-  padding: 4px 0;
-  border-radius: var(--radius-md);
+  gap: 3px;
+  padding: 7px 0 6px;
+  border-radius: 16px;
   background: transparent;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .pco-bottom-nav-tab.active {
-  background: transparent;
-  color: var(--color-accent);
+  background: var(--color-nav-pill-selected);
+  color: var(--color-accent-contrast);
 }
 
 .pco-bottom-nav-icon {
-  width: 40px;
-  height: 30px;
-  border-radius: var(--radius-pill);
   display: flex;
   align-items: center;
   justify-content: center;
+  height: 24px;
 }
 
-.pco-bottom-nav-tab.active .pco-bottom-nav-icon {
-  background: var(--color-nav-pill-selected);
+.pco-bottom-nav-icon svg {
+  width: 22px;
+  height: 22px;
 }
 
 .pco-bottom-nav-label {
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
-}
-
-/* Fridge: the raised navy circle in the middle — the one thing on the bar that is ours. */
-.pco-bottom-nav-tab-hero .pco-bottom-nav-icon {
-  width: 52px;
-  height: 52px;
-  margin-top: -22px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  box-shadow: 0 6px 14px rgba(28, 38, 115, 0.3), 0 0 0 4px var(--color-nav-pill-bg);
-}
-
-.pco-bottom-nav-tab-hero .pco-bottom-nav-icon svg {
-  width: 26px;
-  height: 26px;
-}
-
-.pco-bottom-nav-tab-hero.active .pco-bottom-nav-icon {
-  background: var(--color-accent);
-}
-
-.pco-bottom-nav-tab-hero {
-  color: var(--color-accent);
-}
-
-.pco-ai-button {
-  flex-direction: column;
-  gap: 2px;
-}
-
-.pco-ai-button .pco-bottom-nav-label {
-  color: var(--color-text-muted);
+  letter-spacing: 0.01em;
+  color: inherit;
 }
 
 /* Home points card: number on the left, "Show card" pill on the right. */
@@ -3651,11 +3614,79 @@ summary:focus-visible {
   padding: 4px 14px;
 }
 
-.pco-ai-button,
-.pco-bottom-nav-tab {
-  text-decoration: none;
+/* Cart moved off the bottom bar: a round icon button at the top right of Home and Card. */
+.screen-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
-.pco-bottom-nav-tab:not(.active):not(.pco-bottom-nav-tab-hero) .pco-bottom-nav-label {
-  color: var(--color-text-muted);
+.screen-topbar .card-screen-title {
+  margin: 0;
+}
+
+.cart-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--min-tap);
+  height: var(--min-tap);
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 0 0 1px var(--color-border);
+  flex-shrink: 0;
+}
+
+.cart-icon-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* =========================================================================================
+   Round 4: black-and-white. Numbers and key lines go near-black; red stays only where it
+   means "use this soon" or "something went wrong".
+   ========================================================================================= */
+
+.home-points-value,
+.home-points-goal,
+.scan-card-brand,
+.scan-card-points-value,
+.home-offer-card-keyline,
+.recipe-card-time,
+.recipe-detail-card .recipe-detail-meta,
+.savings-hero-value,
+.celebration-points,
+.points-pill-value {
+  color: var(--color-text);
+}
+
+.home-points-value,
+.savings-hero-value {
+  letter-spacing: -0.03em;
+}
+
+.home-points-progress-fill {
+  background: var(--color-text);
+}
+
+.ai-card-highlighted {
+  border-color: var(--color-text);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+}
+
+/* Footer: the course honesty label must stay (and the presenter triple-taps it), so it
+   stays — just quieter. */
+.app-footer {
+  border-top: none;
+  padding: 2px var(--space-4) 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
 }

@@ -276,3 +276,13 @@ export function SnowflakeIcon(props: SVGProps<SVGSVGElement>) {
     </Icon>
   );
 }
+
+/** AI tab: a four-point spark with a small one beside it — single stroke like the rest. */
+export function SparkleIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M10 3.5 11.8 8.2 16.5 10 11.8 11.8 10 16.5 8.2 11.8 3.5 10 8.2 8.2Z" />
+      <path d="M18 14.5 18.9 16.6 21 17.5 18.9 18.4 18 20.5 17.1 18.4 15 17.5 17.1 16.6Z" />
+    </Icon>
+  );
+}

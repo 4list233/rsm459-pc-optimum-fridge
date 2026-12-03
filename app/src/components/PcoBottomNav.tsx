@@ -1,34 +1,31 @@
 import { NavLink } from 'react-router-dom';
-import { AiMark, CartTabIcon, FridgeIcon, HomeTabIcon } from './icons';
+import { FridgeIcon, HomeTabIcon, SparkleIcon } from './icons';
 
 /**
- * Bottom bar (round 3): Home · Fridge · Cart in the floating pill, plus the round AI button.
- * Fridge — the feature this whole prototype is about — sits in the middle as a raised navy
- * button, one tap from anywhere. The PC Optimum card no longer takes its own tab: it opens
- * from a "Card" button on Home's points card instead (the /card screen itself is unchanged).
- * Each tab now shows a small text label under its icon so the bar reads at a glance; the
- * accessible name comes from aria-label ("Your fridge", not "Fridge", so it never collides
- * with the My Fridge sub-nav's own "Fridge" tab).
+ * Bottom bar (round 4): Home · Fridge · AI, all three in one white bar, Fridge in the middle.
+ * The selected tab turns black with a white icon and label; the others stay plain. The AI
+ * assistant is a normal tab now instead of a separate round button. Cart moved to a small icon
+ * button at the top right of Home and Card (screens/Home.tsx, screens/CardScreen.tsx); the
+ * PC Optimum card opens from "Show card" on Home. Accessible names come from aria-label
+ * ("Your fridge", not "Fridge", so it never collides with the My Fridge sub-nav's own tab).
  */
 const TABS = [
-  { to: '/', label: 'Home', aria: 'Home', Icon: HomeTabIcon, end: true, hero: false },
-  { to: '/my-fridge', label: 'Fridge', aria: 'Your fridge', Icon: FridgeIcon, end: false, hero: true },
-  { to: '/cart', label: 'Cart', aria: 'Cart', Icon: CartTabIcon, end: false, hero: false },
+  { to: '/', label: 'Home', aria: 'Home', Icon: HomeTabIcon, end: true },
+  { to: '/my-fridge', label: 'Fridge', aria: 'Your fridge', Icon: FridgeIcon, end: false },
+  { to: '/ai', label: 'AI', aria: 'AI assistant', Icon: SparkleIcon, end: false },
 ];
 
 export function PcoBottomNav() {
   return (
     <nav className="pco-bottom-nav" aria-label="Main">
       <div className="pco-bottom-nav-pill">
-        {TABS.map(({ to, label, aria, Icon, end, hero }) => (
+        {TABS.map(({ to, label, aria, Icon, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
             aria-label={aria}
-            className={({ isActive }) =>
-              `pco-bottom-nav-tab${hero ? ' pco-bottom-nav-tab-hero' : ''}${isActive ? ' active' : ''}`
-            }
+            className={({ isActive }) => `pco-bottom-nav-tab${isActive ? ' active' : ''}`}
           >
             <span className="pco-bottom-nav-icon">
               <Icon aria-hidden="true" />
@@ -39,12 +36,6 @@ export function PcoBottomNav() {
           </NavLink>
         ))}
       </div>
-      <NavLink to="/ai" aria-label="AI assistant" className={({ isActive }) => `pco-ai-button${isActive ? ' active' : ''}`}>
-        <AiMark width={26} height={26} />
-        <span className="pco-bottom-nav-label" aria-hidden="true">
-          AI
-        </span>
-      </NavLink>
     </nav>
   );
 }
