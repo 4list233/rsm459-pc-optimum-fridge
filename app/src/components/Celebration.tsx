@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 interface CelebrationProps {
   pointsAwarded: number;
@@ -78,7 +79,8 @@ export function Celebration({ pointsAwarded, streakCount, streakBonusAwarded, on
   // stay stable across the count-up's repeated re-renders instead of jittering.
   const confettiPieces = Array.from({ length: CONFETTI_PIECE_COUNT }, (_, i) => i);
 
-  return (
+  // Portalled for the same iOS reason as BottomSheet.
+  return createPortal(
     <div
       className="celebration-overlay"
       role="dialog"
@@ -106,6 +108,7 @@ export function Celebration({ pointsAwarded, streakCount, streakBonusAwarded, on
           Nice!
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

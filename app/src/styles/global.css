@@ -300,11 +300,21 @@ summary:focus-visible {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  z-index: 50;
+  /* Above everything in the app frame, including the push banner (50). */
+  z-index: 100;
+}
+
+/* Nothing behind an open sheet scrolls. */
+body:has(> .bottom-sheet-backdrop),
+body:has(> .bottom-sheet-backdrop) .app-main {
+  overflow: hidden;
 }
 
 .bottom-sheet {
   width: 100%;
+  /* Leaves a strip of the screen behind, so it still reads as a sheet, and clears the notch. */
+  max-height: calc(100vh - 24px - env(safe-area-inset-top));
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top));
   max-width: var(--phone-width);
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
@@ -323,6 +333,39 @@ summary:focus-visible {
 
 .bottom-sheet-header h3 {
   margin: 0;
+}
+
+.bottom-sheet-header,
+.bottom-sheet-footer {
+  flex-shrink: 0;
+}
+
+.bottom-sheet-body,
+.bottom-sheet-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* The padding/negative margin pair keeps the 12px card-tap animation from being clipped by the
+   scroll box. */
+.bottom-sheet-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: -12px -20px;
+  padding: 12px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.bottom-sheet-body > * {
+  flex-shrink: 0;
+}
+
+/* The scroll box would cut the card's wide shadow off in a visible line. */
+.bottom-sheet-body .pc-mock-card {
+  box-shadow: none;
 }
 
 .bottom-sheet-close {
@@ -840,7 +883,7 @@ summary:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 60;
+  z-index: 110;
   overflow: hidden;
 }
 
@@ -2273,7 +2316,8 @@ summary:focus-visible {
 .bottom-sheet {
   border-top: none;
   border-radius: 20px 20px 0 0;
-  padding: 28px 20px 24px;
+  /* The home indicator must not sit on the action button. */
+  padding: 28px 20px max(24px, calc(env(safe-area-inset-bottom) + 12px));
   position: relative;
   box-shadow: var(--shadow-banner);
 }
@@ -3858,11 +3902,6 @@ h3 {
 .checkout-flow-buttons .btn-secondary {
   min-height: 48px;
   font-size: var(--font-size-md);
-}
-
-.checkout-sheet-lists {
-  max-height: 45vh;
-  overflow-y: auto;
 }
 
 .checkout-sheet-lists h4 {

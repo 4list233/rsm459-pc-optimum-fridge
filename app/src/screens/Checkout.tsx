@@ -392,31 +392,56 @@ export function Checkout() {
         open={phase === 'collect' || phase === 'tapping'}
         onClose={phase === 'collect' ? () => goTo('till') : undefined}
         title="Collect PC Optimum points?"
+        footer={
+          <>
+            {phase === 'tapping' ? (
+              <p role="status">Tapping card…</p>
+            ) : (
+              <div className="checkout-flow-buttons">
+                <button type="button" className="primary-button" onClick={() => void handleTapCard()}>
+                  Tap my PC Optimum card
+                </button>
+                <button type="button" className="btn-secondary" onClick={() => showReceipt({ kind: 'no-card' })}>
+                  No thanks
+                </button>
+              </div>
+            )}
+            {errorNote}
+          </>
+        }
       >
         <div className={`pc-mock-card${phase === 'tapping' ? ' pc-mock-card-tapping' : ''}`}>
           <span className="pc-mock-card-brand">PC Optimum (mock card)</span>
           <span className="pc-mock-card-name">{member?.display_name ?? 'Jonathan'}</span>
         </div>
-        {phase === 'tapping' ? (
-          <p role="status">Tapping card…</p>
-        ) : (
-          <div className="checkout-flow-buttons">
-            <button type="button" className="primary-button" onClick={() => void handleTapCard()}>
-              Tap my PC Optimum card
-            </button>
-            <button type="button" className="btn-secondary" onClick={() => showReceipt({ kind: 'no-card' })}>
-              No thanks
-            </button>
-          </div>
-        )}
-        {errorNote}
       </BottomSheet>
 
       <BottomSheet open={phase === 'points'} title="PC Optimum">
         {result && <PointsEarned points={result.points} />}
       </BottomSheet>
 
-      <BottomSheet open={phase === 'ask'} title="You just checked out. Update My Fridge with this purchase?">
+      <BottomSheet
+        open={phase === 'ask'}
+        title="You just checked out. Update My Fridge with this purchase?"
+        footer={
+          <>
+            <div className="checkout-flow-buttons">
+              <button
+                type="button"
+                className="primary-button"
+                disabled={food.length === 0}
+                onClick={() => void handleUpdateFridge()}
+              >
+                Yes, update My Fridge
+              </button>
+              <button type="button" className="btn-secondary" onClick={handleNotNow}>
+                Not now
+              </button>
+            </div>
+            {errorNote}
+          </>
+        }
+      >
         <div className="checkout-sheet-lists">
           <h4>Going in your fridge ({food.length})</h4>
           <ul className="checkout-receipt-list">
@@ -438,20 +463,6 @@ export function Checkout() {
             ))}
           </ul>
         </div>
-        <div className="checkout-flow-buttons">
-          <button
-            type="button"
-            className="primary-button"
-            disabled={food.length === 0}
-            onClick={() => void handleUpdateFridge()}
-          >
-            Yes, update My Fridge
-          </button>
-          <button type="button" className="btn-secondary" onClick={handleNotNow}>
-            Not now
-          </button>
-        </div>
-        {errorNote}
       </BottomSheet>
     </div>
   );

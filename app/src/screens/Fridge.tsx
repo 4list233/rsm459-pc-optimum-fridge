@@ -146,7 +146,20 @@ export function Fridge() {
         </div>
       </BottomSheet>
 
-      <BottomSheet open={selectedItem !== null} onClose={closeSheet} title={selectedItem?.item_name ?? ''}>
+      <BottomSheet
+        open={selectedItem !== null}
+        onClose={closeSheet}
+        title={selectedItem?.item_name ?? ''}
+        footer={
+          <div className="fridge-sheet-section">
+            <h4>Can't get to it tonight?</h4>
+            <button type="button" className="primary-button" disabled={busy} onClick={() => void handleFreeze()}>
+              <SnowflakeIcon width={18} height={18} />
+              Freeze it
+            </button>
+          </div>
+        }
+      >
         <div className="fridge-sheet-section">
           <h4>Looks off? Update it</h4>
           <div className="fridge-sheet-day-choices">
@@ -162,13 +175,6 @@ export function Fridge() {
               </button>
             ))}
           </div>
-        </div>
-        <div className="fridge-sheet-section">
-          <h4>Can't get to it tonight?</h4>
-          <button type="button" className="primary-button" disabled={busy} onClick={() => void handleFreeze()}>
-            <SnowflakeIcon width={18} height={18} />
-            Freeze it
-          </button>
         </div>
       </BottomSheet>
     </div>

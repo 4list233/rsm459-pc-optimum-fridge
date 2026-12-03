@@ -17,7 +17,28 @@ export function PortionSheet({ rows, busy, error, onClose, onConfirm }: PortionS
   const amountFor = (row: PortionRow) => picked[row.skuId] ?? row.defaultAmount;
 
   return (
-    <BottomSheet open onClose={busy ? undefined : onClose} title="What did you use?">
+    <BottomSheet
+      open
+      onClose={busy ? undefined : onClose}
+      title="What did you use?"
+      footer={
+        <>
+          <button
+            type="button"
+            className="primary-button"
+            disabled={busy}
+            onClick={() => onConfirm(Object.fromEntries(rows.map((row) => [row.skuId, amountFor(row)])))}
+          >
+            Done, update My Fridge
+          </button>
+          {error && (
+            <p className="checkout-add-error" role="alert">
+              {error}
+            </p>
+          )}
+        </>
+      }
+    >
       <div className="checkout-sheet-lists portion-rows">
         {rows.length === 0 && <p>Nothing from this recipe is in My Fridge, so nothing will change there.</p>}
         {rows.map((row) => {
@@ -48,19 +69,6 @@ export function PortionSheet({ rows, busy, error, onClose, onConfirm }: PortionS
           );
         })}
       </div>
-      <button
-        type="button"
-        className="primary-button"
-        disabled={busy}
-        onClick={() => onConfirm(Object.fromEntries(rows.map((row) => [row.skuId, amountFor(row)])))}
-      >
-        Done, update My Fridge
-      </button>
-      {error && (
-        <p className="checkout-add-error" role="alert">
-          {error}
-        </p>
-      )}
     </BottomSheet>
   );
 }

@@ -110,17 +110,25 @@ export function Settings() {
         </button>
       </div>
 
-      <BottomSheet open={confirmingReset} onClose={() => setConfirmingReset(false)} title="Reset demo?">
+      <BottomSheet
+        open={confirmingReset}
+        onClose={() => setConfirmingReset(false)}
+        title="Reset demo?"
+        footer={
+          <>
+            <button type="button" className="primary-button" disabled={busy} onClick={() => void handleConfirmReset()}>
+              {busy ? 'Resetting…' : 'Yes, reset demo'}
+            </button>
+            <button type="button" className="btn-text" disabled={busy} onClick={() => setConfirmingReset(false)}>
+              Cancel
+            </button>
+          </>
+        }
+      >
         <p>
           This restores the seeded starting state and erases any changes made during this session (checkout
           scans, cooked/frozen items, points, streak). This can't be undone.
         </p>
-        <button type="button" className="primary-button" disabled={busy} onClick={() => void handleConfirmReset()}>
-          {busy ? 'Resetting…' : 'Yes, reset demo'}
-        </button>
-        <button type="button" className="btn-text" disabled={busy} onClick={() => setConfirmingReset(false)}>
-          Cancel
-        </button>
       </BottomSheet>
 
       <p className="settings-footer-label">Concept prototype — Team 6, RSM459 · v{pkg.version}</p>
