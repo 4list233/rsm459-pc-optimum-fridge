@@ -354,7 +354,8 @@ export function buildWeeklyPlan(params: BuildWeeklyPlanParams): WeeklyPlanResult
   for (const item of inventory) {
     if (item.status !== 'active' && item.status !== 'frozen') continue;
     const list = poolBySku.get(item.sku_id) ?? [];
-    list.push({ remaining: item.quantity, useByMax: getEffectiveUseByMax(item), frozen: item.status === 'frozen' });
+    // An opened pack counts as one pack here too (recommendation.ts availableQuantity).
+    list.push({ remaining: Math.ceil(item.quantity), useByMax: getEffectiveUseByMax(item), frozen: item.status === 'frozen' });
     poolBySku.set(item.sku_id, list);
   }
   for (const list of poolBySku.values()) {

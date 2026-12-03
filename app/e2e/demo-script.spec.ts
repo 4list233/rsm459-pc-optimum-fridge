@@ -94,6 +94,7 @@ test('runs the full MVP-SCOPE.md §2 demo script end to end', async ({ page }) =
   // --- Beat 4 (Act 3 begins): open a recipe, "Cooked it" — points + streak animate. ---
   await recipeHeadings.first().click();
   await page.getByRole('button', { name: 'Cooked it' }).click();
+  await page.getByRole('button', { name: 'Done, update My Fridge' }).click();
   await expect(page.getByText(/\+\d+ pts/)).toBeVisible();
   await expect(page.locator('.celebration-streak')).toContainText(/\d+-day streak/);
   await page.getByRole('button', { name: 'Nice!' }).click();
@@ -108,11 +109,9 @@ test('runs the full MVP-SCOPE.md §2 demo script end to end', async ({ page }) =
   await expect(banner).toBeVisible({ timeout: 10_000 });
   await page.locator('.notification-banner-body').click(); // opens it -> navigates into My Fridge's Tonight
 
-  // Tonight.tsx doesn't remount on this same-route navigation, so the "Tired tonight?" mode
-  // picked manually back at beat 3 is still selected — switch back to "Tonight's meal" mode
-  // to see the fresh day's prompt (the same toggle a presenter would tap on stage).
-  await page.getByRole('button', { name: "Tonight's meal" }).click();
-  await page.getByRole('button', { name: 'Lock it in' }).click();
+  // Tonight.tsx doesn't remount on this same-route navigation, but the banner asks for
+  // "Tonight's meal", so the "Tired tonight?" mode picked back at beat 3 is replaced.
+  await page.getByRole('button', { name: 'Lock it in' }).first().click();
   await expect(page.locator('.tonight-locked-card')).toBeVisible();
 
   // --- Beat 6 (Act 3, close): Shop list's spinach flag, then the Savings payoff. ---
@@ -160,10 +159,10 @@ test('runs the full MVP-SCOPE.md §2 demo script end to end', async ({ page }) =
   const expectedOrderLines = groceryLinesAfterSwap.map(orderLine);
   const droppedOrderLines = groceryLinesBeforeSwap.map(orderLine).filter((line) => !expectedOrderLines.includes(line));
 
-  const stapleReminder = page.getByText(/needs soy sauce, and you're out/i);
+  const stapleReminder = page.getByRole('status').filter({ hasText: /needs soy sauce, and you're out/i }).first();
   await expect(stapleReminder).toBeVisible();
-  await page.getByRole('button', { name: 'Add it' }).click();
-  await expect(page.getByRole('button', { name: 'Added to list' })).toBeVisible();
+  await stapleReminder.getByRole('button', { name: 'Add it' }).click();
+  await expect(stapleReminder.getByRole('button', { name: 'Added to list' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Get it delivered' }).click();
   await expect(page.getByRole('heading', { name: 'Get it delivered' })).toBeVisible();

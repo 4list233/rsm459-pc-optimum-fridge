@@ -34,7 +34,7 @@ describe('Savings Recap screen (F7)', () => {
   it('shows the two hero $ numbers, both reflecting a real "Cooked it" this month', async () => {
     const recipes = await db.recipes.toArray();
     const recipeIngredients = await db.recipeIngredients.toArray();
-    const recipe = recipes[0];
+    const recipe = recipes.find((r) => r.name === 'Beef taco bowl')!;
     await cookRecipe(recipe, recipeIngredients, getNow());
 
     const { container } = render(<Savings />);
@@ -66,7 +66,7 @@ describe('Savings Recap screen (F7)', () => {
   it('reads the recap relative to the demo clock\'s month, not the real calendar month', async () => {
     const recipes = await db.recipes.toArray();
     const recipeIngredients = await db.recipeIngredients.toArray();
-    await cookRecipe(recipes[0], recipeIngredients, getNow());
+    await cookRecipe(recipes.find((r) => r.name === 'Beef taco bowl')!, recipeIngredients, getNow());
 
     // Jump the demo clock forward to a different month — the cooked check-in above no
     // longer counts toward "this month"'s recap.

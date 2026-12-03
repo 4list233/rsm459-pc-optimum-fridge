@@ -1,13 +1,14 @@
 // fake-indexeddb polyfills IndexedDB in vitest's node environment — same convention as
 // Tonight.test.tsx. This file seeds its own small, custom scenario (one recipe needing one
 // missing staple) rather than the full resetDemo() seed, so the suggested "tonight's meal"
-// is deterministic and guaranteed to show a staple reminder.
+// is deterministic and guaranteed to be missing soy sauce.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { Tonight } from './Tonight';
+import { ShopList } from './ShopList';
 import { GetItDelivered } from './GetItDelivered';
 import { setNow } from '../lib/demoClock';
 import { ALL_TABLE_NAMES, db } from '../lib/db';
@@ -75,21 +76,21 @@ async function seedScenario(): Promise<void> {
   setNow(NOW);
 }
 
-describe('Tonight screen staple reminder "Add it" (3rd demo-safety bug-fix pass, bug #2)', () => {
+describe('Tonight "Add missing to Shop list"', () => {
   beforeEach(seedScenario);
 
-  it('shows the staple reminder with a working "Add it" button', async () => {
+  it('names what is missing with a working "Add missing to Shop list" button', async () => {
     render(
       <MemoryRouter>
         <Tonight />
       </MemoryRouter>
     );
 
-    await screen.findByText(/needs soy sauce, and you're out/i);
-    expect(await screen.findByRole('button', { name: /Add it/i })).toBeInTheDocument();
+    expect((await screen.findByText('Missing:')).closest('p')).toHaveTextContent('Missing: soy sauce');
+    expect(await screen.findByRole('button', { name: 'Add missing to Shop list' })).toBeInTheDocument();
   });
 
-  it('"Add it" persists across unmount/remount — the reminder shows "Added to list" again', async () => {
+  it('"Add missing" persists across unmount/remount', async () => {
     const user = userEvent.setup();
     const { unmount } = render(
       <MemoryRouter>
@@ -97,9 +98,9 @@ describe('Tonight screen staple reminder "Add it" (3rd demo-safety bug-fix pass,
       </MemoryRouter>
     );
 
-    await screen.findByText(/needs soy sauce, and you're out/i);
-    await user.click(screen.getByRole('button', { name: /Add it/i }));
-    expect(await screen.findByRole('button', { name: /Added to list/i })).toBeInTheDocument();
+    await screen.findByText('Missing:');
+    await user.click(screen.getByRole('button', { name: 'Add missing to Shop list' }));
+    expect(await screen.findByRole('button', { name: 'Added to Shop list' })).toBeInTheDocument();
 
     const rows = await db.stapleAdditions.where('user_id').equals(USER_ID).toArray();
     expect(rows).toHaveLength(1);
@@ -113,7 +114,7 @@ describe('Tonight screen staple reminder "Add it" (3rd demo-safety bug-fix pass,
     );
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Added to list/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Added to Shop list' })).toBeInTheDocument();
     });
   });
 
@@ -125,9 +126,9 @@ describe('Tonight screen staple reminder "Add it" (3rd demo-safety bug-fix pass,
       </MemoryRouter>
     );
 
-    await screen.findByText(/needs soy sauce, and you're out/i);
-    await user.click(screen.getByRole('button', { name: /Add it/i }));
-    await screen.findByRole('button', { name: /Added to list/i });
+    await screen.findByText('Missing:');
+    await user.click(screen.getByRole('button', { name: 'Add missing to Shop list' }));
+    await screen.findByRole('button', { name: 'Added to Shop list' });
     unmount();
 
     render(
@@ -146,5 +147,22 @@ describe('Tonight screen staple reminder "Add it" (3rd demo-safety bug-fix pass,
     const order = (await db.deliveryOrders.toArray())[0];
     expect(order.lines.some((l) => l.sku_id === 'soy_sauce')).toBe(true);
     expect(order.subtotal).toBeGreaterThanOrEqual(2.49); // soy sauce's own catalog price, at minimum
+  });
+
+  it('the added item appears at the top of the Shop list, once', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <MemoryRouter>
+        <Tonight />
+      </MemoryRouter>
+    );
+    await user.click(await screen.findByRole('button', { name: 'Add missing to Shop list' }));
+    await screen.findByRole('button', { name: 'Added to Shop list' });
+    unmount();
+
+    render(<ShopList />);
+    expect(await screen.findByRole('region', { name: 'Added for your meals' })).toHaveTextContent('Soy sauce');
+    expect(screen.getAllByText('Soy sauce')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('Added for your meals');
   });
 });

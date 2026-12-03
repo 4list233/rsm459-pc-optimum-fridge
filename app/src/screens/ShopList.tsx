@@ -7,6 +7,7 @@ import {
   usePurchasesRaw,
   useRecipeDataRaw,
   useShoppingListItemsRaw,
+  useStapleAdditionsRaw,
 } from '../hooks/useAppData';
 import { useDemoNow } from '../hooks/useDemoNow';
 import {
@@ -19,6 +20,10 @@ import {
   shouldFlagDidntFinishLastTime,
   suggestMealsFromListAndInventory,
 } from '../logic/shoppingList';
+import { computeMonthInsight } from '../logic/monthInsight';
+import { byCatalogOrder, FULL_CATALOG_ITEMS_BY_SKU } from '../data/seed/groceries';
+import { MonthInsightCard } from '../components/MonthInsightCard';
+import { IllustrativeDataNote } from '../components/IllustrativeDataNote';
 import { FoodIcon } from '../components/FoodArt';
 
 /** Build brief item 2: show at most this many "You could make…" suggestions. */
@@ -33,6 +38,7 @@ export function ShopList() {
   const purchases = usePurchasesRaw();
   const purchaseItems = usePurchaseItemsRaw();
   const recipeData = useRecipeDataRaw();
+  const additions = useStapleAdditionsRaw();
 
   // Hooks below must run unconditionally on every render (Rules of Hooks) — the readiness
   // guard (after these) returns before using any of their results, so it's safe for it to
@@ -55,7 +61,8 @@ export function ShopList() {
     checkIns === undefined ||
     purchases === undefined ||
     purchaseItems === undefined ||
-    recipeData === undefined
+    recipeData === undefined ||
+    additions === undefined
   ) {
     return (
       <div className="shop-list-screen" aria-busy="true">
@@ -75,7 +82,15 @@ export function ShopList() {
     return shouldFlagDidntFinishLastTime(skuOutcomes, now);
   });
 
-  const ranOutItems = computeRanOutItems(trackedItems, inventory, shelfLifeBySku);
+  const addedItems = additions
+    .slice()
+    .sort((a, b) => a.added_at.localeCompare(b.added_at) || byCatalogOrder(a, b))
+    .map((a) => FULL_CATALOG_ITEMS_BY_SKU[a.sku_id])
+    .filter((item) => item !== undefined);
+  const addedSkus = new Set(addedItems.map((item) => item.sku_id));
+  const insight = computeMonthInsight(outcomes, now);
+
+  const ranOutItems = computeRanOutItems(trackedItems, inventory, shelfLifeBySku).filter((r) => !addedSkus.has(r.skuId));
 
   const suggestions = suggestMealsFromListAndInventory(
     trackedItems,
@@ -89,6 +104,30 @@ export function ShopList() {
   return (
     <div className="shop-list-screen">
       <h2>Shopping list</h2>
+
+      {addedItems.length > 0 && (
+        <section aria-label="Added for your meals">
+          <h3>Added for your meals</h3>
+          <ul className="card shop-list-items">
+            {addedItems.map((item) => (
+              <li key={item.sku_id} className="shop-list-item">
+                <span className="shop-list-item-art" aria-hidden="true">
+                  <FoodIcon name={item.item_name} category={item.category} />
+                </span>
+                <div className="shop-list-item-text">
+                  <span className="shop-list-item-name">{item.item_name}</span>
+                  <p className="shop-list-item-finish-line">
+                    {item.brand ? `${item.brand} · ` : ''}${item.price.toFixed(2)}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <IllustrativeDataNote />
+        </section>
+      )}
+
+      {insight && <MonthInsightCard insight={insight} />}
 
       {flaggedSkus.length > 0 && (
         <div className="shop-list-flags">

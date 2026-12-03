@@ -3994,3 +3994,126 @@ h3 {
   top: 14px;
   right: 10px;
 }
+
+/* ---------- Full cycle: auto-logged purchase, portions, missing items, month insight ---------- */
+
+.purchase-card,
+.missing-items,
+.month-insight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.purchase-card {
+  margin-bottom: var(--space-3);
+}
+
+.purchase-card h3,
+.purchase-next-title,
+.month-insight h3,
+.month-insight h4,
+.up-to-date-title {
+  margin: 0;
+  font-size: var(--font-size-card-title);
+}
+
+.month-insight h4 {
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-1);
+}
+
+.purchase-card p,
+.missing-items p,
+.month-insight p,
+.purchase-card-note {
+  margin: 0;
+}
+
+.purchase-card .checkout-receipt-list {
+  margin: 0;
+}
+
+.purchase-card-note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.purchase-card-points,
+.month-insight-headline {
+  font-weight: 600;
+}
+
+.up-to-date-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  color: var(--color-success);
+}
+
+.portion-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+
+.portion-row + .portion-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.portion-row-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.portion-choices {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.portion-choices button {
+  flex: 1;
+  min-height: var(--min-tap);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.portion-choices button[aria-pressed='true'] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: 700;
+}
+
+.missing-items p,
+.month-insight li,
+.month-insight p:not(.month-insight-headline):not(.illustrative-data-note) {
+  font-size: var(--font-size-sm);
+}
+
+.month-insight ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.month-insight-loop {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.tonight-options-intro {
+  margin: 0;
+  font-weight: 600;
+}
+
+.shop-list-screen section > h3 {
+  margin-bottom: var(--space-2);
+}

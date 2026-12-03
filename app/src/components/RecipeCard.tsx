@@ -5,7 +5,7 @@ import { RecipeBanner } from './FoodArt';
 
 interface RecipeCardProps {
   recipe: Recipe;
-  /** e.g. "uses your spinach before it turns" — PRD §6 screen 3. */
+  /** e.g. "uses your spinach in time" — PRD §6 screen 3. */
   highlightNote?: string;
   /** e.g. "No Name kit" tags on kit ingredients — F4. */
   tags?: string[];

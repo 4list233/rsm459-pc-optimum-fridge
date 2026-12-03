@@ -37,22 +37,22 @@ describe('Fridge screen (F2 / F6)', () => {
     );
 
     // useInventory() is a live query — its first render is empty until the query resolves.
-    const chickenBreastButton = (await screen.findByText('Chicken breast')).closest('button');
-    expect(chickenBreastButton).not.toBeNull();
-    await user.click(chickenBreastButton!);
+    const groundBeefButton = (await screen.findByText('Ground beef')).closest('button');
+    expect(groundBeefButton).not.toBeNull();
+    await user.click(groundBeefButton!);
 
     await user.click(await screen.findByRole('button', { name: /Freeze it/i }));
 
     // Moved out of the active list into the Freezer with "saved, not lost" copy (F6).
     // Phase 2-3: the seed already has one historical frozen item (broccoli, buildSeed.ts's
-    // one seeded "freeze event" feeding the learning engine) — so freezing chicken breast
+    // one seeded "freeze event" feeding the learning engine) — so freezing ground beef
     // here brings the Freezer to 2, not 1, and "deal saved" now matches twice.
     expect(await screen.findByText(/Freezer \(2\)/)).toBeInTheDocument();
     const savedNotices = await screen.findAllByText(/deal saved/i);
     expect(savedNotices.length).toBeGreaterThanOrEqual(1);
 
-    // Only one "Chicken breast" left on the page — the frozen one, no longer in the active list.
-    const remaining = screen.getAllByText('Chicken breast');
+    // Only one "Ground beef" left on the page — the frozen one, no longer in the active list.
+    const remaining = screen.getAllByText('Ground beef');
     expect(remaining).toHaveLength(1);
     expect(remaining[0].closest('.fridge-card-frozen')).not.toBeNull();
   });

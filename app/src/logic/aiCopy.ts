@@ -3,7 +3,12 @@ import type { UrgentIngredientInfo } from './recommendation';
 import { CHECK_IN_POINTS } from './constants';
 
 /** "a, b, and c" / "a and b" / "a" — no Oxford-comma edge case needed below 2 items. */
-function joinWithAnd(names: string[]): string {
+/** "Eggs (dozen)" -> "Eggs", for use in a sentence. */
+export function shortItemName(name: string): string {
+  return name.replace(/ \(.*\)$/, '');
+}
+
+export function joinWithAnd(names: string[]): string {
   if (names.length === 0) return '';
   if (names.length === 1) return names[0];
   if (names.length === 2) return `${names[0]} and ${names[1]}`;

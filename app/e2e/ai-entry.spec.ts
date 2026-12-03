@@ -50,7 +50,7 @@ test('Reset -> Home -> AI assistant -> "Use up my fridge tonight" -> Tonight -> 
 
   // Lands inside My Fridge's Tonight screen with the regular suggestion + "Lock it in".
   await expect(page.getByRole('heading', { name: 'Tonight' })).toBeVisible();
-  const tonightRecipeHeading = page.getByRole('heading', { level: 3 });
+  const tonightRecipeHeading = page.getByRole('heading', { level: 3 }).first();
   await expect(tonightRecipeHeading).toBeVisible();
   const tonightRecipeName = (await tonightRecipeHeading.textContent())!.trim();
 
@@ -58,7 +58,7 @@ test('Reset -> Home -> AI assistant -> "Use up my fridge tonight" -> Tonight -> 
   // recommends a different meal than Tonight shows" must no longer reproduce.
   expect(answerText).toContain(tonightRecipeName);
 
-  await page.getByRole('button', { name: 'Lock it in' }).click();
+  await page.getByRole('button', { name: 'Lock it in' }).first().click();
   await expect(page.locator('.tonight-locked-card')).toBeVisible();
   await expect(page.locator('.tonight-locked-card')).toContainText(tonightRecipeName);
 });
@@ -85,11 +85,11 @@ test('"Not tonight" on Tonight keeps the AI assistant from recommending the same
   await page.getByRole('link', { name: /My Fridge/i }).click();
   await page.getByRole('link', { name: 'Tonight' }).click();
 
-  const tonightRecipeHeading = page.getByRole('heading', { level: 3 });
+  const tonightRecipeHeading = page.getByRole('heading', { level: 3 }).first();
   await expect(tonightRecipeHeading).toBeVisible();
   const rejectedName = (await tonightRecipeHeading.textContent())!.trim();
 
-  await page.getByRole('button', { name: 'Not tonight' }).click();
+  await page.getByRole('button', { name: 'Not tonight' }).first().click();
   await expect(async () => {
     const name = (await tonightRecipeHeading.textContent())?.trim();
     expect(name).not.toBe(rejectedName);

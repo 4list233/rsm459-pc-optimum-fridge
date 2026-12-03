@@ -1,6 +1,17 @@
-import type { CookTimePreference, InventoryItem, MealFeedbackEvent, Recipe, RecipeIngredient, ShelfLifeReference } from '../data/types';
+import type {
+  CookTimePreference,
+  InventoryItem,
+  MealFeedbackEvent,
+  Recipe,
+  RecipeIngredient,
+  RecipeStaple,
+  ShelfLifeReference,
+  StapleStatus,
+} from '../data/types';
 import { daysUntil, torontoDateKey } from './dateMath';
-import { getEffectiveUseByMin, isExcludedFromCountdown } from './spoilage';
+import { getEffectiveUseByMin, getUrgencyLevel, isExcludedFromCountdown, sortBySpoilage } from './spoilage';
+import { findMissingStaplesForRecipe } from './staples';
+import { byCatalogOrder } from '../data/seed/groceries';
 import {
   TIRED_NIGHT_MAX_MINUTES,
   TIRED_NIGHT_MAX_STEPS,
@@ -27,7 +38,9 @@ function matchesIngredient(item: InventoryItem, ingredient: RecipeIngredient): b
 function availableQuantity(ingredient: RecipeIngredient, inventory: InventoryItem[]): number {
   return activeInventory(inventory)
     .filter((item) => matchesIngredient(item, ingredient))
-    .reduce((sum, item) => sum + item.quantity, 0);
+    // An opened pack counts as a pack: what is left of it still makes a (smaller) meal, so it
+    // must stay eligible for suggestions instead of disappearing after the first "Cooked it".
+    .reduce((sum, item) => sum + Math.ceil(item.quantity), 0);
 }
 
 /**
@@ -306,4 +319,75 @@ export function deriveTodaysRejectedRecipeIds(events: MealFeedbackEvent[], now: 
       .filter((event) => event.event_type === 'not_tonight' && torontoDateKey(new Date(event.occurred_at)) === todayKey)
       .map((event) => event.recipe_id)
   );
+}
+
+export interface MissingItem {
+  sku_id: string;
+  item_name: string;
+}
+
+/** Everything a recipe needs that isn't in the fridge or the pantry: ingredients first, then staples. */
+export function findMissingItems(
+  recipe: Recipe,
+  recipeIngredients: RecipeIngredient[],
+  inventory: InventoryItem[],
+  recipeStaples: RecipeStaple[],
+  stapleStatuses: StapleStatus[]
+): MissingItem[] {
+  const ingredients = recipeIngredients
+    .filter((i) => i.recipe_id === recipe.id && availableQuantity(i, inventory) < i.quantity_needed)
+    .map((i) => ({ sku_id: i.sku_id, item_name: i.item_name }));
+  const staples = findMissingStaplesForRecipe(recipe.id, recipeStaples, stapleStatuses).map((s) => ({
+    sku_id: s.sku_id,
+    item_name: s.item_name,
+  }));
+  return [...ingredients.sort(byCatalogOrder), ...staples.sort(byCatalogOrder)];
+}
+
+const MAX_TONIGHT_OPTIONS = 3;
+/** Past this many missing ingredients an option is a shopping trip, not a way to use the fridge. */
+const MAX_MISSING_INGREDIENTS = 2;
+
+export interface TonightOptions {
+  recipes: Recipe[];
+  /** Names of the soon-to-spoil items the options are built around. */
+  useSoonNames: string[];
+}
+
+/**
+ * Tonight's 2-3 options. The first is always selectTonightsSuggestion's pick (so the AI, the
+ * banner and this list agree); the rest use the same soon-to-spoil items, what is fully in the
+ * fridge first, topped up with other available dinners.
+ */
+export function selectTonightOptions(params: Omit<TonightSuggestionParams, 'mode'>): TonightOptions {
+  const { recipes, recipeIngredients, inventory, now } = params;
+  const excluded = params.excludedRecipeIds ?? new Set<string>();
+  const pick = selectTonightsSuggestion({ ...params, mode: 'tonight' });
+  if (!pick) return { recipes: [], useSoonNames: [] };
+
+  const active = activeInventory(inventory);
+  // Soonest first, whatever order the ingredient rows arrive in.
+  const useSoon = sortBySpoilage(active)
+    .filter((item) => getUrgencyLevel(item, now) === 'soon')
+    .flatMap((item) => recipeIngredients.filter((i) => i.recipe_id === pick.id && matchesIngredient(item, i)));
+  const useSoonSkus = new Set(useSoon.map((i) => i.sku_id));
+
+  const related = recipes
+    .filter((r) => r.id !== pick.id && !excluded.has(r.id))
+    .map((recipe) => {
+      const own = recipeIngredients.filter((i) => i.recipe_id === recipe.id);
+      return {
+        recipe,
+        uses: own.filter((i) => useSoonSkus.has(i.sku_id)).length,
+        missing: own.filter((i) => availableQuantity(i, inventory) < i.quantity_needed).length,
+        score: computeMatchScore(recipe, recipeIngredients, inventory, now),
+      };
+    })
+    .filter((r) => r.uses > 0 && r.missing <= MAX_MISSING_INGREDIENTS)
+    .sort((a, b) => a.missing - b.missing || b.uses - a.uses || b.score - a.score || a.recipe.name.localeCompare(b.recipe.name))
+    .map((r) => r.recipe);
+  const others = rankAvailableRecipes(recipes, recipeIngredients, inventory, now, excluded).map((r) => r.recipe);
+
+  const options = [...new Map([pick, ...related, ...others].map((r) => [r.id, r])).values()];
+  return { recipes: options.slice(0, MAX_TONIGHT_OPTIONS), useSoonNames: [...new Set(useSoon.map((i) => i.item_name))] };
 }

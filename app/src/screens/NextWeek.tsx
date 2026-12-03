@@ -5,6 +5,7 @@ import { useDemoNow } from '../hooks/useDemoNow';
 import { useStapleAdditions } from '../hooks/useAppData';
 import { StapleReminder, type StapleReminderItem } from '../components/StapleReminder';
 import { IllustrativeDataNote } from '../components/IllustrativeDataNote';
+import { FULL_CATALOG_ITEMS_BY_SKU } from '../data/seed/groceries';
 import { RecipeThumb } from '../components/FoodArt';
 import { addStapleToNextWeekList, swapWeeklyPlanMeal } from '../lib/kitchenActions';
 
@@ -67,7 +68,14 @@ export function NextWeek() {
         <div className="next-week-staple-gaps">
           {stapleGapsBySkuFirst.map((gap) => {
             const weekday = new Date(gap.dateKey + 'T00:00:00').getDay();
-            const reminderItem: StapleReminderItem = { sku_id: gap.sku_id, item_name: gap.item_name, level: 'out', price: 2.49 };
+            const catalogItem = FULL_CATALOG_ITEMS_BY_SKU[gap.sku_id];
+            const reminderItem: StapleReminderItem = {
+              sku_id: gap.sku_id,
+              item_name: gap.item_name,
+              level: 'out',
+              price: catalogItem?.price,
+              brand: catalogItem?.brand,
+            };
             return (
               <StapleReminder
                 key={gap.sku_id}

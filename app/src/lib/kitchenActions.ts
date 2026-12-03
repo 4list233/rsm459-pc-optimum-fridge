@@ -131,6 +131,13 @@ export async function addStapleToNextWeekList(skuId: string, now: Date): Promise
   return addition;
 }
 
+/** "Add missing to Shop list": the same persisted list, one tap for everything a meal lacks. */
+export async function addMissingToShopList(skuIds: string[], now: Date): Promise<void> {
+  await db.transaction('rw', db.stapleAdditions, async () => {
+    for (const skuId of skuIds) await addStapleToNextWeekList(skuId, now);
+  });
+}
+
 /** F3 "Lock it in": creates today's plan record. */
 export async function lockInPlan(recipeId: string, now: Date): Promise<Plan> {
   const plan: Plan = {
@@ -195,13 +202,15 @@ export async function cookRecipe(
   recipe: Recipe,
   recipeIngredients: RecipeIngredient[],
   now: Date,
-  planId: string | null = null
+  planId: string | null = null,
+  /** sku -> packs used, from "What did you use?". Omitted = the recipe's full quantities. */
+  portions?: Record<string, number>
 ): Promise<CookResult> {
   const dedupeKey = planId ?? `${USER_ID}:${recipe.id}`;
   const existingCall = inFlightCookCalls.get(dedupeKey);
   if (existingCall) return existingCall;
 
-  const call = performCookRecipe(recipe, recipeIngredients, now, planId).finally(() => {
+  const call = performCookRecipe(recipe, recipeIngredients, now, planId, portions).finally(() => {
     inFlightCookCalls.delete(dedupeKey);
   });
   inFlightCookCalls.set(dedupeKey, call);
@@ -212,7 +221,8 @@ async function performCookRecipe(
   recipe: Recipe,
   recipeIngredients: RecipeIngredient[],
   now: Date,
-  planId: string | null
+  planId: string | null,
+  portions: Record<string, number> | undefined
 ): Promise<CookResult> {
   return db.transaction(
     'rw',
@@ -232,13 +242,18 @@ async function performCookRecipe(
           .filter((item) => item.sku_id === ingredient.sku_id || item.item_name === ingredient.item_name)
           .sort((a, b) => getEffectiveUseByMin(a).getTime() - getEffectiveUseByMin(b).getTime());
 
-        let remainingNeeded = ingredient.quantity_needed;
+        // An ingredient left out of `portions` wasn't in the fridge, so it uses nothing from it.
+        const used = portions ? portions[ingredient.sku_id] ?? 0 : ingredient.quantity_needed;
+        if (!(used >= 0)) throw new Error(`Invalid portion of "${ingredient.item_name}": ${used}`);
+        let remainingNeeded = used;
         for (const item of matches) {
           if (remainingNeeded <= 0) break;
           const consumeQty = Math.min(item.quantity, remainingNeeded);
           remainingNeeded -= consumeQty;
 
-          await db.saveEvents.add(createSaveEvent(item, 'cooked', now, consumeQty));
+          // A random id, not createSaveEvent's item+instant one: two meals can now use the same
+          // pack while the demo clock stands still, and a repeated id would abort the cook.
+          await db.saveEvents.add({ ...createSaveEvent(item, 'cooked', now, consumeQty), id: crypto.randomUUID() });
 
           const newQty = item.quantity - consumeQty;
           if (newQty <= 0) {

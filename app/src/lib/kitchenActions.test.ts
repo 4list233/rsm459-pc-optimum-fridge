@@ -2,7 +2,7 @@
 // reset.test.ts / checkout.test.ts.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { addStapleToNextWeekList, cookRecipe, placeMockDeliveryOrder, swapWeeklyPlanMeal } from './kitchenActions';
+import { addMissingToShopList, addStapleToNextWeekList, cookRecipe, placeMockDeliveryOrder, swapWeeklyPlanMeal } from './kitchenActions';
 import { buildMockDeliveryOrder } from '../logic/delivery';
 import { db, ALL_TABLE_NAMES } from './db';
 import { USER_ID } from '../data/seed/buildSeed';
@@ -57,6 +57,38 @@ describe('cookRecipe (src/lib/kitchenActions.ts)', () => {
   beforeEach(async () => {
     await Promise.all(ALL_TABLE_NAMES.map((t) => db[t].clear()));
     await db.users.add(makeUser());
+  });
+
+  it('portions: leaves the fraction in the fridge, and the next cook finishes the pack', async () => {
+    await db.inventoryItems.add(makeInventoryItem({ id: 'inv-a' }));
+    await cookRecipe(RECIPE, INGREDIENTS, NOW, null, { spinach: 0.75 });
+    expect(await db.inventoryItems.get('inv-a')).toMatchObject({ quantity: 0.25, status: 'active' });
+    // Same instant: the demo clock can stand still between two meals.
+    await cookRecipe(RECIPE, INGREDIENTS, NOW, null, { spinach: 0.25 });
+    expect(await db.inventoryItems.get('inv-a')).toMatchObject({ quantity: 0, status: 'cooked' });
+    expect((await db.saveEvents.toArray()).reduce((sum, e) => sum + e.quantity * e.unit_price, 0)).toBeCloseTo(3.49, 2);
+    expect((await db.users.get(USER_ID))!.points_total).toBeGreaterThanOrEqual(1000);
+  });
+
+  it('portions: an ingredient that was not in the fridge uses nothing from it', async () => {
+    await db.inventoryItems.add(makeInventoryItem({ id: 'inv-a' }));
+    await cookRecipe(RECIPE, INGREDIENTS, NOW, null, {});
+    expect(await db.inventoryItems.get('inv-a')).toMatchObject({ quantity: 1, status: 'active' });
+    expect(await db.saveEvents.count()).toBe(0);
+  });
+
+  it('portions: using more than there is, or a nonsense amount, changes nothing', async () => {
+    await db.inventoryItems.add(makeInventoryItem({ id: 'inv-a', quantity: 0.5 }));
+    await expect(cookRecipe(RECIPE, INGREDIENTS, NOW, null, { spinach: 0.75 })).rejects.toThrow('Not enough');
+    await expect(cookRecipe(RECIPE, INGREDIENTS, NOW, null, { spinach: -1 })).rejects.toThrow('Invalid portion');
+    expect(await db.inventoryItems.get('inv-a')).toMatchObject({ quantity: 0.5, status: 'active' });
+    expect((await db.users.get(USER_ID))!.points_total).toBe(0);
+  });
+
+  it('addMissingToShopList adds each item once', async () => {
+    await addMissingToShopList(['soy_sauce', 'oyster_sauce'], NOW);
+    await addMissingToShopList(['soy_sauce', 'tofu'], NOW);
+    expect((await db.stapleAdditions.toArray()).map((a) => a.sku_id).sort()).toEqual(['oyster_sauce', 'soy_sauce', 'tofu']);
   });
 
   it('consumes exactly the needed quantity from, and marks "cooked" only, the soonest-to-spoil row when duplicates exist', async () => {

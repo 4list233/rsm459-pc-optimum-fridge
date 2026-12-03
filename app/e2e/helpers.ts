@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 /** From My Fridge: the simulated till with tap-to-add (no camera in headless Chromium), card tapped, fridge updated. */
 export async function checkoutAtLoblaws(page: Page, items: string[], expected: { food: number; nonFood: number }) {
   await page.getByRole('button', { name: 'Add groceries' }).click();
-  await page.getByRole('button', { name: 'Checkout at Loblaws' }).click();
+  await page.getByRole('button', { name: 'Scan at the till (demo)' }).click();
   await expect(page.getByText('Loblaws · Till 4')).toBeVisible();
   await expect(page.locator('.tap-to-add-grid')).toBeVisible({ timeout: 10_000 });
   for (const name of items) await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();

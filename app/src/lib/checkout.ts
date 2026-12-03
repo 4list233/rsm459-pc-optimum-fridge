@@ -20,6 +20,7 @@ export interface FridgeAddition
 }
 
 export interface CardCheckoutResult {
+  purchaseId: string;
   points: number;
   /** Every purchased line, linked to its purchase item. */
   additions: FridgeAddition[];
@@ -47,7 +48,11 @@ export async function shouldAskToUpdateFridge(): Promise<boolean> {
 }
 
 /** Card tapped: one purchase with every line (food or not), plus its points, in one transaction. */
-export async function recordCardCheckout(items: CatalogItem[], now: Date): Promise<CardCheckoutResult> {
+export async function recordCardCheckout(
+  items: CatalogItem[],
+  now: Date,
+  fridgeStatus?: Purchase['fridge_status']
+): Promise<CardCheckoutResult> {
   const points = checkoutPoints(items);
   const purchase: Purchase = {
     id: crypto.randomUUID(),
@@ -55,6 +60,7 @@ export async function recordCardCheckout(items: CatalogItem[], now: Date): Promi
     purchased_at: now.toISOString(),
     store_banner: CHECKOUT_STORE,
     total_amount: checkoutTotal(items),
+    ...(fridgeStatus && { fridge_status: fridgeStatus }),
   };
   const purchaseItems = items.map(
     (item): PurchaseItem => ({
@@ -85,7 +91,7 @@ export async function recordCardCheckout(items: CatalogItem[], now: Date): Promi
     await db.users.update(USER_ID, { points_total: user.points_total + points });
   });
 
-  return { points, additions: items.map((item, i) => ({ ...item, purchase_item_id: purchaseItems[i].id })) };
+  return { purchaseId: purchase.id, points, additions: items.map((item, i) => ({ ...item, purchase_item_id: purchaseItems[i].id })) };
 }
 
 /**

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { buildPresetSeed, DEFAULT_PRESET_ID, DEMO_PRESETS, isDemoPresetId } from './presets';
-import { SHELF_LIFE_REFERENCE } from './groceries';
+import { SHELF_LIFE_REFERENCE, SHELF_LIFE_REFERENCE_ALL } from './groceries';
+import { LOBLAWS_RECEIPT } from '../../lib/autoLog';
+import { computeMonthInsight } from '../../logic/monthInsight';
 import type { SeedData } from './buildSeed';
 import { UUID_PATTERN } from '../../lib/id';
 import { addDays, torontoDateKey } from '../../logic/dateMath';
 import { formatSpoilageRange, getUrgencyLevel, sortBySpoilage } from '../../logic/spoilage';
-import { describeUrgentIngredientsForRecipe, selectTonightsSuggestion, type TonightMode } from '../../logic/recommendation';
+import { describeUrgentIngredientsForRecipe, findMissingItems, selectTonightOptions, selectTonightsSuggestion, type TonightMode } from '../../logic/recommendation';
 import { computeMonthlySaved, computeNoNameShareOfCooked, computeSavedVsTakeout, computeGroceryCostOfCookedIngredients } from '../../logic/savings';
 import { computeRanOutItems } from '../../logic/shoppingList';
 
@@ -101,32 +103,35 @@ describe.each(DEMO_PRESETS)('preset $id is valid', ({ id }) => {
 describe('Class demo reaches every beat', () => {
   const seed = buildPresetSeed('class-demo', ANCHOR);
 
-  it('is the default, stocks 16 of the 18 catalog items, and is mostly No Name', () => {
+  it('is the default, stocks 15 of the 18 catalog items, and is mostly No Name', () => {
     expect(DEFAULT_PRESET_ID).toBe('class-demo');
     const missing = SHELF_LIFE_REFERENCE.map((r) => r.item_name).filter((name) => !activeNames(seed).includes(name));
-    expect(activeNames(seed)).toHaveLength(16);
-    expect(missing.sort()).toEqual(['Bread loaf', 'Frozen chicken strips']);
+    expect(activeNames(seed)).toHaveLength(15);
+    expect(missing.sort()).toEqual(['Bread loaf', 'Chicken breast', 'Frozen chicken strips']);
     const noName = seed.inventoryItems.filter((i) => i.status === 'active' && i.is_no_name);
-    expect(noName.length).toBe(14);
+    expect(noName.length).toBe(13);
   });
 
   it('beat 2: the fridge shows a real mix of soon, this week and fine', () => {
     const levels = seed.inventoryItems.filter((i) => i.status === 'active').map((i) => getUrgencyLevel(i, ANCHOR));
-    expect(levels.filter((l) => l === 'soon')).toHaveLength(7);
-    const top = sortBySpoilage(seed.inventoryItems).slice(0, 2);
-    expect(top.map((i) => i.item_name).sort()).toEqual(['Chicken breast', 'Ground beef']);
-    expect(top.map((i) => formatSpoilageRange(i, ANCHOR))).toEqual(['use within ~2 days', 'use within ~2 days']);
+    expect(levels.filter((l) => l === 'soon')).toHaveLength(5);
+    const top = sortBySpoilage(seed.inventoryItems);
+    expect([top[0].item_name, formatSpoilageRange(top[0], ANCHOR)]).toEqual(['Ground beef', 'use within ~2 days']);
+    expect(top.slice(1, 5).map((i) => i.item_name).sort()).toEqual(['Bananas', 'Spinach', 'Tomatoes', 'Tortillas']);
     expect(levels).toContain('this-week');
     expect(levels).toContain('fine');
   });
 
-  // The skit scans spinach, ground beef and (optionally) tortillas; scans can also be skipped.
-  describe.each([[[]], [['spinach', 'ground_beef']], [['spinach', 'ground_beef', 'tortillas']]])('after scanning %j', (skus) => {
+  // The full-cycle demo's two receipts (Loblaws auto-logged, FreshCo snapped); either can be skipped.
+  const loblaws = LOBLAWS_RECEIPT.map((i) => i.sku_id).filter((sku) => sku !== 'paper_towels');
+  const allShelfLife = Object.fromEntries(SHELF_LIFE_REFERENCE_ALL.map((r) => [r.sku_id, r]));
+  describe.each([[[] as string[]], [loblaws], [[...loblaws, 'carrots', 'mushrooms', 'bread']]])('after receipts %j', (skus) => {
     const scans = skus.map((sku) => ({
-      ...seed.inventoryItems.find((i) => i.sku_id === sku && i.status === 'active')!,
+      ...seed.inventoryItems.find((i) => i.status === 'active')!,
+      ...allShelfLife[sku],
       id: `scan-${sku}`,
-      est_use_by_min: addDays(ANCHOR, shelfLifeBySku[sku].min_shelf_life_days).toISOString(),
-      est_use_by_max: addDays(ANCHOR, shelfLifeBySku[sku].max_shelf_life_days).toISOString(),
+      est_use_by_min: addDays(ANCHOR, allShelfLife[sku].min_shelf_life_days).toISOString(),
+      est_use_by_max: addDays(ANCHOR, allShelfLife[sku].max_shelf_life_days).toISOString(),
     }));
     const inventory = [...seed.inventoryItems, ...scans];
 
@@ -138,19 +143,48 @@ describe('Class demo reaches every beat', () => {
     });
 
     it('beats 4 and 5: the next 2 PM has a new pick and the shopping list is not empty', () => {
-      const seededIds = new Set(
-        seed.inventoryItems
-          .filter((i) => i.status === 'active' && ['ground_beef', 'tortillas', 'tomatoes'].includes(i.sku_id))
-          .map((i) => i.id)
-      );
-      const after = inventory.map((i) => (seededIds.has(i.id) ? { ...i, status: 'cooked' as const, quantity: 0 } : i));
+      // "What did you use?" defaults: all the beef and tomatoes, half the tortillas.
+      const after = inventory.map((i) => {
+        if (['ground_beef', 'tomatoes'].includes(i.sku_id) && i.status === 'active') return { ...i, status: 'cooked' as const, quantity: 0 };
+        return i.sku_id === 'tortillas' && i.status === 'active' ? { ...i, quantity: 0.5 } : i;
+      });
       expect(suggest(seed, NEXT_DAY_TWO_PM, 'tonight', after)?.name).toBe('Spinach & egg stir-fry');
-      const ranOut = computeRanOutItems(seed.shoppingListItems, after, shelfLifeBySku);
-      expect(ranOut.map((r) => [r.itemName, r.tag]).sort()).toEqual([
-        ['Bread loaf', undefined],
-        ['Frozen chicken strips', 'Kit restock'],
+      const { recipes: options, useSoonNames } = selectTonightOptions({
+        recipes: seed.recipes,
+        recipeIngredients: seed.recipeIngredients,
+        inventory: after,
+        now: NEXT_DAY_TWO_PM,
+        cookTimePreference: seed.user.cook_time_preference,
+        mealSlot: 'dinner',
+        shelfLifeReference: seed.shelfLifeReference,
+      });
+      expect(useSoonNames).toEqual(['Spinach', 'Eggs (dozen)']);
+      const missing = options.map((r) => [
+        r.name,
+        findMissingItems(r, seed.recipeIngredients, after, seed.recipeStaples, seed.stapleStatuses).map((m) => m.item_name),
       ]);
+      expect(missing).toEqual([
+        ['Spinach & egg stir-fry', ['Soy sauce', 'Oyster sauce']],
+        ['Veggie scramble', []],
+        ['Soy-garlic tofu & veg stir-fry', ['Garlic bulbs', 'Firm tofu', 'Soy sauce']],
+      ]);
+      const ranOut = computeRanOutItems(seed.shoppingListItems, after, shelfLifeBySku);
+      expect(ranOut.map((r) => [r.itemName, r.tag]).sort()).toEqual(
+        [
+          ['Bread loaf', undefined],
+          ['Chicken breast', undefined],
+          ['Frozen chicken strips', 'Kit restock'],
+        ].filter(([name]) => !after.some((i) => i.status === 'active' && i.item_name === name))
+      );
     });
+  });
+
+  it('"This month": 6 of 10 fresh things finished, spinach unfinished 3 of 4', () => {
+    const insight = computeMonthInsight(seed.purchaseHistoryOutcomes, NEXT_DAY_TWO_PM)!;
+    expect([insight.finishedCount, insight.boughtCount]).toEqual([6, 10]);
+    expect(insight.portionDown).toHaveLength(3);
+    expect(insight.portionDown[0]).toMatchObject({ skuId: 'spinach', unfinished: 3, bought: 4, tip: 'buy the smaller bag' });
+    expect(insight.swaps.length).toBeGreaterThan(0);
   });
 });
 

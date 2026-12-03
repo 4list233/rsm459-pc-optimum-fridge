@@ -29,6 +29,8 @@ export interface Purchase {
   purchased_at: string; // ISO 8601
   store_banner: string;
   total_amount: number;
+  /** Only on an auto-logged purchase: has the member moved its food into My Fridge yet? */
+  fridge_status?: 'pending' | 'added';
 }
 
 export interface PurchaseItem {
@@ -166,6 +168,7 @@ export interface InventoryItem {
   manual_override_value: string | null; // ISO 8601, set when manual_override is true
   status: InventoryStatus;
   unit_price: number;
+  /** Packs. A partly used pack holds a fraction, in quarters (src/logic/portions.ts). */
   quantity: number;
 }
 

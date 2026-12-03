@@ -14,6 +14,19 @@ import { deriveTodaysRejectedRecipeIds, listTiredNightEligibleRecipes, suggestTi
 import { RECIPES, RECIPE_INGREDIENTS } from '../data/seed/recipes';
 import { USER_ID } from '../data/seed/buildSeed';
 
+/** Tonight's first option: the selector's own pick. */
+async function findPick() {
+  return (await screen.findAllByRole('heading', { level: 3 }))[0];
+}
+
+/** "Cooked it" -> "What did you use?" -> All of everything -> Done. */
+async function cookAll(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: /Cooked it/i }));
+  const sheet = await screen.findByRole('dialog', { name: 'What did you use?' });
+  for (const all of within(sheet).getAllByRole('button', { name: 'All' })) await user.click(all);
+  await user.click(within(sheet).getByRole('button', { name: 'Done, update My Fridge' }));
+}
+
 describe('Tonight screen (F3 / F4 / F5)', () => {
   beforeEach(async () => {
     await Promise.all(ALL_TABLE_NAMES.map((t) => db[t].clear()));
@@ -50,13 +63,13 @@ describe('Tonight screen (F3 / F4 / F5)', () => {
       </MemoryRouter>
     );
 
-    const firstHeading = await screen.findByRole('heading', { level: 3 });
+    const firstHeading = await findPick();
     const firstName = firstHeading.textContent;
 
-    await user.click(screen.getByRole('button', { name: /Not tonight/i }));
+    await user.click(screen.getAllByRole('button', { name: /Not tonight/i })[0]);
 
     await waitFor(() => {
-      const heading = screen.getByRole('heading', { level: 3 });
+      const heading = screen.getAllByRole('heading', { level: 3 })[0];
       expect(heading.textContent).not.toBe(firstName);
     });
   });
@@ -78,7 +91,7 @@ describe('Tonight screen (F3 / F4 / F5)', () => {
         <Tonight />
       </MemoryRouter>
     );
-    const freshHeading = await screen.findByRole('heading', { level: 3 });
+    const freshHeading = await findPick();
     const freshName = freshHeading.textContent;
     unmount();
 
@@ -102,7 +115,7 @@ describe('Tonight screen (F3 / F4 / F5)', () => {
       </MemoryRouter>
     );
 
-    const heading = await screen.findByRole('heading', { level: 3 });
+    const heading = await findPick();
     // The fresh selector's current pick wins, never the stale route-state recipe.
     expect(heading.textContent).toBe(freshName);
     expect(heading.textContent).not.toBe(staleRecipe.name);
@@ -154,10 +167,10 @@ describe('Tonight screen (F3 / F4 / F5)', () => {
       );
 
       // Morning (set in beforeEach) -> default "tonight" mode with its own single suggestion.
-      const firstHeading = await screen.findByRole('heading', { level: 3 });
+      const firstHeading = await findPick();
       const rejectedRecipe = RECIPES.find((r) => r.name === firstHeading.textContent)!;
 
-      await user.click(screen.getByRole('button', { name: /Not tonight/i }));
+      await user.click(screen.getAllByRole('button', { name: /Not tonight/i })[0]);
 
       // handleNotTonight fires recordNotTonight without awaiting it (`void recordNotTonight(...)`),
       // so wait for the write to actually land before jumping the clock — otherwise there's a
@@ -312,7 +325,7 @@ describe('Tonight screen (F3 / F4 / F5)', () => {
       </MemoryRouter>
     );
 
-    const suggestionHeading = await screen.findByRole('heading', { level: 3 });
+    const suggestionHeading = await findPick();
     const recipeName = suggestionHeading.textContent!;
 
     const recipe = RECIPES.find((r) => r.name === recipeName)!;
@@ -328,8 +341,7 @@ describe('Tonight screen (F3 / F4 / F5)', () => {
 
     await user.click(suggestionHeading); // bubbles up to the recipe card's onClick -> opens detail
 
-    const cookedItButton = await screen.findByRole('button', { name: /Cooked it/i });
-    await user.click(cookedItButton);
+    await cookAll(user);
 
     await waitFor(async () => {
       const user0 = await db.users.get(usersBefore[0].id);
@@ -362,7 +374,7 @@ describe('Tonight screen (F3 / F4 / F5)', () => {
       </MemoryRouter>
     );
 
-    const suggestionHeading = await screen.findByRole('heading', { level: 3 });
+    const suggestionHeading = await findPick();
     const recipe = RECIPES.find((r) => r.name === suggestionHeading.textContent)!;
 
     // Seed a second, later-spoiling duplicate of the suggested recipe's first ingredient,
@@ -386,8 +398,7 @@ describe('Tonight screen (F3 / F4 / F5)', () => {
 
     await user.click(suggestionHeading);
 
-    const cookedItButton = await screen.findByRole('button', { name: /Cooked it/i });
-    await user.click(cookedItButton);
+    await cookAll(user);
 
     await waitFor(async () => {
       const existingAfter = await db.inventoryItems.get(existingRow.id);
@@ -416,7 +427,7 @@ describe('Tonight screen (F3 / F4 / F5)', () => {
       </MemoryRouter>
     );
 
-    const suggestionHeading = await screen.findByRole('heading', { level: 3 });
+    const suggestionHeading = await findPick();
     const recipeName = suggestionHeading.textContent!;
 
     const recipe = RECIPES.find((r) => r.name === recipeName)!;
@@ -431,7 +442,7 @@ describe('Tonight screen (F3 / F4 / F5)', () => {
     await user.click(suggestionHeading);
 
     const cookedItButton = await screen.findByRole('button', { name: /Cooked it/i });
-    await user.click(cookedItButton);
+    await cookAll(user);
 
     // The celebration dialog takes over focus; the button behind it must now be disabled.
     const celebration = await screen.findByRole('dialog', { name: /Cooked it!/i });
@@ -465,11 +476,10 @@ describe('Tonight screen (F3 / F4 / F5)', () => {
       </MemoryRouter>
     );
 
-    const suggestionHeading = await screen.findByRole('heading', { level: 3 });
+    const suggestionHeading = await findPick();
     await user.click(suggestionHeading);
 
-    const cookedItButton = await screen.findByRole('button', { name: /Cooked it/i });
-    await user.click(cookedItButton);
+    await cookAll(user);
 
     const celebration = await screen.findByRole('dialog', { name: /Cooked it!/i });
     const doneButton = within(celebration).getByRole('button', { name: /Nice!/i });
@@ -482,5 +492,47 @@ describe('Tonight screen (F3 / F4 / F5)', () => {
     });
     // Back to the Tonight list view, not the recipe detail.
     expect(screen.getByRole('heading', { level: 2, name: 'Tonight' })).toBeInTheDocument();
+  });
+
+  it('"Not tonight" on one option keeps the others, and never offers the rejected one again today', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <Tonight />
+      </MemoryRouter>
+    );
+    await findPick();
+    const names = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    const before = names();
+    expect(before).toHaveLength(3);
+    await user.click(screen.getAllByRole('button', { name: 'Not tonight' })[1]);
+    await waitFor(() => expect(names()).not.toContain(before[1]));
+    expect(names()[0]).toBe(before[0]);
+  });
+
+  it('"What did you use?" starts on sensible defaults and stores what is left', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <Tonight />
+      </MemoryRouter>
+    );
+    const pick = await findPick();
+    expect(pick).toHaveTextContent('Beef taco bowl');
+    await user.click(pick);
+    await user.click(await screen.findByRole('button', { name: /Cooked it/i }));
+    const sheet = await screen.findByRole('dialog', { name: 'What did you use?' });
+    const row = (name: string) => within(within(sheet).getByRole('group', { name }));
+    expect(row('Ground beef').getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+    expect(row('Tortillas').getByRole('button', { name: '½' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(row('Tomatoes').getByRole('button', { name: '¼' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Done, update My Fridge' }));
+    await screen.findByRole('dialog', { name: /Cooked it!/i });
+
+    const active = await db.inventoryItems.where('status').equals('active').toArray();
+    const left = (sku: string) => active.filter((i) => i.sku_id === sku).map((i) => i.quantity);
+    expect(left('ground_beef')).toEqual([]);
+    expect(left('tortillas')).toEqual([0.5]);
+    expect(left('tomatoes')).toEqual([0.75]);
   });
 });

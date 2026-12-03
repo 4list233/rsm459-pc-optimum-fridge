@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   useInventoryRaw,
@@ -11,21 +11,22 @@ import {
   useUser,
 } from '../hooks/useAppData';
 import { useDemoNow } from '../hooks/useDemoNow';
-import { getResetGeneration } from '../lib/demoClock';
 import {
   deriveTodaysRejectedRecipeIds,
+  findMissingItems,
   listTiredNightEligibleRecipes,
   resolveTonightMode,
-  selectTonightsSuggestion,
+  selectTonightOptions,
 } from '../logic/recommendation';
 import { getUrgencyLevel } from '../logic/spoilage';
 import { torontoDateKey } from '../logic/dateMath';
-import { findMissingStaplesForRecipe } from '../logic/staples';
-import { addStapleToNextWeekList, cookRecipe, lockInPlan, recordNotTonight, type CookResult } from '../lib/kitchenActions';
-import { buildNoFridgeSuggestionCopy } from '../logic/aiCopy';
+import { buildPortionRows } from '../logic/portions';
+import { addMissingToShopList, cookRecipe, lockInPlan, recordNotTonight, type CookResult } from '../lib/kitchenActions';
+import { buildNoFridgeSuggestionCopy, joinWithAnd, shortItemName } from '../logic/aiCopy';
 import { RecipeCard } from '../components/RecipeCard';
 import { Celebration } from '../components/Celebration';
-import { StapleReminder } from '../components/StapleReminder';
+import { MissingItems } from '../components/MissingItems';
+import { PortionSheet } from '../components/PortionSheet';
 import { BoltIcon, CheckCircleIcon } from '../components/icons';
 import { RecipeBanner, RecipeThumb } from '../components/FoodArt';
 import type { InventoryItem, Recipe, RecipeIngredient, ShelfLifeReference } from '../data/types';
@@ -60,8 +61,9 @@ function describeIngredients(
 }
 
 function buildHighlightNote(ingredients: IngredientInfo[]): string | undefined {
-  const soonest = ingredients.find((i) => i.isSoonToSpoil);
-  return soonest ? `uses your ${soonest.name.toLowerCase()} before it turns` : undefined;
+  const soon = ingredients.filter((i) => i.isSoonToSpoil).map((i) => shortItemName(i.name).toLowerCase());
+  if (soon.length === 0) return undefined;
+  return `uses your ${joinWithAnd(soon)} in time`;
 }
 
 export function Tonight() {
@@ -73,11 +75,8 @@ export function Tonight() {
   const recipeDataRaw = useRecipeDataRaw();
   const recipeStaplesRaw = useRecipeStaplesRaw();
   const stapleStatusesRaw = useStapleStatusesRaw();
-  // Bug #2 (3rd demo-safety bug-fix pass): the same persisted addStapleToNextWeekList
-  // action and live stapleAdditions state NextWeek.tsx uses, so "Add it" on the Tonight
-  // card's staple reminder actually writes somewhere — previously StapleReminder was
-  // rendered here with no `onAdd`/`added` at all (StapleReminder.tsx only shows the "Add
-  // it" button when `onAdd` is passed), so tapping it on Tonight did nothing.
+  // The same persisted list NextWeek.tsx and ShopList.tsx read, so "Add missing to Shop list"
+  // survives navigation and reaches the grocery list and the delivery mock.
   const stapleAdditionsRaw = useStapleAdditionsRaw();
   // Hooks must run unconditionally on every render (Rules of Hooks) — the readiness guard
   // below (after every hook call) returns before using these results, so each useMemo here
@@ -101,31 +100,27 @@ export function Tonight() {
     [mealFeedbackEventsRaw, now]
   );
 
-  // The AI assistant's "Use up my fridge tonight" card (AiAssistant.tsx) links here asking
-  // for the tired-night framing directly, via router state rather than a URL param, since
-  // it's a one-time navigation hint, not a bookmarkable view. Review finding #1: it also
-  // hands over the exact recipe id it just named, so this screen can show precisely that
-  // recipe on arrival rather than independently re-ranking and risking a different answer.
-  //
-  // 3rd Codex review pass, moderate finding #1: that hint is only ever honoured as a
-  // *validated* one — tagged by the AI with the reset generation and demo-clock Toronto day
-  // it was created under (`resetGeneration`/`day` below). A browser-history entry restored
-  // via Back after a "Reset demo" (DemoControlStrip pushes Home but leaves this screen's own
-  // history entry in place) carries a stale generation/day and is ignored outright; even a
-  // same-session hint is only used when it names exactly what the selector would pick fresh
-  // right now (`requestedRecipe` below), so it can never override a different, current
-  // answer — only confirm it.
-  const locationState = location.state as
-    | { mode?: 'tonight' | 'tired-night'; recipeId?: string; resetGeneration?: number; day?: string }
-    | null;
-  const requestedMode = locationState?.mode ?? null;
-  const requestedRecipeId = locationState?.recipeId ?? null;
-  const requestedResetGeneration = locationState?.resetGeneration ?? null;
-  const requestedDay = locationState?.day ?? null;
+  // A one-time navigation hint from the 2 PM banner. The AI's "View in Tonight" also passes the
+  // recipe it named, but nothing here trusts it: the first option below is always the same
+  // selector's current pick, so a stale history entry can never bring back an old answer.
+  const requestedMode = (location.state as { mode?: 'tonight' | 'tired-night' } | null)?.mode ?? null;
   const [manualMode, setManualMode] = useState<'tonight' | 'tired-night' | null>(requestedMode);
   const [detailRecipe, setDetailRecipe] = useState<Recipe | null>(null);
   const [cookResult, setCookResult] = useState<CookResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [portionsOpen, setPortionsOpen] = useState(false);
+  const [cookError, setCookError] = useState<string | null>(null);
+
+  // The 2 PM banner can be opened while this screen is already mounted (perhaps in "Tired
+  // tonight?" mode or on a recipe): each arrival shows what it asked for.
+  useEffect(() => {
+    if (requestedMode === null) return;
+    setManualMode(requestedMode);
+    setDetailRecipe(null);
+    setPortionsOpen(false);
+    // A new location.key is a new arrival; requestedMode alone may be unchanged.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
 
   // Demo-safety fix (Codex review): wait for every live-query input before computing a
   // suggestion — these used to each default to `[]`/`EMPTY_RECIPE_DATA` for one tick after
@@ -165,9 +160,9 @@ export function Tonight() {
   // (`resolveTonightMode`), so the two screens can never disagree on which mode applies.
   const effectiveMode = resolveTonightMode(now, activePlan !== null, manualMode);
 
-  const selectorPick =
+  const options =
     effectiveMode === 'tonight' && user && !activePlan
-      ? selectTonightsSuggestion({
+      ? selectTonightOptions({
           recipes,
           recipeIngredients,
           inventory,
@@ -176,17 +171,8 @@ export function Tonight() {
           mealSlot: 'dinner',
           shelfLifeReference,
           excludedRecipeIds,
-          mode: 'tonight',
         })
-      : null;
-
-  const routeStateIsFresh = requestedResetGeneration === getResetGeneration() && requestedDay === todayKey;
-  const requestedRecipe =
-    routeStateIsFresh && requestedRecipeId && selectorPick?.id === requestedRecipeId
-      ? recipes.find((r) => r.id === requestedRecipeId) ?? null
-      : null;
-
-  const tonightSuggestion = requestedRecipe ?? selectorPick;
+      : { recipes: [], useSoonNames: [] };
 
   // Codex review of 3797b50, moderate finding #1: must pass the same day-scoped
   // `excludedRecipeIds` as the "tonight" branch above (and as the AI's own
@@ -211,33 +197,33 @@ export function Tonight() {
 
   const lockedRecipe = activePlan ? recipes.find((r) => r.id === activePlan.recipe_id) ?? null : null;
 
-  const handleNotTonight = () => {
-    if (!tonightSuggestion) return;
+  const handleNotTonight = (recipeId: string) => {
     // 3rd Codex review pass, moderate finding #2: excludedRecipeIds is now derived from this
     // same persisted write (useMealFeedbackEvents' live query picks it up and recomputes the
     // set), rather than also being grown via screen-local state — the same pattern
     // addStapleToNextWeekList/useStapleAdditions already uses below. This also feeds the
     // learning engine's meal-preference score (src/logic/learning.ts step c), and is now what
     // keeps the AI assistant from recommending the same rejected recipe right back.
-    void recordNotTonight(tonightSuggestion.id, now);
+    void recordNotTonight(recipeId, now);
   };
 
-  /** Bug #2 (3rd demo-safety bug-fix pass): mirrors NextWeek.tsx's handleAddStaple. */
-  const handleAddStaple = (skuId: string) => {
-    void addStapleToNextWeekList(skuId, now);
+  const missingFor = (recipe: Recipe) =>
+    findMissingItems(recipe, recipeIngredients, inventory, recipeStaples, stapleStatuses);
+  const handleAddMissing = (skuIds: string[]) => {
+    void addMissingToShopList(skuIds, now);
   };
 
-  const handleLockIn = async () => {
-    if (!tonightSuggestion) return;
+  const handleLockIn = async (recipeId: string) => {
+    if (busy) return;
     setBusy(true);
     try {
-      await lockInPlan(tonightSuggestion.id, now);
+      await lockInPlan(recipeId, now);
     } finally {
       setBusy(false);
     }
   };
 
-  const handleCookIt = async () => {
+  const handleCookIt = async (portions: Record<string, number>) => {
     // Review finding #5: a result already exists for this submission — don't fire a second
     // consume-ingredients/award-points call. The "Cooked it" button is also disabled once
     // cookResult is set (below), but this guards the handler itself against anything that
@@ -247,8 +233,12 @@ export function Tonight() {
     setBusy(true);
     try {
       const planId = activePlan && activePlan.recipe_id === detailRecipe.id ? activePlan.id : null;
-      const result = await cookRecipe(detailRecipe, recipeIngredients, now, planId);
+      const result = await cookRecipe(detailRecipe, recipeIngredients, now, planId, portions);
+      setPortionsOpen(false);
+      setCookError(null);
       setCookResult(result);
+    } catch (err) {
+      setCookError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
     }
@@ -294,7 +284,7 @@ export function Tonight() {
         <button
           type="button"
           className="primary-button cook-it-button"
-          onClick={() => void handleCookIt()}
+          onClick={() => setPortionsOpen(true)}
           // Review finding #5: once a result exists, this must stay disabled — the
           // celebration overlay on top of it is not a true modal barrier on its own, so
           // without this a second activation (e.g. a repeat Enter keypress) would re-enable
@@ -303,6 +293,19 @@ export function Tonight() {
         >
           Cooked it
         </button>
+
+        {portionsOpen && !cookResult && (
+          <PortionSheet
+            rows={buildPortionRows(detailRecipe, recipeIngredients, inventory)}
+            busy={busy}
+            error={cookError}
+            onClose={() => {
+              setPortionsOpen(false);
+              setCookError(null);
+            }}
+            onConfirm={(portions) => void handleCookIt(portions)}
+          />
+        )}
 
         {cookResult && (
           <Celebration
@@ -355,36 +358,44 @@ export function Tonight() {
               View recipe
             </button>
           )}
+          {activePlan?.status === 'locked' && (
+            <MissingItems missing={missingFor(lockedRecipe)} added={addedStapleSkuIds} onAdd={handleAddMissing} />
+          )}
         </div>
       )}
 
       {!lockedRecipe && effectiveMode === 'tonight' && (
         <>
-          {tonightSuggestion ? (
+          {options.recipes.length > 0 ? (
             <>
-              <StapleReminder
-                recipeName={tonightSuggestion.name}
-                missing={findMissingStaplesForRecipe(tonightSuggestion.id, recipeStaples, stapleStatuses)}
-                onAdd={handleAddStaple}
-                added={addedStapleSkuIds}
-              />
-              <RecipeCard
-                recipe={tonightSuggestion}
-                highlightNote={buildHighlightNote(
-                  describeIngredients(tonightSuggestion.id, recipeIngredients, inventory, shelfLifeBySku, now)
-                )}
-                onClick={() => setDetailRecipe(tonightSuggestion)}
-                footer={
-                  <div className="recipe-card-actions">
-                    <button type="button" className="primary-button" disabled={busy} onClick={() => void handleLockIn()}>
-                      Lock it in
-                    </button>
-                    <button type="button" className="btn-secondary" disabled={busy} onClick={handleNotTonight}>
-                      Not tonight
-                    </button>
-                  </div>
-                }
-              />
+              {options.useSoonNames.length > 0 && options.recipes.length > 1 && (
+                <p className="tonight-options-intro">
+                  {options.recipes.length} ideas for tonight, starting with your {joinWithAnd(options.useSoonNames.map((n) => shortItemName(n).toLowerCase()))}
+                </p>
+              )}
+              {options.recipes.map((recipe) => (
+                <RecipeCard
+                  key={recipe.id}
+                  recipe={recipe}
+                  highlightNote={buildHighlightNote(
+                    describeIngredients(recipe.id, recipeIngredients, inventory, shelfLifeBySku, now)
+                  )}
+                  onClick={() => setDetailRecipe(recipe)}
+                  footer={
+                    <>
+                      <MissingItems missing={missingFor(recipe)} added={addedStapleSkuIds} onAdd={handleAddMissing} />
+                      <div className="recipe-card-actions">
+                        <button type="button" className="primary-button" disabled={busy} onClick={() => void handleLockIn(recipe.id)}>
+                          Lock it in
+                        </button>
+                        <button type="button" className="btn-secondary" disabled={busy} onClick={() => handleNotTonight(recipe.id)}>
+                          Not tonight
+                        </button>
+                      </div>
+                    </>
+                  }
+                />
+              ))}
             </>
           ) : (
             <p className="tonight-empty">No dinner suggestion right now — check the Fridge for what's on hand.</p>

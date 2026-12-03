@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { CATALOG_ITEMS, type CatalogItem } from '../data/seed/groceries';
 import { SNAP_SAMPLES, type SnapKind } from '../data/seed/snapSamples';
-import { addToFridge, itemsAddedLabel, type FridgeAddition } from '../lib/checkout';
+import { addToFridge, type FridgeAddition } from '../lib/checkout';
 import { useDemoNow } from '../hooks/useDemoNow';
 import { FoodIcon } from '../components/FoodArt';
 import { CameraIcon } from '../components/icons';
 import { IllustrativeDataNote } from '../components/IllustrativeDataNote';
+import { UpToDateCard } from '../components/UpToDateCard';
 import { TapToAddGrid } from '../components/TapToAddGrid';
 
 /** Long enough to read as "working", short enough for the stage (build brief: ~1.5 s). */
@@ -49,18 +49,6 @@ function useFridgeAdd() {
   return { add, addedCount, error };
 }
 
-function AddedCard({ count }: { count: number }) {
-  const navigate = useNavigate();
-  return (
-    <div className="card snap-added">
-      <p role="status">{itemsAddedLabel(count)}</p>
-      <button type="button" className="primary-button" onClick={() => navigate('/my-fridge')}>
-        Go to Fridge
-      </button>
-    </div>
-  );
-}
-
 /**
  * Simulated photo add. The chosen photo is never read, uploaded or stored: picking one only
  * starts the canned result, and the input is cleared straight away so the file is let go.
@@ -99,7 +87,7 @@ export function SnapAdd({ kind }: { kind: SnapKind }) {
       <p className="illustrative-data-note">Concept mock: photo recognition simulated</p>
       <IllustrativeDataNote />
       {addedCount !== null ? (
-        <AddedCard count={addedCount} />
+        <UpToDateCard addedCount={addedCount} />
       ) : phase === 'capture' ? (
         <div className="card checkout-flow-buttons">
           <p className="snap-intro">{copy.intro} Your photo is not uploaded or saved.</p>
@@ -186,7 +174,7 @@ export function ManualAdd() {
       <h2>Add manually</h2>
       <IllustrativeDataNote />
       {addedCount !== null ? (
-        <AddedCard count={addedCount} />
+        <UpToDateCard addedCount={addedCount} />
       ) : (
         <>
           <p>{items.length === 0 ? 'Tap what you bought.' : items.map((i) => i.item_name).join(', ')}</p>

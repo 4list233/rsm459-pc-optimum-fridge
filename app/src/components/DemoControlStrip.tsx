@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
-import { addDemoDays, jumpTo2PM, jumpTo7PM } from '../lib/demoClock';
+import { addDemoDays, getNow, jumpTo2PM, jumpTo7PM } from '../lib/demoClock';
 import { LOADED_PRESET_KEY, resetDemo } from '../lib/reset';
+import { simulateLoblawsCheckout } from '../lib/autoLog';
 import { getChosenPreset, setChosenPreset } from '../lib/demoPreset';
 import { db } from '../lib/db';
 import { DEMO_PRESETS, isDemoPresetId } from '../data/seed/presets';
@@ -19,6 +20,7 @@ interface DemoControlStripProps {
 export function DemoControlStrip({ onClose }: DemoControlStripProps) {
   const navigate = useNavigate();
   const [resetting, setResetting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [chosenPreset, setChosenPresetState] = useState(getChosenPreset);
   // undefined = still loading; null = seeded by a build that had no datasets.
   const loadedPreset = useLiveQuery(async () => (await db.seedMeta.get(LOADED_PRESET_KEY))?.value ?? null, []);
@@ -36,6 +38,17 @@ export function DemoControlStrip({ onClose }: DemoControlStripProps) {
     if (!isDemoPresetId(value)) throw new Error(`Unknown demo dataset: ${value}`);
     setChosenPreset(value);
     setChosenPresetState(value);
+  };
+
+  const handleSimulateCheckout = async () => {
+    try {
+      const status = await simulateLoblawsCheckout(getNow());
+      // Home shows the push banner over the card; with the question turned off, the fridge itself.
+      navigate(status === 'pending' ? '/' : '/my-fridge');
+      onClose();
+    } catch (err) {
+      setCheckoutError(err instanceof Error ? err.message : String(err));
+    }
   };
 
   const handleReset = async () => {
@@ -65,9 +78,13 @@ export function DemoControlStrip({ onClose }: DemoControlStripProps) {
       <button type="button" onClick={() => addDemoDays(1)}>
         +1 day
       </button>
+      <button type="button" onClick={() => void handleSimulateCheckout()} disabled={resetting}>
+        Simulate Loblaws checkout
+      </button>
       <button type="button" className="danger" onClick={handleReset} disabled={resetting}>
         {resetting ? 'Resetting…' : 'Reset demo'}
       </button>
+      {checkoutError && <span role="alert">{checkoutError}</span>}
       <div className="demo-control-strip-dataset">
         <label>
           Dataset{' '}

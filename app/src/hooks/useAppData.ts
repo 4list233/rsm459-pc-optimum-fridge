@@ -126,6 +126,27 @@ export function usePurchases(): Purchase[] {
   return usePurchasesRaw() ?? [];
 }
 
+export interface AutoLoggedPurchase {
+  purchase: Purchase;
+  items: PurchaseItem[];
+}
+
+/** The newest auto-logged purchase (src/lib/autoLog.ts); null = none, undefined = loading. */
+export function useAutoLoggedPurchaseRaw(): AutoLoggedPurchase | null | undefined {
+  return useLiveQuery(async () => {
+    const all = await db.purchases.filter((p) => p.fridge_status !== undefined).toArray();
+    const purchase = all.sort((a, b) => {
+      // A pending one always wins: the demo clock can stand still between two purchases.
+      const pendingFirst = Number(b.fridge_status === 'pending') - Number(a.fridge_status === 'pending');
+      return pendingFirst || b.purchased_at.localeCompare(a.purchased_at);
+    })[0];
+    if (!purchase) return null;
+    const items = await db.purchaseItems.where('purchase_id').equals(purchase.id).toArray();
+    // Food first, so the skipped household item reads last.
+    return { purchase, items: items.sort((a, b) => Number(a.food === false) - Number(b.food === false)) };
+  }, []);
+}
+
 /** purchase_items has no user_id column (PRD §7); scoped via its parent purchase instead. */
 export function usePurchaseItemsRaw(): PurchaseItem[] | undefined {
   return useLiveQuery(() => db.purchaseItems.toArray(), []);

@@ -37,6 +37,11 @@ const RECIPE_SPECS: RecipeSeedSpec[] = [
       { sku_id: 'eggs', item_name: 'Eggs (dozen)', quantity_needed: 1 },
       { sku_id: 'rice', item_name: 'Rice', quantity_needed: 1 },
     ],
+    // He is out of both (staples.ts): the "Missing: soy sauce, oyster sauce" story beat.
+    staples: [
+      { sku_id: 'soy_sauce', item_name: 'Soy sauce' },
+      { sku_id: 'oyster_sauce', item_name: 'Oyster sauce' },
+    ],
   },
   {
     id: 'recipe-beef-taco-bowl',

@@ -6,6 +6,7 @@ import { getUrgencyLevel } from '../logic/spoilage';
 import { torontoDateKey, daysUntil } from '../logic/dateMath';
 import { FULL_CATALOG_ITEMS_BY_SKU } from '../data/seed/groceries';
 import { IllustrativeDataNote } from '../components/IllustrativeDataNote';
+import { PurchaseCard } from '../components/PurchaseCard';
 import { FoodIcon } from '../components/FoodArt';
 import { ChevronRightIcon, ClockIcon, FridgeIcon } from '../components/icons';
 
@@ -113,6 +114,8 @@ export function Home() {
           </div>
         </div>
       </section>
+
+      <PurchaseCard />
 
       <div className="home-tiles">
         <div className="home-tile home-tile-flyer">

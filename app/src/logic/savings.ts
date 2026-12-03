@@ -50,6 +50,14 @@ export function createSaveEvent(
 }
 
 /**
+ * Whole cents per event: half of a $3.49 pack is a half-cent, and summing raw floats would
+ * round differently depending on the order the rows come back in.
+ */
+function dollarValue(event: SaveEvent): number {
+  return Math.round(event.unit_price * event.quantity * 100) / 100;
+}
+
+/**
  * Review finding #5: an event counts as "saved" only if it happened on or before the
  * item's effective est_use_by_max — cooking/freezing something after its own spoilage
  * window had already closed didn't actually beat spoilage, even though the item avoided
@@ -66,7 +74,7 @@ function beatSpoilage(event: SaveEvent): boolean {
 export function computeMonthlySaved(events: SaveEvent[], now: Date): number {
   return events
     .filter((event) => beatSpoilage(event) && isSameMonth(new Date(event.occurred_at), now))
-    .reduce((sum, event) => sum + event.unit_price * event.quantity, 0);
+    .reduce((sum, event) => sum + dollarValue(event), 0);
 }
 
 /** F7: total $ logged this month, regardless of outcome — the recap's "vs." denominator. */
@@ -107,12 +115,12 @@ export function computeNoNameShareOfCooked(
   const cookedThisMonth = events.filter((e) => e.event_type === 'cooked' && isSameMonth(new Date(e.occurred_at), now));
   if (cookedThisMonth.length === 0) return null;
 
-  const totalValue = cookedThisMonth.reduce((sum, e) => sum + e.unit_price * e.quantity, 0);
+  const totalValue = cookedThisMonth.reduce((sum, e) => sum + dollarValue(e), 0);
   if (totalValue === 0) return null;
 
   const noNameValue = cookedThisMonth
     .filter((e) => isNoNameByInventoryItemId[e.inventory_item_id] === true)
-    .reduce((sum, e) => sum + e.unit_price * e.quantity, 0);
+    .reduce((sum, e) => sum + dollarValue(e), 0);
 
   return (noNameValue / totalValue) * 100;
 }
@@ -127,7 +135,7 @@ export function computeNoNameShareOfCooked(
 export function computeGroceryCostOfCookedIngredients(events: SaveEvent[], now: Date): number {
   return events
     .filter((event) => event.event_type === 'cooked' && isSameMonth(new Date(event.occurred_at), now))
-    .reduce((sum, event) => sum + event.unit_price * event.quantity, 0);
+    .reduce((sum, event) => sum + dollarValue(event), 0);
 }
 
 /** Savings Recap: "meals cooked this month" — one count_ins row per "Cooked it" tap (F5). */

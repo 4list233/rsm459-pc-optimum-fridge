@@ -84,13 +84,13 @@ describe('AiAssistant (app-shell restyle)', () => {
 
       await user.click(await screen.findByRole('button', { name: /Use up my fridge tonight/i }));
 
-      // Fridge-wide "soon" count (7 on the Class demo dataset, chicken breast among them) stays in the "Thinking…" checklist only — it must not leak
+      // Fridge-wide "soon" count (5 on the Class demo dataset, spinach among them) stays in the "Thinking…" checklist only — it must not leak
       // into the recipe-specific answer below as if the chosen meal used both.
       //
       // Flaky-test fix (Codex review of 3797b50): same exactly-1000ms-timer issue as above —
       // this is the second "Thinking…" step, revealed at exactly the default findBy* timeout.
       expect(
-        await screen.findByText(/7 items? estimated to need using within ~3 days/i, undefined, { timeout: 4000 })
+        await screen.findByText(/5 items? estimated to need using within ~3 days/i, undefined, { timeout: 4000 })
       ).toBeInTheDocument();
 
       const ctaButton = await screen.findByRole('button', { name: /View in Tonight/i }, { timeout: 4000 });
@@ -109,12 +109,12 @@ describe('AiAssistant (app-shell restyle)', () => {
       // chicken-strip bowl the old buggy ranking could pick is 14).
       expect(answerText).not.toMatch(/tired-night meal/i);
       // Only the recipe's own urgent ingredients, never the unrelated
-      // chicken breast the fridge-wide count above also includes.
-      expect(answerText).not.toContain('chicken');
+      // spinach the fridge-wide count above also includes.
+      expect(answerText).not.toContain('spinach');
 
       await user.click(ctaButton);
 
-      const tonightHeading = await screen.findByRole('heading', { level: 3 });
+      const tonightHeading = (await screen.findAllByRole('heading', { level: 3 }))[0];
       expect(tonightHeading.textContent).toBe('Beef taco bowl');
     },
     8000
@@ -157,8 +157,9 @@ describe('AiAssistant (app-shell restyle)', () => {
       await user.click(ctaButton);
 
       // Tonight agrees with whatever the AI just named — never the rejected recipe either.
-      const tonightHeading = await screen.findByRole('heading', { level: 3 });
-      expect(tonightHeading.textContent).not.toBe('Beef taco bowl');
+      const tonightHeading = (await screen.findAllByRole('heading', { level: 3 }))[0];
+      expect(answerCard.textContent).toContain(tonightHeading.textContent);
+      expect(screen.queryByRole('heading', { level: 3, name: 'Beef taco bowl' })).not.toBeInTheDocument();
     },
     8000
   );

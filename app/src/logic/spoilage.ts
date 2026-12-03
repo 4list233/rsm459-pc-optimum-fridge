@@ -1,5 +1,5 @@
 import type { InventoryItem } from '../data/types';
-import { addDays, daysUntil } from './dateMath';
+import { addDays, daysUntil, MS_PER_DAY } from './dateMath';
 import { NARROW_RANGE_COLLAPSE_DAYS, URGENCY_SOON_MAX_DAYS, URGENCY_THIS_WEEK_MAX_DAYS } from './constants';
 
 export interface SpoilageRange {
@@ -69,7 +69,19 @@ export function sortBySpoilage(items: InventoryItem[]): InventoryItem[] {
   return items
     .filter((item) => item.status === 'active' && !isExcludedFromCountdown(item))
     .slice()
-    .sort((a, b) => getEffectiveUseByMin(a).getTime() - getEffectiveUseByMin(b).getTime());
+    .sort(
+      (a, b) =>
+        getEffectiveUseByMin(a).getTime() - getEffectiveUseByMin(b).getTime() ||
+        // Same day: a narrow range prints its midpoint, so it must follow a wide one, which prints its minimum.
+        printedGuideTime(a) - printedGuideTime(b)
+    );
+}
+
+/** When two items share a use-by minimum, the instant their printed label stands for. */
+function printedGuideTime(item: InventoryItem): number {
+  const min = getEffectiveUseByMin(item).getTime();
+  const max = getEffectiveUseByMax(item).getTime();
+  return (max - min) / MS_PER_DAY <= NARROW_RANGE_COLLAPSE_DAYS ? (min + max) / 2 : min;
 }
 
 /**
@@ -91,10 +103,17 @@ export function formatSpoilageRange(item: InventoryItem, now: Date): string {
     return 'use ~now';
   }
   if (maxDays - minDays <= NARROW_RANGE_COLLAPSE_DAYS) {
-    const rounded = Math.round((minDays + maxDays) / 2);
+    const rounded = guideDays(item, now);
     return `use within ~${rounded} day${rounded === 1 ? '' : 's'}`;
   }
   return `use within ~${minDays}-${maxDays} days`;
+}
+
+/** The first number formatSpoilageRange prints, so a banner and the Fridge row say the same thing. */
+export function guideDays(item: InventoryItem, now: Date): number {
+  const minDays = Math.max(0, daysUntil(getEffectiveUseByMin(item), now));
+  const maxDays = Math.max(0, daysUntil(getEffectiveUseByMax(item), now));
+  return maxDays - minDays <= NARROW_RANGE_COLLAPSE_DAYS ? Math.round((minDays + maxDays) / 2) : minDays;
 }
 
 export type UrgencyLevel = 'soon' | 'this-week' | 'fine';

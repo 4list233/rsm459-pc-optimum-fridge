@@ -40,12 +40,12 @@ test('Fridge "Looks off?" re-sorts and "Freeze it" moves to the Freezer', async 
   await page.goto('/#/my-fridge');
   await page.getByRole('button', { name: /^Rice/ }).click();
   await page.getByRole('button', { name: '~1 day', exact: true }).click();
-  // Ties with chicken and beef, also 1 day away, so any of the top three is right.
+  // Ties with the beef, also 1 day away, so either of the top two is right.
   await expect(async () => {
-    expect((await page.locator('.fridge-card-name').allTextContents()).slice(0, 3)).toContain('Rice');
+    expect((await page.locator('.fridge-card-name').allTextContents()).slice(0, 2)).toContain('Rice');
   }).toPass();
 
-  await page.getByRole('button', { name: /^Chicken breast/ }).click();
+  await page.getByRole('button', { name: /^Ground beef/ }).click();
   await page.getByRole('button', { name: 'Freeze it' }).click();
   await expect(page.getByText('Freezer (2)')).toBeVisible();
 });
@@ -53,7 +53,7 @@ test('Fridge "Looks off?" re-sorts and "Freeze it" moves to the Freezer', async 
 test('Add groceries: snap a receipt, snap the fridge and add manually all reach the fridge', async ({ page }) => {
   await page.goto('/#/my-fridge');
   const cards = page.locator('.fridge-list:not(.fridge-list-frozen) .fridge-card-name');
-  await expect(cards).toHaveCount(16);
+  await expect(cards).toHaveCount(15);
 
   const add = async (option: string) => {
     await page.getByRole('button', { name: 'Add groceries' }).click();
@@ -67,20 +67,20 @@ test('Add groceries: snap a receipt, snap the fridge and add manually all reach 
   await page.getByRole('button', { name: 'Add 3 to My Fridge' }).click();
   await expect(page.getByText('3 items added to My Fridge')).toBeVisible();
   await page.getByRole('button', { name: 'Go to Fridge' }).click();
-  await expect(cards).toHaveCount(19);
+  await expect(cards).toHaveCount(18);
 
   await add('Snap your fridge');
   await page.getByRole('button', { name: 'Use sample photo' }).click();
   await expect(page.getByText('Looking at your fridge…')).toBeVisible();
   await page.getByRole('button', { name: 'Add 3 to My Fridge' }).click();
   await page.getByRole('button', { name: 'Go to Fridge' }).click();
-  await expect(cards).toHaveCount(22);
+  await expect(cards).toHaveCount(21);
 
   await add('Add manually');
   await page.getByRole('button', { name: /^Rice/ }).click();
   await page.getByRole('button', { name: 'Add 1 to My Fridge' }).click();
   await page.getByRole('button', { name: 'Go to Fridge' }).click();
-  await expect(cards).toHaveCount(23);
+  await expect(cards).toHaveCount(22);
 });
 
 test('Settings, the debug view, the sticker sheet and old URLs work', async ({ page }) => {

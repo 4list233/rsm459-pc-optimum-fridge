@@ -101,11 +101,11 @@ describe('Checkout with the PC Optimum card', () => {
     const user = userEvent.setup();
     const before = await activeCount();
     renderCheckout();
-    await scanAndFinish(user, ['Chicken breast', 'Eggs', 'Paper towels']);
+    await scanAndFinish(user, ['Ground beef', 'Eggs', 'Paper towels']);
     await user.click(screen.getByRole('button', { name: 'Tap my PC Optimum card' }));
 
-    // 8.99 + 4.29 + 6.99 = 20.27 -> 203 illustrative points
-    expect(await screen.findByText('+203 pts added to your PC Optimum account', undefined, FLOW_TIMEOUT)).toBeInTheDocument();
+    // 7.49 + 4.29 + 6.99 = 18.77 -> 188 illustrative points
+    expect(await screen.findByText('+188 pts added to your PC Optimum account', undefined, FLOW_TIMEOUT)).toBeInTheDocument();
     expect(screen.getByText('illustrative')).toBeInTheDocument();
     const sheet = await screen.findByRole('dialog', { name: ASK_TITLE }, FLOW_TIMEOUT);
     expect(await loblawsPurchases()).toBe(1);
@@ -119,12 +119,12 @@ describe('Checkout with the PC Optimum card', () => {
     await user.click(screen.getByRole('button', { name: 'Go to Fridge' }));
 
     // One from the seed, one from this checkout.
-    expect(await screen.findAllByText('Chicken breast')).toHaveLength(2);
+    expect(await screen.findAllByText('Ground beef')).toHaveLength(2);
     expect(screen.queryByText('Paper towels')).not.toBeInTheDocument();
-    // Yesterday's chicken and beef lead, then the 2-day tie the fresh chicken joins.
+    // Yesterday's beef leads, then the 3-day tie the fresh beef joins.
     const order = Array.from(document.querySelectorAll('.fridge-card-name')).map((el) => el.textContent);
-    expect(order.slice(0, 2).sort()).toEqual(['Chicken breast', 'Ground beef']);
-    expect(order.slice(2, 6).sort()).toEqual(['Bananas', 'Chicken breast', 'Spinach', 'Tomatoes']);
+    expect(order[0]).toBe('Ground beef');
+    expect(order.slice(1, 4).sort()).toEqual(['Ground beef', 'Tomatoes', 'Tortillas']);
   }, 12_000);
 
   it('"Not now" adds nothing', async () => {

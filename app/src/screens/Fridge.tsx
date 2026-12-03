@@ -8,6 +8,8 @@ import { BottomSheet } from '../components/BottomSheet';
 import type { InventoryItem } from '../data/types';
 import { ChevronRightIcon, PlusIcon, SnowflakeIcon } from '../components/icons';
 import { FoodIcon } from '../components/FoodArt';
+import { PurchaseCard } from '../components/PurchaseCard';
+import { portionLeftLabel } from '../logic/portions';
 
 /** UI polish (§3.8): the active list is shown in three urgency groups, same sort order inside each. */
 const URGENCY_GROUPS = [
@@ -20,10 +22,10 @@ const URGENCY_GROUPS = [
 const OVERRIDE_DAY_CHOICES = [1, 2, 3, 5, 7];
 
 const ADD_OPTIONS = [
-  { label: 'Checkout at Loblaws', to: '/my-fridge/checkout' },
   { label: 'Snap a receipt', to: '/my-fridge/add/receipt' },
   { label: 'Snap your fridge', to: '/my-fridge/add/fridge' },
   { label: 'Add manually', to: '/my-fridge/add/manual' },
+  { label: 'Scan at the till (demo)', to: '/my-fridge/checkout' },
 ];
 
 export function Fridge() {
@@ -87,6 +89,7 @@ export function Fridge() {
           Add groceries
         </button>
       </div>
+      <PurchaseCard />
       {active.length === 0 ? (
         <p className="fridge-empty">Nothing active yet — add some groceries first.</p>
       ) : (
@@ -130,6 +133,10 @@ export function Fridge() {
       )}
 
       <BottomSheet open={addOpen} onClose={() => setAddOpen(false)} title="Add groceries">
+        <p className="purchase-card-note">
+          Purchases with your PC Optimum card log themselves at Loblaws, No Frills and other PC Optimum stores. Shopped
+          somewhere else?
+        </p>
         <div className="checkout-flow-buttons">
           {ADD_OPTIONS.map((option) => (
             <button key={option.to} type="button" className="btn-secondary" onClick={() => navigate(option.to)}>
@@ -176,6 +183,7 @@ interface FridgeCardProps {
 
 function FridgeCard({ item, now, onClick }: FridgeCardProps) {
   const urgency = getUrgencyLevel(item, now);
+  const left = portionLeftLabel(item.quantity);
   return (
     <li className={`fridge-card fridge-card-${urgency}`}>
       <button type="button" className="fridge-card-button" onClick={onClick}>
@@ -186,6 +194,7 @@ function FridgeCard({ item, now, onClick }: FridgeCardProps) {
           <span className="fridge-card-row">
             <span className="fridge-card-name">{item.item_name}</span>
             {item.is_no_name && <span className="badge badge-noname">No Name</span>}
+            {left && <span className="badge badge-noname">{left}</span>}
           </span>
           <span className={`fridge-card-range fridge-card-range-${urgency}`}>{formatSpoilageRange(item, now)}</span>
         </span>

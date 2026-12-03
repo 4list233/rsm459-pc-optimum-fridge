@@ -33,23 +33,21 @@ interface Trip {
 }
 
 /**
- * Ages are chosen for the skit (DEMO-SKIT.md): ground beef and chicken top the fridge, the
- * 7 PM pick is Beef taco bowl (beef, tomatoes and tortillas all in the 3-day "soon" window),
- * and the next day's 2 PM pick is Spinach & egg stir-fry, with or without the skit's scans.
- * Bread and frozen chicken strips are left out so the shopping list is never empty: the taco
- * bowl uses nothing the list tracks.
+ * Ages are chosen for the full-cycle demo (DEMO-ENTRY.md): ground beef tops the fridge, the 7 PM
+ * pick is Beef taco bowl (beef, tomatoes and tortillas all in the 3-day "soon" window), and the
+ * next day's 2 PM pick is Spinach & egg stir-fry, with both at "~3 days", with or without the
+ * two receipts. Chicken breast, bread and frozen chicken strips are left out: raw chicken would
+ * be at its limit the next day and outrank the spinach, and the shopping list is never empty.
  *
- * Ages also keep the printed "~N days" labels rising down the list. A narrow range prints its
- * midpoint and a wide one its minimum, so a narrow and a wide item with the same use-by day
- * would read out of order on stage (spoilage.ts formatSpoilageRange). Pinned by presets.test.ts.
+ * Ages also keep the printed "~N days" labels rising down the list. Pinned by presets.test.ts.
  */
 const CLASS_DEMO_TRIPS: Trip[] = [
-  { daysAgo: 18, skus: ['eggs'] },
+  { daysAgo: 17, skus: ['eggs'] },
   { daysAgo: 5, skus: ['frozen_veg', 'pasta', 'canned_tomatoes', 'rice'] },
   { daysAgo: 4, skus: ['tortillas'] },
   { daysAgo: 3, skus: ['greek_yogurt', 'cheddar', 'tomatoes'] },
-  { daysAgo: 2, skus: ['spinach', 'bananas', 'broccoli'] },
-  { daysAgo: 1, skus: ['chicken_breast', 'ground_beef'] },
+  { daysAgo: 2, skus: ['broccoli'] },
+  { daysAgo: 1, skus: ['ground_beef', 'spinach', 'bananas'] },
   { daysAgo: 0, skus: ['milk', 'bell_peppers'] },
 ];
 
@@ -260,8 +258,33 @@ function withFrozenChicken(seed: SeedData, now: Date): SeedData {
   };
 }
 
+/**
+ * A fourth spinach, bought four weeks ago and not finished, so the Shop list's "This month"
+ * card has a real pattern: unfinished 3 of 4 times (monthInsight.ts).
+ */
+function withFourthSpinach(seed: SeedData, now: Date): SeedData {
+  const purchase = buildPurchase('spinach-w4', addDays(now, -28), ['spinach']);
+  const { purchaseItem } = buyItem('spinach', 'spinach-w4', purchase);
+  return {
+    ...seed,
+    purchases: [...seed.purchases, purchase],
+    purchaseItems: [...seed.purchaseItems, purchaseItem],
+    purchaseHistoryOutcomes: [
+      ...seed.purchaseHistoryOutcomes,
+      {
+        id: deterministicId('preset-outcome-spinach-w4'),
+        user_id: USER_ID,
+        sku_id: 'spinach',
+        purchase_item_id: purchaseItem.id,
+        finished: false,
+        observed_at: purchase.purchased_at,
+      },
+    ],
+  };
+}
+
 function buildClassDemo(now: Date): SeedData {
-  return withFridgeFromTrips(buildSeedData(now), CLASS_DEMO_TRIPS, now);
+  return withFourthSpinach(withFridgeFromTrips(buildSeedData(now), CLASS_DEMO_TRIPS, now), now);
 }
 
 function buildLivedInWeek(now: Date): SeedData {

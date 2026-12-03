@@ -37,6 +37,17 @@ describe('savings recap (F7)', () => {
   const now = new Date('2026-11-28T00:00:00.000Z');
 
   describe('computeMonthlySaved (review finding #5): dated save events, not purchase-month aggregation', () => {
+    it('prints the same total whatever order half-pack events come back in', () => {
+      const cookedAt = new Date('2026-11-12T09:00:00.000Z');
+      const events = [
+        createSaveEvent(item({ unit_price: 7.49 }), 'cooked', cookedAt),
+        createSaveEvent(item({ unit_price: 3.49 }), 'cooked', cookedAt),
+        createSaveEvent(item({ unit_price: 3.49 }), 'cooked', cookedAt, 0.5),
+      ];
+      const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+      for (const order of orders) expect(computeMonthlySaved(order.map((i) => events[i]), now).toFixed(2)).toBe('12.73');
+    });
+
     it('bought Nov 30 and frozen Dec 1 counts in December (event month, not purchase month)', () => {
       const boughtNov30 = item({
         logged_at: '2026-11-30T12:00:00.000Z',

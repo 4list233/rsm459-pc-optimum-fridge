@@ -667,3 +667,26 @@ the regression coverage; `SHELL-SPEC.md` (new, finding #7) is the shell's own sp
   staples are all in stock: an empty staple table would be refilled on reload.
 - **[UX] The 2 PM banner is silent from 7 PM** (`TONIGHT_AUTO_TIRED_NIGHT_HOUR`), when the app is in
   tired-night mode and may suggest a different meal. This replaces "2 PM or later" above.
+
+## Full cycle (Dec 3 2026)
+
+- **[DEMO] The auto-logged purchase is simulated** by a demo-strip button. `Purchase.fridge_status`
+  exists only on these rows; the points land with the purchase, the food on "Update My Fridge". While
+  one is pending, a second tap does nothing. With "Ask to update My Fridge" OFF it adds the food at once.
+- **[DATA] Portions are quarters of a full pack**; "All" is what is left of the pack used first. The
+  defaults (`logic/portions.ts`) are illustrative. Other packs of the same item are never touched.
+- **[TECH] An opened pack counts as a pack** for suggestions, missing items and next week's plan, so a
+  leftover half stays usable and no grocery line is fractional. A recipe can therefore be suggested
+  with less of an ingredient than it lists. Savings count only the fraction used.
+- **[UX] A recipe can be cooked with ingredients missing**: the sheet lists only what is in the fridge.
+- **[UX] Tonight's first option is the same pick the AI and banner use.** The others use the same
+  soon-to-spoil items, with at most two ingredients missing. This replaces the staple reminder there.
+- **[DATA] "Add missing" reuses the `stapleAdditions` table**, so items also reach Next week and delivery.
+- **[DATA] "This month" reads 31 days of seeded purchase outcomes**, by product, skipping pantry,
+  freezer and condiments; "finished" means every time. Cooking live does not change it. Portion tips
+  and No Name swaps are hand-written, with the catalog's illustrative prices.
+- **[DATA] Class demo changes:** no chicken breast (it would outrank spinach on Dec 5), younger spinach
+  and bananas, a fourth, unfinished spinach purchase, and oyster sauce out of stock. This supersedes
+  the 16 rows, the 18-day-old eggs and the old $14.47 / $7.53 default recap.
+- **[DEMO] The older skit's till scans still work**, but scanning fresh ground beef now makes Beef &
+  broccoli the next 2 PM pick. Use the full-cycle path.

@@ -4,11 +4,29 @@ import { useDemoNow } from './useDemoNow';
 import { useResetGeneration } from './useResetGeneration';
 import { suggestTonightsMeal } from '../logic/recommendation';
 import { torontoDateKey } from '../logic/dateMath';
-import { getUrgencyLevel } from '../logic/spoilage';
+import { getUrgencyLevel, guideDays, sortBySpoilage } from '../logic/spoilage';
+import { shortItemName } from '../logic/aiCopy';
+import type { Recipe } from '../data/types';
 import { TONIGHT_AUTO_TIRED_NIGHT_HOUR } from '../logic/constants';
 
 /** F3 build brief item 5: fires once the demo clock reads 2 PM or later — same local-hour convention demoClock.ts's jumpTo2PM/jumpTo7PM already use (the app assumes the presenting machine's own clock is Toronto time). */
 const TWO_PM_HOUR = 14;
+
+/** Two names fit the push card's two lines. */
+const MAX_NAMED_ITEMS = 2;
+
+/** The days are the latest of the named items' own Fridge labels, so all of them are due by then. */
+function buildNudgeBody(recipe: Recipe, soonItems: Array<{ name: string; days: number }>): string {
+  if (soonItems.length === 0) return `Tonight: ${recipe.time_minutes}-min ${recipe.name.toLowerCase()}`;
+  // "Eggs (dozen)" -> "Eggs"; only the first name starts the sentence.
+  const names = soonItems.map(({ name }) => shortItemName(name)).map((name, i) => (i === 0 ? name : name.toLowerCase()));
+  const days = Math.max(...soonItems.map((s) => s.days));
+  const within = `within ~${days} day${days === 1 ? '' : 's'}`;
+  const when = days === 0 ? 'now' : `in ~${days} day${days === 1 ? '' : 's'}`;
+  return names.length === 1
+    ? `Use up ${names[0].toLowerCase()} ${days === 0 ? 'now' : within} — cook it tonight?`
+    : `${names.join(' and ')} spoil ${when} — cook them tonight?`;
+}
 
 export interface TonightNotification {
   title: string;
@@ -90,15 +108,14 @@ export function useTonightNotification(): UseTonightNotificationResult {
 
     notifiedDateRef.current = todayKey; // mark fired before setState so a re-render can't double-fire
 
-    const ingredientNames = recipeIngredients.filter((i) => i.recipe_id === recipe.id).map((i) => i.item_name);
-    const soonIngredient = ingredientNames.find((name) =>
-      inventory.some((item) => item.item_name === name && item.status === 'active' && getUrgencyLevel(item, now) === 'soon')
-    );
-    const body = soonIngredient
-      ? `Tonight: ${recipe.time_minutes}-min ${recipe.name.toLowerCase()}, uses your ${soonIngredient.toLowerCase()} before it turns`
-      : `Tonight: ${recipe.time_minutes}-min ${recipe.name.toLowerCase()}`;
+    // Soonest first, so a second, fresher pack of the same thing is dropped, not named twice.
+    const ingredientNames = new Set(recipeIngredients.filter((i) => i.recipe_id === recipe.id).map((i) => i.item_name));
+    const soonItems = sortBySpoilage(inventory)
+      .filter((item) => ingredientNames.delete(item.item_name) && getUrgencyLevel(item, now) === 'soon')
+      .map((item) => ({ name: item.item_name, days: guideDays(item, now) }))
+      .slice(0, MAX_NAMED_ITEMS);
 
-    setNotification({ title: 'PC Optimum', body });
+    setNotification({ title: 'PC Optimum', body: buildNudgeBody(recipe, soonItems) });
   }, [now, user, inventory, plans, recipes, recipeIngredients]);
 
   return { notification, dismiss: () => setNotification(null) };

@@ -1,11 +1,38 @@
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useAutoLoggedPurchaseRaw } from '../hooks/useAppData';
 import { useTonightNotification } from '../hooks/useTonightNotification';
 import { NotificationBanner } from './NotificationBanner';
 
-/** Mounted once at the App root so the 2 PM banner can appear over any screen. */
+/**
+ * Mounted once at the App root so a push can appear over any screen: the auto-logged purchase
+ * while it waits for an answer, otherwise the 2 PM dinner nudge (they share one slot).
+ */
 export function TonightNotificationBanner() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { notification, dismiss } = useTonightNotification();
+  const auto = useAutoLoggedPurchaseRaw();
+  const [dismissedPurchaseId, setDismissedPurchaseId] = useState<string | null>(null);
+
+  if (
+    auto?.purchase.fridge_status === 'pending' &&
+    auto.purchase.id !== dismissedPurchaseId &&
+    pathname !== '/my-fridge/purchase'
+  ) {
+    const { purchase } = auto;
+    return (
+      <NotificationBanner
+        title="PC Optimum"
+        body={`Your ${purchase.store_banner} purchase is in. Tap to update My Fridge.`}
+        onOpen={() => {
+          setDismissedPurchaseId(purchase.id);
+          navigate('/my-fridge/purchase');
+        }}
+        onDismiss={() => setDismissedPurchaseId(purchase.id)}
+      />
+    );
+  }
 
   if (!notification) return null;
 
@@ -15,7 +42,7 @@ export function TonightNotificationBanner() {
       body={notification.body}
       onOpen={() => {
         dismiss();
-        navigate('/my-fridge/tonight');
+        navigate('/my-fridge/tonight', { state: { mode: 'tonight' } });
       }}
       onDismiss={dismiss}
     />

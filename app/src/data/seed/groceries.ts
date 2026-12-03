@@ -241,3 +241,10 @@ export const FULL_CATALOG_ITEMS: CatalogItem[] = [
 export const FULL_CATALOG_ITEMS_BY_SKU: Record<string, CatalogItem> = Object.fromEntries(
   FULL_CATALOG_ITEMS.map((item) => [item.sku_id, item])
 );
+
+const CATALOG_ORDER = Object.keys(FULL_CATALOG_ITEMS_BY_SKU);
+
+/** Catalog order, for rows Dexie would otherwise return in id order. */
+export function byCatalogOrder(a: { sku_id: string }, b: { sku_id: string }): number {
+  return CATALOG_ORDER.indexOf(a.sku_id) - CATALOG_ORDER.indexOf(b.sku_id);
+}

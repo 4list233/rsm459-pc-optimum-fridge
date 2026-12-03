@@ -34,7 +34,7 @@ describe('App: reset generation remounts the routed screen tree (review finding 
     const user = userEvent.setup();
     render(<App />);
 
-    const suggestionHeading = await screen.findByRole('heading', { level: 3 });
+    const suggestionHeading = (await screen.findAllByRole('heading', { level: 3 }))[0];
     await user.click(suggestionHeading); // bubbles to the recipe card -> opens the detail view
 
     expect(await screen.findByRole('button', { name: /Cooked it/i })).toBeInTheDocument();
