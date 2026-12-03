@@ -139,4 +139,4 @@ what it's worth to Loblaw," which cues Vlad's business-case slide.
 - [ ] Confirm the camera scan works under the room's real lighting/Wi-Fi; have tap-to-add ready.
 - [ ] Crop or re-shoot the screen-recording frames so no personal name/card number is visible.
 - [ ] Confirm with Vlad whether he's co-presenting, and which beats (if any) he delivers.
-- [ ] Decide the creative title with Rex before finalizing slide 11's text.
+- [ ] Decide the creative title with Andrei before finalizing slide 11's text.

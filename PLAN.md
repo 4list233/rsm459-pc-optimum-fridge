@@ -51,7 +51,7 @@ cover + **appendix**," i.e. appendix pages sit outside the 15-page/oral content 
 
 | # | Slide | Owner | Time | HMW clause served | Act |
 |---|---|---|---|---|---|
-| 1 | Title (creative title) | Rex | 0:15 | — | Act 1 |
+| 1 | Title (creative title) | Andrei | 0:15 | — | Act 1 |
 | 2 | Persona: Juggling Jonathan + target user (4-panel comic) | Cherina | 0:45 | sets up A, B | Act 1 |
 | 3 | Insight #1 — "Feeling a deal vs. getting a deal" | Cherina | 0:30 | C | Act 1 |
 | 4 | Insight #2 — The waste story | Cherina | 0:30 | A, B | Act 1 → 2 |
@@ -78,7 +78,7 @@ assignment page + Class 10 slide 9 + the prof's Nov 27 verbal guidance).
 
 | Prof's required element | Owner | Slide | Status |
 |---|---|---|---|
-| Creative title ("reflect the essence of your proposed design solution and/or key problem") | Rex | 1 | Draft exists ("Still Good." + 4 alternatives in `parts/rex.md`) — **Rex to pick by Thursday** |
+| Creative title ("reflect the essence of your proposed design solution and/or key problem") | Andrei | 1 | Draft exists ("Still Good." + 4 alternatives in `parts/rex.md`) — **Andrei to pick by Thursday** (moved from Rex, Dec 3) |
 | How Might We question ("frame your customer/end-user insight into your ideation strategy") | Rex | 6 | **Covered** — ratified wording above |
 | Persona(s) ("description of target audience and their needs — demographics and psychographics") | Cherina | 2 | Spec + comic brief drafted — **comic art not yet made, confirm who draws it** |
 | Target user/client/customer | Cherina | 2 (folded into persona slide) | Drafted |
@@ -95,17 +95,17 @@ This is the owner's working assignment, built from the WhatsApp/Dec 1 call claim
 brief. **It is a draft — confirm or correct it at the Thursday 10 AM meeting.** The Dec 1 call has
 Rex also offering "key findings" and volunteering to build the shared slide deck; findings
 specifically are covered here by Cherina (insights) and Eric (methods/data) instead, so Rex's part
-is HMW + creative title only, freeing him to focus on polishing the deck/prototype UI as he also
+is HMW only (the creative title moved to Andrei on Dec 3), freeing him to focus on polishing the deck/prototype UI as he also
 volunteered to do.
 
 | Person | Owns | Prof requirement |
 |---|---|---|
 | **Forest** | Proposed solution / prototype + live demo skit (lead presenter) | Proposed solution (prototype) |
 | **Vlad** | Success measures (3 factors) + cost/benefit analysis. Proposed demo co-presenter (confirm Thursday) — has a co-presenter script too. | Success measures + cost/benefit |
-| **Rex** | HMW + Creative title | HMW question; creative title |
+| **Rex** | HMW | HMW question |
 | **Cherina** | Persona(s) + target user/customer (incl. the visual 4-panel comic) + key findings (insights) | Persona(s); target user; key findings (insight half) |
 | **Eric** | Key findings — specifically research methods and data (coordinates with Cherina: Eric = methods/data/evidence, Cherina = insight slides + persona) | Key findings (methods/data half) |
-| **Andrei** *(suggested — he had no part as of the Dec 1 call)* | Appendix (supporting research + bibliography/citations) + report editor (assembles the report PDF; checks the ≤15-page + ≤400-words/slide rule) + "No Name tie-back" check (he asked on Dec 1 whether the deck still ties back to No Name) | Appendix |
+| **Andrei** *(suggested — he had no part as of the Dec 1 call)* | Appendix (supporting research + bibliography/citations) + report editor (assembles the report PDF; checks the ≤15-page + ≤400-words/slide rule) + "No Name tie-back" check (he asked on Dec 1 whether the deck still ties back to No Name) | Appendix; creative title (moved from Rex, Dec 3) |
 
 ---
 
@@ -135,7 +135,7 @@ volunteered to do.
 
 ## Open decisions (not decided here — flagging, not resolving)
 
-- **The creative title** — Rex's call; see the 5 options in `parts/rex.md`.
+- **The creative title** — Andrei's call (moved from Rex, Dec 3); see the 5 options in `parts/rex.md`.
 - **Whether Vlad co-presents the demo** — proposed, not yet confirmed; confirm Thursday.
 - **The AI-use disclosure** — the syllabus restricts generative AI "unless specified," and this
   entire build has been AI-assisted throughout. Suggest a short appendix line describing how AI

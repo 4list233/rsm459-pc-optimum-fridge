@@ -1,6 +1,7 @@
 # Andrei's part — Appendix + report editor + No Name tie-back check
 
-**What you own:** the appendix (supporting research + bibliography/citations), assembling the
+**What you own:** the creative title on the cover slide (moved from Rex on Dec 3; options in
+`parts/rex.md`), the appendix (supporting research + bibliography/citations), assembling the
 final report PDF, and a specific check: does the deck still tie back to No Name? Prof's
 requirement wording (`docs/PROF-REQUIREMENTS.md`): *"Appendix: include supporting research details
 and bibliography (sources and citations)."* This is a **suggested** assignment — you had no part
@@ -71,7 +72,7 @@ content only needs to go in the report.
 - [ ] Every slide's speaker notes are **≤400 words** — check each of the 11 slides individually
       (word counts are noted in each `parts/<name>.md` file's speaker-notes sections as a rough
       guide, but recount from the final slide text before submitting).
-- [ ] Cover slide exists and carries the creative title (confirm with Rex it's final).
+- [ ] Cover slide exists and carries the creative title (yours since Dec 3 — confirm it's final).
 - [ ] Appendix pages are attached after the main 15, using the outline above.
 - [ ] Bibliography/citations are included and every source is a direct link, never a
       `google.com/url?q=` redirect wrapper or similar.

@@ -1,6 +1,9 @@
-# Rex's part — HMW + Creative title
+# Rex's part — HMW
 
-**What you own:** the How Might We question and the creative title. Prof's requirement wording
+> **Update Dec 3:** the creative title moved to Andrei. Rex owns the HMW question only; the
+> title options below stay here as input for Andrei.
+
+**What you own:** the How Might We question (the creative title is now Andrei's — see the update above). Prof's requirement wording
 (`docs/PROF-REQUIREMENTS.md`): *"How Might We question: frame your customer/end-user insight into
 your ideation strategy to solve the problem"* and *"Creative title (on the title slide): reflect
 the essence of your proposed design solution and/or key problem."*
@@ -86,7 +89,7 @@ PR open and green by Thursday Dec 3 evening.
 
 ## Checklist before Thursday
 
-- [ ] Pick the creative title and post it in WhatsApp.
+- [x] ~~Pick the creative title and post it in WhatsApp.~~ Moved to Andrei (Dec 3).
 - [ ] Prototype UI polish: open the `ui-polish` PR per `parts/rex-ui-polish.md` (Thu evening).
 - [ ] Assemble the shared presentation deck from everyone's `parts/<name>.md` drafts (you
       volunteered to own this on Dec 1 — see `PLAN.md`'s "two deliverables" section).
