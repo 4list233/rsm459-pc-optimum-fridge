@@ -83,6 +83,7 @@ The live demo (see `docs/MVP-SCOPE.md` §2 for the full script and timing):
 ## Docs index
 
 | Doc | What's in it |
+| [FOREST-DEMO-NARRATION.md](FOREST-DEMO-NARRATION.md) | Current solo video narration (3:16), timestamps, cut-down, live fallback and Google Slides embedding |
 |---|---|
 | `DEMO-SKIT.md` | The live-demo script for Forest (phone + Jonathan) and Vlad (narrator): beat-by-beat lines, taps and screens timed to 4:55, sticky-note props, stage blocking, cuts, recovery lines, rehearsal checklist (draft — Vlad to confirm Thursday) |
 | [VLAD-NARRATION.md](VLAD-NARRATION.md) | Full read-aloud demo narration: all six beats, phone-action cues, visibility fallbacks and printable cue card |

@@ -1,3 +1,5 @@
+Superseded Dec 3: demo is now a pre-recorded video narrated by Forest — see FOREST-DEMO-NARRATION.md
+
 # Vlad — full demo narration
 
 ## Your job

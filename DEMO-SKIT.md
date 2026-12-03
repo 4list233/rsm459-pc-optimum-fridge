@@ -1,3 +1,5 @@
+Superseded Dec 3: demo is now a pre-recorded video narrated by Forest — see FOREST-DEMO-NARRATION.md
+
 # DEMO-SKIT — the live demo, beat by beat (Forest + Vlad)
 
 > **Draft — Vlad to confirm co-presenting at Thursday's meeting (Dec 3, 10:00 AM).** If Vlad
