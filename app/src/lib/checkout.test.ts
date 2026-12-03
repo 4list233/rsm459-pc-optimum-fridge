@@ -1,63 +1,86 @@
-// fake-indexeddb polyfills the global IndexedDB (and IDBKeyRange) before Dexie opens the
-// database, so addCheckoutItem() can run against a real (in-memory) IndexedDB in vitest's
-// node environment instead of needing a browser — same convention as reset.test.ts.
+// fake-indexeddb polyfills the global IndexedDB before Dexie opens the database — same
+// convention as reset.test.ts.
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { addCheckoutItem } from './checkout';
+import { addToFridge, checkoutPoints, checkoutTotal, recordCardCheckout, splitByFood } from './checkout';
 import { db, ALL_TABLE_NAMES } from './db';
-import { CATALOG_ITEMS } from '../data/seed/groceries';
+import { resetDemo } from './reset';
+import { CATALOG_ITEMS, CHECKOUT_ITEMS, NON_FOOD_ITEMS, SHELF_LIFE_REFERENCE_ALL } from '../data/seed/groceries';
+import { USER_ID } from '../data/seed/buildSeed';
 
 const NOW = new Date('2026-12-04T15:00:00.000Z');
+const bySku = (sku: string) => CHECKOUT_ITEMS.find((i) => i.sku_id === sku)!;
+const BASKET = ['spinach', 'eggs', 'paper_towels'].map(bySku);
 
-describe('addCheckoutItem concurrency (review finding #6)', () => {
-  beforeEach(async () => {
-    await Promise.all(ALL_TABLE_NAMES.map((t) => db[t].clear()));
+beforeEach(async () => {
+  await Promise.all(ALL_TABLE_NAMES.map((t) => db[t].clear()));
+  await resetDemo();
+});
+
+describe('food / non-food split', () => {
+  it('has exactly the three household items as non-food, none with a shelf life', () => {
+    const { food, nonFood } = splitByFood(CHECKOUT_ITEMS);
+    expect(food).toEqual(CATALOG_ITEMS);
+    expect(nonFood.map((i) => i.item_name)).toEqual(['Paper towels', 'Dish soap', 'Toothpaste']);
+    const shelfLifeSkus = new Set(SHELF_LIFE_REFERENCE_ALL.map((r) => r.sku_id));
+    expect(NON_FOOD_ITEMS.some((i) => shelfLifeSkus.has(i.sku_id))).toBe(false);
   });
 
-  it('two different items scanned concurrently land in one purchase with the summed total, and two inventory rows', async () => {
-    const [itemA, itemB] = CATALOG_ITEMS;
-
-    // Previously: addCheckoutItem read/created "today's purchase" and incremented its
-    // total_amount from a JS variable captured *before* opening any transaction, so two
-    // concurrent calls could both see "no purchase yet" (creating two purchase rows) and/or
-    // both read the same stale total_amount and overwrite each other's increment. Wrapping
-    // the whole find-or-create + read + increment in one Dexie 'rw' transaction fixes both.
-    await Promise.all([addCheckoutItem(itemA.sku_id, NOW), addCheckoutItem(itemB.sku_id, NOW)]);
-
-    const purchases = await db.purchases.toArray();
-    expect(purchases).toHaveLength(1);
-    expect(purchases[0].total_amount).toBeCloseTo(itemA.price + itemB.price, 2);
-
-    const purchaseItems = await db.purchaseItems.toArray();
-    expect(purchaseItems).toHaveLength(2);
-
-    const inventoryItems = await db.inventoryItems.toArray();
-    expect(inventoryItems).toHaveLength(2);
-    expect(inventoryItems.map((i) => i.sku_id).sort()).toEqual([itemA.sku_id, itemB.sku_id].sort());
+  it('addToFridge drops non-food whatever the caller passes, and estimates the rest', async () => {
+    const before = await db.inventoryItems.count();
+    expect(await addToFridge(BASKET.map((i) => ({ ...i, purchase_item_id: null })), NOW)).toBe(2);
+    expect(await db.inventoryItems.count()).toBe(before + 2);
+    const added = await db.inventoryItems.filter((i) => i.logged_at === NOW.toISOString()).toArray();
+    expect(added.map((i) => i.sku_id).sort()).toEqual(['eggs', 'spinach']);
+    const spinach = added.find((i) => i.sku_id === 'spinach')!;
+    expect(new Date(spinach.est_use_by_min).getTime()).toBeGreaterThan(NOW.getTime());
   });
 
-  it('five concurrent adds of the same item still produce exactly one purchase row with the exact summed total', async () => {
-    const [item] = CATALOG_ITEMS;
-    const COUNT = 5;
+  it('adds nothing at all when one item has no shelf-life estimate', async () => {
+    const before = await db.inventoryItems.count();
+    const unknown = { ...bySku('eggs'), sku_id: 'mystery' };
+    await expect(addToFridge([bySku('eggs'), unknown].map((i) => ({ ...i, purchase_item_id: null })), NOW)).rejects.toThrow(
+      /mystery/
+    );
+    expect(await db.inventoryItems.count()).toBe(before);
+  });
+});
 
-    await Promise.all(Array.from({ length: COUNT }, () => addCheckoutItem(item.sku_id, NOW)));
+describe('recordCardCheckout', () => {
+  it('records one Loblaws purchase with every line and adds its points, without touching the fridge', async () => {
+    const inventoryBefore = await db.inventoryItems.count();
+    const pointsBefore = (await db.users.get(USER_ID))!.points_total;
 
-    const purchases = await db.purchases.toArray();
-    expect(purchases).toHaveLength(1);
-    expect(purchases[0].total_amount).toBeCloseTo(item.price * COUNT, 2);
+    const result = await recordCardCheckout(BASKET, NOW);
 
-    const inventoryItems = await db.inventoryItems.toArray();
-    expect(inventoryItems).toHaveLength(COUNT);
+    expect(checkoutTotal(BASKET)).toBe(14.77);
+    expect(result.points).toBe(checkoutPoints(BASKET));
+    expect(result.points).toBe(148);
+    const [purchase, ...others] = await db.purchases.filter((p) => p.store_banner === 'Loblaws').toArray();
+    expect(others).toEqual([]);
+    expect(purchase.total_amount).toBe(14.77);
+    const lines = await db.purchaseItems.where('purchase_id').equals(purchase.id).toArray();
+    expect(lines.map((l) => [l.sku_id, l.food]).sort()).toEqual([
+      ['eggs', true],
+      ['paper_towels', false],
+      ['spinach', true],
+    ]);
+    expect(result.additions.map((a) => a.purchase_item_id).sort()).toEqual(lines.map((l) => l.id).sort());
+    expect((await db.users.get(USER_ID))!.points_total).toBe(pointsBefore + 148);
+    expect(await db.pointsLedger.filter((e) => e.event_type === 'checkout' && e.points === 148).count()).toBe(1);
+    expect(await db.inventoryItems.count()).toBe(inventoryBefore);
   });
 
-  it('sequential adds on the same day still accumulate onto one purchase (no regression)', async () => {
-    const [itemA, itemB] = CATALOG_ITEMS;
+  it('two checkouts at once both count (no lost points)', async () => {
+    const pointsBefore = (await db.users.get(USER_ID))!.points_total;
+    await Promise.all([recordCardCheckout(BASKET, NOW), recordCardCheckout(BASKET, NOW)]);
+    expect((await db.users.get(USER_ID))!.points_total).toBe(pointsBefore + 296);
+  });
 
-    await addCheckoutItem(itemA.sku_id, NOW);
-    await addCheckoutItem(itemB.sku_id, NOW);
-
-    const purchases = await db.purchases.toArray();
-    expect(purchases).toHaveLength(1);
-    expect(purchases[0].total_amount).toBeCloseTo(itemA.price + itemB.price, 2);
+  it('writes nothing when there is no member record', async () => {
+    await db.users.clear();
+    const before = await db.purchases.count();
+    await expect(recordCardCheckout(BASKET, NOW)).rejects.toThrow(/No member record/);
+    expect(await db.purchases.count()).toBe(before);
   });
 });

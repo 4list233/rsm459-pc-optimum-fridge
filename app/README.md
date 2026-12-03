@@ -166,7 +166,7 @@ PC Optimum's own AI assistant. See `DEMO-ENTRY.md` for the new on-stage opening 
   lives here, reached from Home's "My Fridge" card, the bottom bar's Fridge tab or the AI
   assistant's highlighted card. Home is always on the bottom bar (no back button); a compact sub-nav (Fridge/Tonight/Shop list/Next
   week/Savings) replaces the old 7-tab bottom nav for exactly those five screens; Checkout is
-  one tap away via "Scan receipt" on the Fridge screen, Settings via a gear icon in the
+  two taps away via "Add groceries" → "Checkout at Loblaws" on the Fridge screen, Settings via a gear icon in the
   topbar. Every pre-shell URL (`/#/checkout`, `/#/tonight`, ...) still works, redirecting into
   the matching `/#/my-fridge/...` path.
 - **PCO bottom nav** (`src/components/PcoBottomNav.tsx`): the app-wide floating bottom bar —

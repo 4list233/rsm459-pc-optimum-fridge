@@ -4,6 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Settings } from './Settings';
 import { resetDemo } from '../lib/reset';
+import { shouldAskToUpdateFridge } from '../lib/checkout';
 import { ALL_TABLE_NAMES, db } from '../lib/db';
 import pkg from '../../package.json';
 
@@ -25,6 +26,22 @@ describe('Settings screen (F9 / F11)', () => {
       expect(dbUser.cook_time_preference).toBe('lunch_and_dinner');
     });
     expect(lunchAndDinnerButton.className).toContain('active');
+  });
+
+  it('"Ask to update My Fridge after checkout" is on by default, persists, and Reset turns it back on', async () => {
+    const user = userEvent.setup();
+    render(<Settings />);
+    const toggle = await screen.findByRole('checkbox', { name: 'Ask to update My Fridge after checkout' });
+    await waitFor(() => expect(toggle).toBeEnabled());
+    expect(toggle).toBeChecked();
+
+    await user.click(toggle);
+    await waitFor(() => expect(toggle).not.toBeChecked());
+    expect(await shouldAskToUpdateFridge()).toBe(false);
+
+    await resetDemo();
+    expect(await shouldAskToUpdateFridge()).toBe(true);
+    await waitFor(() => expect(toggle).toBeChecked());
   });
 
   it('"Reset demo" shows an in-app confirm, not a browser dialog, and only resets after confirming', async () => {

@@ -3,11 +3,11 @@
 Owner decision (Forest, 2026-11-29): the PC Optimum AI assistant walk-in is **not** the live
 demo's opening beat. It sits inside beat 3, the 7 PM tired moment, in `MVP-SCOPE.md` §2's demo
 script: checkout skit first (scan 2 stickers) → fridge glance (narrated) → the 7 PM tired
-moment — Jonathan opens PC Optimum instead of a delivery app, lands on Home, taps the AI button,
+moment — Jonathan opens PC Optimum instead of a delivery app, lands on Home, taps AI on the bottom bar,
 taps "Use up my fridge tonight," and lands in Tonight's tired-night pick → Cooked it (points/
 streak; Freeze-it spoken) → +1 day, 2 PM banner, lock it in → savings recap (plus a quick Smart
 Shopping List glance). This document covers only how that one walk-in (opening PC Optimum,
-tapping the AI button, through to landing in Tonight) is executed on stage — see `MVP-SCOPE.md`
+tapping AI on the bottom bar, through to landing in Tonight) is executed on stage — see `MVP-SCOPE.md`
 §2 for the full script and timing, and `DECK-DRAFT.md`'s live-demo table for the beat-by-beat
 speaker notes.
 
@@ -40,16 +40,28 @@ skit + fridge glance (beats 1–2) are done.
   explain "PC Optimum's AI doesn't know your fridge," the room sees it live, right at the
   moment (7 PM, Jonathan reaching for a delivery app) the story needs it most.
 - "My Fridge" is still visible as a Home card the whole time (step 2), so Q&A can't mistake
-  the AI as the *only* way in — it's one of two, matching the build brief.
+  the AI as the *only* way in — the Fridge tab in the middle of the bottom bar works too.
 - Every URL from the pre-shell build (`/#/checkout`, `/#/tonight`, ...) still resolves (now
   redirecting into `/#/my-fridge/...`), so a presenter who fat-fingers an old bookmark during
   rehearsal doesn't hit a dead link.
 
 ## Fallback
 
-If the AI entry misfires on stage for any reason, tap "My Fridge" on Home directly (step 2)
-and open straight to the Fridge list / Tonight tab — the rest of the script is unaffected
+If the AI entry misfires on stage for any reason, tap **Fridge** in the middle of the
+bottom bar and open straight to the Fridge list / Tonight tab — the rest of the script is unaffected
 either way, picking back up at beat 4 (Cooked it).
+
+## Checkout before the AI walk-in
+
+My Fridge card on Home (or **Fridge** in the middle of the bottom bar) → **Add groceries** → **Checkout at Loblaws**. Tap-to-add **Spinach**, **Eggs (dozen)**,
+**Paper towels** → **Finish & pay** → **Tap my PC Optimum card**. After the illustrative points
+message, the sheet asks **You just checked out. Update My Fridge with this purchase?**
+Choose **Yes, update My Fridge** → **2 items added to My Fridge** → **Go to Fridge**.
+Class demo has **18 active rows** (16 + 2), including two spinach and two eggs, no paper towels.
+Continue the 7 PM and next-day 2 PM beats below. Reprint `/#/stickers` for the three non-food codes.
+
+For Q&A, Add groceries also offers **Snap a receipt**, **Snap your fridge**, and **Add manually**.
+Photos are simulated locally; **Use sample photo** needs no camera.
 
 ## Choosing a demo dataset
 
@@ -70,7 +82,7 @@ phone that used an older build needs one Reset to load it.
 Class demo, beat by beat (the same with or without the skit's scans):
 
 - **Reset:** Home shows 5,000 points and "7 items to use soon".
-- **Fridge:** ground beef and chicken on top, "use within ~2 days".
+- **Fridge:** grouped Use soon / This week / Fine for now; ground beef and chicken on top, "use within ~2 days".
 - **7 PM:** the AI picks **Beef taco bowl** (15 min, 3 steps). Cooked it: **+500 pts**, 1-day streak.
 - **+1 day, then 2 PM:** the banner offers **Spinach & egg stir-fry** (12 min). "+1 day" alone shows
   nothing, because the clock is still at 7 PM.

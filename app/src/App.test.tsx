@@ -62,14 +62,9 @@ describe('App: reset generation remounts the routed screen tree (review finding 
 
     const chickenBreastButton = await screen.findByRole('button', { name: /Chicken breast/i });
     await user.click(chickenBreastButton);
-    // addCheckoutItem (src/lib/checkout.ts) writes inside a Dexie transaction and isn't
-    // awaited by the tap handler itself — wait for the till count to actually reflect the
-    // add (and the now-enabled "Finish checkout" button) before clicking it, rather than
-    // racing ahead while scannedThisSession is still 0 and the button still disabled.
     await screen.findByText('1 scanned');
-    const finishButton = await screen.findByRole('button', { name: /Finish checkout/i });
-    await waitFor(() => expect(finishButton).toBeEnabled());
-    await user.click(finishButton);
+    await user.click(screen.getByRole('button', { name: 'Finish & pay' }));
+    await user.click(screen.getByRole('button', { name: 'No thanks' }));
     expect(await screen.findByText('Checkout complete')).toBeInTheDocument();
 
     await resetDemo();
@@ -77,6 +72,6 @@ describe('App: reset generation remounts the routed screen tree (review finding 
     await waitFor(() => {
       expect(screen.queryByText('Checkout complete')).not.toBeInTheDocument();
     });
-    expect(await screen.findByText('Till · No Frills')).toBeInTheDocument();
+    expect(await screen.findByText('Loblaws · Till 4')).toBeInTheDocument();
   });
 });

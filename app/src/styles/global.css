@@ -3286,7 +3286,7 @@ summary:focus-visible {
   border: 1.5px solid var(--color-danger);
 }
 
-/* ---------- Checkout till (CSS only — the checkout screen is being rebuilt on its own branch) ---------- */
+/* ---------- Checkout till (more in "PC checkout + add groceries" at the end) ---------- */
 
 .checkout-till-header {
   background: var(--color-surface);
@@ -3712,4 +3712,285 @@ h3 {
 .cart-screen > h2 {
   margin: var(--space-4) 0 0;
   text-align: center;
+}
+
+/* ---------- PC checkout + add groceries (black-and-white system; keep this block together) ---------- */
+
+.checkout-screen > h2,
+.checkout-screen > p {
+  margin: 0;
+}
+
+.checkout-screen .card .illustrative-data-note {
+  margin: 0;
+}
+
+.checkout-till-header {
+  align-items: center;
+}
+
+.checkout-till-header-label {
+  font-size: var(--font-size-card-title);
+  font-weight: 700;
+}
+
+.checkout-camera-wrap {
+  min-height: 180px;
+  background: var(--color-chip-bg);
+}
+
+.checkout-camera-video {
+  height: 180px;
+}
+
+/* No amber or green here: red is the only signal colour, and no camera is not an error. */
+.checkout-camera-status-reason,
+.tap-to-add-reason {
+  color: var(--color-text-muted);
+}
+
+.scan-toast {
+  border: none;
+  box-shadow: var(--shadow-banner);
+}
+
+.scan-toast-price {
+  color: var(--color-text);
+}
+
+.scan-toast .badge-accent {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.checkout-manual-add-button {
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-button);
+  color: var(--color-accent);
+  font-weight: 600;
+  padding: var(--space-2) var(--space-4);
+}
+
+/* Item rows: food art, name, value, hairline between (same as the Fridge list). */
+.checkout-item-art {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-chip-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.checkout-item-art svg {
+  width: 24px;
+  height: 24px;
+}
+
+.checkout-receipt-list {
+  color: var(--color-text);
+}
+
+.checkout-receipt-list li:last-child {
+  border-bottom: none;
+}
+
+.checkout-item-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Fixed height: the tap-to-add grid below must not move under the thumb as lines are added.
+   112px shows the demo's three rows without scrolling. */
+.till-lines {
+  height: 112px;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 0 var(--space-4);
+}
+
+.till-lines ul {
+  margin: 0;
+}
+
+.till-line,
+.till-total,
+.snap-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.till-line-name {
+  flex: 1;
+}
+
+.till-total {
+  margin: 0;
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.checkout-receipt .till-total {
+  padding: var(--space-2) 0 var(--space-4);
+}
+
+.checkout-receipt-summary {
+  margin: 0;
+  font-size: var(--font-size-card-title);
+  font-weight: 700;
+}
+
+.checkout-flow-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.checkout-flow-buttons .btn-secondary {
+  min-height: 48px;
+  font-size: var(--font-size-md);
+}
+
+.checkout-sheet-lists {
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.checkout-sheet-lists h4 {
+  margin: 0;
+}
+
+/* The mock member card: black, like every other filled surface. */
+.pc-mock-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 132px;
+  padding: var(--space-4) 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  box-shadow: var(--shadow-banner);
+}
+
+.pc-mock-card-brand {
+  font-size: var(--font-size-card-title);
+  font-weight: 700;
+}
+
+.pc-mock-card-name {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.pc-mock-card-tapping {
+  animation: pc-card-tap 300ms ease-in-out infinite alternate;
+}
+
+@keyframes pc-card-tap {
+  to {
+    transform: translateY(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-mock-card-tapping {
+    animation: none;
+  }
+}
+
+.checkout-points-earned {
+  margin: var(--space-1) 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.checkout-receipt .checkout-points-earned {
+  font-size: var(--font-size-md);
+}
+
+.checkout-fridge-toast {
+  position: static;
+  font-weight: 600;
+}
+
+.snap-intro,
+.snap-added p {
+  margin: 0 0 var(--space-3);
+}
+
+.snap-reading {
+  padding: var(--space-6) 20px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.snap-review h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-card-title);
+}
+
+.snap-review .primary-button {
+  margin-top: var(--space-4);
+}
+
+.snap-row {
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.snap-row:last-of-type {
+  border-bottom: none;
+}
+
+.snap-row,
+.settings-switch-row {
+  min-height: var(--min-tap);
+}
+
+.settings-switch-row,
+.snap-row label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.snap-row label {
+  flex: 1;
+  min-height: var(--min-tap);
+}
+
+.settings-switch-row input,
+.snap-row input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--color-accent);
+}
+
+/* Art and the No Name chip share the top row, so the tiles are no taller than before. */
+.tap-to-add-item {
+  position: relative;
+  justify-content: flex-start;
+}
+
+.tap-to-add-item-art {
+  width: 28px;
+  height: 28px;
+}
+
+.tap-to-add-item .badge-accent {
+  position: absolute;
+  top: 14px;
+  right: 10px;
 }

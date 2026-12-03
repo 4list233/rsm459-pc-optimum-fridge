@@ -66,7 +66,7 @@ Timings are per sub-beat, in seconds; each beat's total matches `PLAN.md` / `MVP
 
 | # | Who | Says | Does on phone | Screen shows | s |
 |---|---|---|---|---|---|
-| 2a | Vlad | "And notice — he didn't have to sort anything. It's already soonest-to-spoil first. Ground beef and chicken at the top: use within about two days. The spinach we just scanned, about five days. A planning guide, not a promise — and if it looks off, he can fix it himself." | Forest holds the screen steady. **No scrolling.** | Fridge list sorted soonest-first; "soon" colour band on the top rows; ranges read "use within ~2 days", never a date. | 20 |
+| 2a | Vlad | "And notice — he didn't have to sort anything. It's already soonest-to-spoil first. Ground beef and chicken at the top: use within about two days. The spinach we just scanned, about five days. A planning guide, not a promise — and if it looks off, he can fix it himself." | Forest holds the screen steady. **No scrolling.** | Fridge list grouped **Use soon** / **This week** / **Fine for now**, soonest-first; red ring on the Use soon rows; ranges read "use within ~2 days", never a date. | 20 |
 
 ### Beat 3 — The 7 PM tired moment · Act 2, conflict peaks · **65 s**
 
@@ -200,7 +200,7 @@ Do not cut the non-food example or the update-consent step: they explain the new
 
 | s | Who | Says | Does / screen |
 |---|---|---|---|
-| 0–5 | Vlad | "Friday, 7 PM. Jonathan opens PC Optimum instead of a delivery app." | Forest: strip → 7 PM → × → Home → **AI** button. |
+| 0–5 | Vlad | "Friday, 7 PM. Jonathan opens PC Optimum instead of a delivery app." | Forest: strip → 7 PM → × → **Home**, then **AI** on the bottom bar. |
 | 5–12 | Vlad | "Its assistant already does dinner ideas. Ours knows his fridge." | Forest taps **Use up my fridge tonight** → "Thinking…" → **View in Tonight**. |
 | 12–20 | Vlad | "Fifteen minutes, three steps, from what's about to turn plus the No Name kit. Cooked it — points, streak." | Forest taps the recipe → **Cooked it** → **Nice!**. |
 | 20–30 | Vlad / Forest | Vlad: "And the recap says *you saved* — never what he lost." Forest: "That deal actually counted for something." | Forest taps **Savings**; hold on the two hero numbers. |
@@ -218,8 +218,8 @@ more than one try.
 |---|---|---|
 | **Camera won't start / won't scan** (beat 1) | Forest taps the checkout build's verified tap-to-add fallback and adds Spinach / Eggs / Paper towels (verify controls after merge) — same beep, same toast. | "Same till, different lane — a self-checkout tap does the same thing." |
 | **"Camera needs HTTPS" message** | Same as above: tap-to-add. Don't fix the URL live. | *(no line needed — the grid is already on screen)* |
-| **AI assistant misfires** (beat 3) | Forest goes back to Home, taps the **My Fridge** card, then **Tonight** in the sub-nav — same tired-night pick, continue at 3e. | "He can also walk straight in from the My Fridge card — same place." |
-| **2 PM banner doesn't appear** (beat 5) | Wait 3 s; if nothing, Forest taps My Fridge → **Tonight** directly and locks in. | "At 2 PM that lands as a push — here's what's behind it." |
+| **AI assistant misfires** (beat 3) | Forest taps **Fridge** in the middle of the bottom bar, then **Tonight** in the sub-nav — same tired-night pick, continue at 3e. | "He can also walk straight in from the Fridge tab — same place." |
+| **2 PM banner doesn't appear** (beat 5) | Wait 3 s; if nothing, Forest taps **Fridge** in the middle of the bottom bar → **Tonight** directly and locks in. | "At 2 PM that lands as a push — here's what's behind it." |
 | **Tonight still shows the tired-night list** at 5c | Tap **Tonight's meal** (the toggle), then **Lock it in**. | *(no line)* |
 | **Phone screen locked / went dark** | Wake it; the app resumes where it was (local-first — no reload needed). | "Jonathan's phone, same as yours." |
 | **App shows a blank screen or error** | Pull-to-refresh once. If still broken: strip → **Reset demo**, skip to beat 3 with the 30-second version. | "Let me jump to the part that matters: it's 7 PM." |

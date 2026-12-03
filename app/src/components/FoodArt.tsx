@@ -427,9 +427,18 @@ type ItemKind =
   | 'dumpling'
   | 'pizza'
   | 'fries'
-  | 'mixedveg';
+  | 'mixedveg'
+  | 'papertowel'
+  | 'soap'
+  | 'toothpaste'
+  | 'mushroom';
 
 const ITEM_RULES: Array<[RegExp, ItemKind]> = [
+  // Household items first, so 'Toothpaste' never reads as tomato 'paste'.
+  [/paper towel/i, 'papertowel'],
+  [/dish soap/i, 'soap'],
+  [/toothpaste/i, 'toothpaste'],
+  [/mushroom/i, 'mushroom'],
   [/canned|paste|broth|peanut butter|black pepper|powder|salt|cumin|paprika|flakes/i, 'jar'],
   [/dumpling/i, 'dumpling'],
   [/pizza/i, 'pizza'],
@@ -696,6 +705,38 @@ function drawItem(kind: ItemKind): ReactElement {
           <circle cx="12" cy="26" r="3.6" fill="var(--art-yellow)" />
           <circle cx="28" cy="26" r="4" fill="var(--art-green-light)" />
           <rect x="20" y="28" width="6" height="6" rx="1.4" fill="var(--art-orange)" />
+        </g>
+      );
+    case 'papertowel':
+      return (
+        <g>
+          <path d="M10 10 V32 Q18 37 26 32 V10 Z" fill="var(--art-white)" stroke="var(--art-grey)" strokeWidth="1.2" />
+          <path d="M26 13 H33 V33 H24" fill="var(--art-white)" stroke="var(--art-grey)" strokeWidth="1.2" />
+          <ellipse cx="18" cy="10" rx="8" ry="3.5" fill="var(--art-white)" stroke="var(--art-grey)" strokeWidth="1.2" />
+          <ellipse cx="18" cy="10" rx="2.6" ry="1.2" fill="var(--art-tan)" />
+        </g>
+      );
+    case 'soap':
+      return (
+        <g>
+          <rect x="17" y="6" width="6" height="6" rx="1.5" fill="var(--art-grey)" />
+          <path d="M12 18 Q12 12 18 12 H22 Q28 12 28 18 V31 Q28 34 25 34 H15 Q12 34 12 31 Z" fill="var(--art-blue)" />
+          <rect x="12" y="20" width="16" height="8" fill="var(--art-white)" />
+        </g>
+      );
+    case 'toothpaste':
+      return (
+        <g>
+          <path d="M12 8 H28 L24 29 H16 Z" fill="var(--art-white)" stroke="var(--art-grey)" strokeWidth="1.2" />
+          <path d="M13.5 16 H26.5 L25.3 22 H14.7 Z" fill="var(--art-blue)" />
+          <rect x="16" y="29" width="8" height="5" rx="1.2" fill="var(--art-grey)" />
+        </g>
+      );
+    case 'mushroom':
+      return (
+        <g>
+          <rect x="16" y="20" width="8" height="13" rx="3.5" fill="var(--art-cream)" />
+          <path d="M7 22 Q8 8 20 8 Q32 8 33 22 Z" fill="var(--art-tan)" />
         </g>
       );
     case 'produce':

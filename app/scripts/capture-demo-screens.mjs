@@ -126,9 +126,49 @@ async function main() {
   await shot(page, '16-next-week');
 
   await page.getByRole('link', { name: 'Fridge', exact: true }).click();
-  await page.getByRole('link', { name: 'Scan receipt' }).click();
+  await page.getByRole('button', { name: 'Add groceries' }).click();
+  await page.getByRole('button', { name: 'Checkout at Loblaws' }).click();
   await page.waitForSelector('.tap-to-add-grid, .checkout-camera-wrap', { timeout: 10_000 });
   await shot(page, '17-checkout', 800);
+
+  // The till: three items, one of them not food, then the card, points, fridge and receipt.
+  for (const item of ['Spinach', 'Eggs (dozen)', 'Paper towels']) {
+    await page.locator('.tap-to-add-item', { hasText: item }).click();
+  }
+  await page.locator('.app-main').evaluate((el) => el.scrollTo(0, 0));
+  await page.locator('.scan-toast').waitFor({ state: 'detached' });
+  await shot(page, '21-checkout-till-scanned');
+  await page.getByRole('button', { name: 'Finish & pay' }).click();
+  await shot(page, '22-checkout-card-sheet');
+  await page.getByRole('button', { name: 'Tap my PC Optimum card' }).click();
+  await page.locator('.checkout-points-earned').waitFor();
+  await shot(page, '23-checkout-points', 200);
+  await page.getByRole('button', { name: 'Yes, update My Fridge' }).waitFor();
+  await shot(page, '24-checkout-update-fridge');
+  await page.getByRole('button', { name: 'Yes, update My Fridge' }).click();
+  await page.getByRole('button', { name: 'Go to Fridge' }).waitFor();
+  await shot(page, '25-checkout-receipt');
+  await page.getByRole('button', { name: 'Go to Fridge' }).click();
+
+  await page.getByRole('button', { name: 'Add groceries' }).click();
+  await shot(page, '26-add-groceries-sheet');
+  for (const [option, names] of [
+    ['Snap a receipt', ['27-snap-receipt', '28-snap-receipt-reading', '29-snap-receipt-results']],
+    ['Snap your fridge', ['30-snap-fridge', '31-snap-fridge-reading', '32-snap-fridge-results']],
+  ]) {
+    await page.getByRole('button', { name: option }).click();
+    await page.getByRole('button', { name: 'Use sample photo' }).waitFor();
+    await shot(page, names[0]);
+    await page.getByRole('button', { name: 'Use sample photo' }).click();
+    await shot(page, names[1], 200);
+    await page.locator('.snap-row').first().waitFor();
+    await shot(page, names[2]);
+    await page.getByRole('link', { name: 'Your fridge' }).click();
+    await page.getByRole('button', { name: 'Add groceries' }).click();
+  }
+  await page.getByRole('button', { name: 'Add manually' }).click();
+  await page.locator('.tap-to-add-item').first().click();
+  await shot(page, '33-add-manually');
 
   await page.goto(`${BASE_URL}/#/card`);
   await page.waitForSelector('.scan-card');

@@ -46,9 +46,9 @@ Wait for the operator to replace slide 8 with mirrored **Home**. Lift the board 
 
 | Time | Vlad says (word-for-word) | What Forest is doing | Cue to wait for before speaking |
 |---|---|---|---|
-| 1:20–1:30 | "Fast-forward to Friday, seven PM. We're moving the demo clock, then going back Home." | Triple-taps footer → 7 PM → × → round back button to Home. Jonathan: **"Shift ran late. Again."** | Begin before clock taps; leave space for Jonathan after Home appears. |
+| 1:20–1:30 | "Fast-forward to Friday, seven PM. We're moving the demo clock, then going back Home." | Triple-taps footer → 7 PM → × → **Home** on the bottom bar. Jonathan: **"Shift ran late. Again."** | Begin before clock taps; leave space for Jonathan after Home appears. |
 | 1:30–1:42 | "Takeout is one tap away. But tonight, watch him open PC Optimum instead." | Jonathan: **"Cooking? …Not tonight."** Thumb hovers. | Jonathan's line first. |
-| 1:42–1:52 | "He's tapping the round AI button in the bottom bar. Four suggestions appear; our addition is Use up my fridge tonight." | Taps AI. | Home first; four cards before naming the new one. |
+| 1:42–1:52 | "He's tapping AI on the bottom bar. Four suggestions appear; our addition is Use up my fridge tonight." | Taps AI. | Home first; four cards before naming the new one. |
 | 1:52–2:07 | "He taps that card. Watch the checklist: checking his fridge, finding food to use soon, then finding fifteen-minute meals. Now there's an answer: Beef taco bowl." | Use up my fridge tonight; waits through Thinking. | Pace checklist as it appears; meal name only after answer. |
 | 2:07–2:25 | "View in Tonight opens the meal. Fresh food to use soon, plus No Name freezer and pantry staples he already owns. Assemble, don't cook." | View in Tonight. Jonathan: **"Beef taco bowl. Fifteen minutes. Three steps."** | Tonight card visible; pause for Jonathan's line before "Fresh food". |
 
@@ -107,7 +107,7 @@ Use [parts/vlad.md](parts/vlad.md) for the business case.
 6. **Going in your fridge (2) / Not food — skipped (1):** foods versus paper towels.
 7. **Yes, update My Fridge → 2 items added to My Fridge → Go to Fridge:** confirmed inventory update.
 8. **Snap a receipt / Snap your fridge:** spoken only; simulated recognition, including other-store receipts.
-9. **7 PM / × / Home / AI:** demo clock, close controls, assistant entry.
+9. **7 PM / × / Home / AI (bottom bar):** demo clock, close controls, assistant entry.
 10. **Use up my fridge tonight / Thinking… / View in Tonight:** fridge-based answer and meal link.
 11. **Cooked it / Nice!:** log dinner, reward, dismiss celebration.
 12. **+1 day / 2 PM / Tonight's meal / Lock it in / Not tonight:** tomorrow's prompt and choice.
@@ -130,7 +130,7 @@ Print this section only, portrait, fit to one page. Cues + first words; read ful
 | 1:20 · Footer → 7 PM → × → Home | Fast-forward… |
 | Forest: "Shift ran late. Again." | *(wait)* |
 | Forest: "Cooking? …Not tonight." | Takeout is one tap… |
-| AI → four cards | He's tapping the round… |
+| AI → four cards | He's tapping AI… |
 | Card → checklist → answer | He taps that card… |
 | View in Tonight; Forest names meal | View in Tonight… Fresh food… |
 | 2:25 · Recipe → Cooked it; "Okay." | Dinner's done… |
