@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isClassWalkthrough } from '../lib/demoScope';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAutoLoggedPurchaseRaw } from '../hooks/useAppData';
 import { useTonightNotification } from '../hooks/useTonightNotification';
@@ -18,7 +19,8 @@ export function TonightNotificationBanner() {
   if (
     auto?.purchase.fridge_status === 'pending' &&
     auto.purchase.id !== dismissedPurchaseId &&
-    pathname !== '/my-fridge/purchase'
+    pathname !== '/my-fridge/purchase' &&
+    !(isClassWalkthrough && pathname === '/my-fridge')
   ) {
     const { purchase } = auto;
     return (

@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { isClassWalkthrough } from './demoScope';
 import type {
   CheckIn,
   DeliveryOrder,
@@ -66,7 +67,7 @@ export class AppDatabase extends Dexie {
   seedMeta!: Table<SeedMetaEntry>;
 
   constructor() {
-    super('pc_optimum_fridge');
+    super(isClassWalkthrough ? 'pc_optimum_fridge_class_walkthrough' : 'pc_optimum_fridge');
     this.version(1).stores({
       users: 'id',
       purchases: 'id, user_id, purchased_at',

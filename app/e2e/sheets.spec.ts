@@ -54,8 +54,19 @@ async function openStrip(page: Page) {
 }
 
 async function start(page: Page) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: HOME_INDICATOR } });
+  // Desktop WebKit reports zero safe-area insets even with an iPhone profile and has no
+  // CDP override. Substitute only that environment value in the served CSS, equivalent
+  // to Chromium's device-inset override. All original assertions remain unchanged.
+  if (page.context().browser()?.browserType().name() === 'chromium') {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: HOME_INDICATOR } });
+  } else {
+    await page.route('**/*.css', async (route) => {
+      const response = await route.fetch();
+      const css = (await response.text()).replaceAll('env(safe-area-inset-bottom)', `${HOME_INDICATOR}px`);
+      await route.fulfill({ response, body: css });
+    });
+  }
   await page.goto('/');
   // Chromium does not give a touch-scrolling box its own layer as iOS Safari does; this does.
   await page.addStyleTag({ content: '.app-main { isolation: isolate; }' });

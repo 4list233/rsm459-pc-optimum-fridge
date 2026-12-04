@@ -4,7 +4,9 @@
  */
 import { DEFAULT_PRESET_ID, isDemoPresetId, type DemoPresetId } from '../data/seed/presets';
 
-const STORAGE_KEY = 'pcof_demo_preset_v1';
+import { scopedDemoKey } from './demoScope';
+
+const STORAGE_KEY = scopedDemoKey('pcof_demo_preset_v1');
 
 let chosen: DemoPresetId = loadChosen();
 

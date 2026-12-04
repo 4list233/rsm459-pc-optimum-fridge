@@ -13,7 +13,9 @@
 
 type Listener = () => void;
 
-const STORAGE_KEY = 'pcof_demo_clock_override_v1';
+import { scopedDemoKey } from './demoScope';
+
+const STORAGE_KEY = scopedDemoKey('pcof_demo_clock_override_v1');
 const listeners = new Set<Listener>();
 
 let overrideIso: string | null = loadOverride();

@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Build brief item 5: chromium only (per the task's "chromium only" scope — this is a demo
- * prototype rehearsed on one presenting laptop, not a cross-browser product). Tests run
+ * Class walkthrough acceptance adds iPhone WebKit alongside the original Chromium lane.
+ * Tests run
  * against `npm run preview` (the real production build, not the dev server) because the
  * offline check (item 6) needs the real service-worker precache that only exists in a
  * built dist/, not Vite's dev server.
@@ -32,6 +32,10 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'webkit',
+      use: { ...devices['iPhone 13'], timezoneId: 'America/Toronto' },
+    },
   ],
   webServer: {
     // Build first so `preview` always serves this run's code, not a stale dist/ from an
@@ -39,6 +43,6 @@ export default defineConfig({
     command: `npm run build && npm run preview -- --port ${PREVIEW_PORT} --strictPort`,
     port: PREVIEW_PORT,
     timeout: 120_000,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 });

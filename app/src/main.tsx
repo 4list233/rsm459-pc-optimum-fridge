@@ -3,9 +3,17 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles/global.css';
 import { ensureSeeded } from './lib/reset';
+import { isClassWalkthrough } from './lib/demoScope';
+import { prepareWalkthroughStep, readWalkthroughStep, STEP_ROUTES } from './lib/walkthrough';
 
 async function bootstrap() {
-  await ensureSeeded();
+  if (isClassWalkthrough && readWalkthroughStep()) {
+    const step = readWalkthroughStep();
+    await prepareWalkthroughStep(step);
+    window.location.hash = STEP_ROUTES[step - 1];
+  } else {
+    await ensureSeeded();
+  }
 
   const rootEl = document.getElementById('root');
   if (!rootEl) {
