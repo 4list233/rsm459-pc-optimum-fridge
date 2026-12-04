@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/in-class-demo", "destination": "/index.html" }, { "source": "/in-class-demo/", "destination": "/index.html" }]
+}

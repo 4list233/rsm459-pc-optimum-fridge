@@ -1,5 +1,44 @@
 # Demo entry
 
+## Self-guided class walkthrough
+
+Open **/in-class-demo** directly (no hash required), then **Start**. There is no setup or login.
+The guide stays in a reserved top row; sheets and notifications start below it. The root app
+has no guide. **Explore main app** performs a full navigation to the root, restoring that
+app's separate database, clock and dataset selection, even if both are open in separate tabs.
+
+Each **Next**, **Back** or **Start over** rebuilds the requested checkpoint using the existing
+Class demo reset, purchase, receipt, portion, cook and shopping-list actions. Wrong taps and
+skipped actions therefore cannot change the scripted outcome. Reload restores the current
+step at its starting screen (not a half-finished sheet). Rapid double taps count once.
+Step 7 remains open for exploration; its main-app link appears only at the end.
+
+Exact guide instructions:
+
+1. Tap Fridge, then Update My Fridge.
+2. Tap Snap a receipt → Use sample photo → Add 3 to My Fridge → Go to Fridge.
+3. It is 7 PM: tap AI → Use up my fridge tonight → View in Tonight.
+4. Tap Beef taco bowl → Cooked it → Done, update My Fridge → Nice! → Fridge.
+5. Next day, 2 PM: tap the notification → Add missing to Shop list → Lock it in.
+6. Tap Shop list to see your missing ingredients and this month’s tips.
+7. Tap Savings: $12.73 saved and $9.27 vs takeout. Keep exploring the main app.
+
+Implementation map: `lib/demoScope.ts` selects the separate Dexie/localStorage namespace
+from the document pathname; `lib/walkthrough.ts` owns checkpoint replay;
+`components/ClassWalkthrough.tsx` owns guide/transition locking and the reserved layout.
+No business action is reimplemented. Only checkpoint progress is stored; replay repairs an
+interrupted transition on reload. Storage/bootstrap failures are surfaced visibly.
+Vite emits root-absolute asset URLs. `app/vercel.json` rewrites both direct path spellings
+to the SPA entry; the existing service worker also falls back to that entry offline.
+
+Acceptance: `cd app && npx playwright test e2e/walkthrough.spec.ts` builds production and
+runs Chromium plus iPhone WebKit. It covers real taps, Next-only, wrong taps, double taps,
+Back/reset/reload, 320/375/390/430px sheet clearance and separate root state.
+Optional `WALKTHROUGH_SCREENSHOTS` names an external screenshot directory; no private
+machine paths are committed. Full gates: `npm test`, `npx tsc --noEmit`,
+`npm run build`, `npm run e2e`. This repository has no configured lint script.
+
+
 ## Full-cycle demo path
 
 Class demo dataset, about 3 minutes. `e2e/full-cycle.spec.ts` walks the same taps. "Strip" means

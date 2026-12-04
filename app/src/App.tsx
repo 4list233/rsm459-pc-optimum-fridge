@@ -1,4 +1,6 @@
 import { lazy, Suspense } from 'react';
+import { isClassWalkthrough } from './lib/demoScope';
+import { ClassWalkthrough } from './components/ClassWalkthrough';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { PcoBottomNav } from './components/PcoBottomNav';
 import { MyFridgeShell } from './components/MyFridgeShell';
@@ -34,7 +36,7 @@ const Stickers = lazy(() => import('./screens/Stickers').then((m) => ({ default:
 export default function App() {
   return (
     <HashRouter>
-      <AppShell />
+      {isClassWalkthrough ? <ClassWalkthrough><AppShell /></ClassWalkthrough> : <AppShell />}
     </HashRouter>
   );
 }
