@@ -50,7 +50,7 @@ export function ClassWalkthrough({ children }: { children: ReactNode }) {
         {step > 1 && <button disabled={busy} onClick={() => void go(step - 1)}>Back</button>}
         {step > 0 && <button disabled={busy} onClick={() => void go(1)}>Start over</button>}
         {step > 0 && step < 7 && <button className="primary-button walkthrough-next" disabled={busy} onClick={() => void go(step + 1)}>Next</button>}
-        {step === 7 && <a href="/">Explore main app</a>}
+        {step === 7 && <a className="walkthrough-next" href="/">Explore main app</a>}
       </div>
       {error && <p role="alert">{error}</p>}
     </section>

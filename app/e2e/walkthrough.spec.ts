@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page, type Locator } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -178,3 +178,99 @@ test('walkthrough and main app retain separate database, clock and preset', asyn
   await page.reload();
   await expect(page.locator('.home-points-value')).toHaveText('5,000');
 });
+
+// Check before click: Playwright's auto-scroll otherwise conceals off-screen controls.
+async function tappable(locator: Locator) {
+  await expect(locator).toBeInViewport({ ratio: 1 });
+  expect(await locator.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  })).toBe(true);
+}
+
+for (const viewport of [{ width: 375, height: 553 }, { width: 393, height: 660 }]) {
+  test(`required phone actions need no scrolling at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await start(page);
+    await page.getByRole('link', { name: 'Your fridge', exact: true }).click();
+    await page.getByRole('button', { name: 'Update My Fridge', exact: true }).click();
+    await next(page, 2);
+    const controls = guide(page).locator('button');
+    const boxes = await controls.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    // Controls are vertically centred on one row, and Next is a black 44px target.
+    expect(Math.max(...boxes.map((b) => b.y + b.height / 2)) - Math.min(...boxes.map((b) => b.y + b.height / 2))).toBeLessThan(1);
+    expect(boxes[2].height).toBeGreaterThanOrEqual(44);
+    await expect(controls.nth(2)).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+    const tap = async (locator: Locator) => { await tappable(locator); await locator.click(); };
+    await tap(page.getByRole('button', { name: 'Snap a receipt', exact: true }));
+    await tap(page.getByRole('button', { name: 'Use sample photo' }));
+    await tap(page.getByRole('button', { name: 'Add 3 to My Fridge' }));
+    await tap(page.getByRole('button', { name: 'Go to Fridge' }));
+    await next(page, 3);
+    await tap(page.getByRole('link', { name: 'AI assistant' }));
+    await tap(page.getByRole('button', { name: /Use up my fridge tonight/i }));
+    await expect(page.getByRole('button', { name: 'View in Tonight' })).toBeVisible({ timeout: 7000 });
+    await tap(page.getByRole('button', { name: 'View in Tonight' }));
+    await next(page, 4);
+    await tap(page.locator('.recipe-card-header h3', { hasText: 'Beef taco bowl' }));
+    await tap(page.getByRole('button', { name: 'Cooked it', exact: true }));
+    await tap(page.getByRole('button', { name: 'Done, update My Fridge' }));
+    await tap(page.getByRole('button', { name: 'Nice!' }));
+    await next(page, 5);
+    await tap(page.locator('.notification-banner-body'));
+    const meal = page.locator('.recipe-card', { hasText: 'Spinach & egg stir-fry' });
+    await tap(meal.getByRole('button', { name: 'Add missing to Shop list' }));
+    await tap(meal.getByRole('button', { name: 'Lock it in' }));
+    await next(page, 6);
+    await next(page, 7);
+    await savings(page);
+    const explore = page.getByRole('link', { name: 'Explore main app' });
+    await tappable(explore);
+    await expect(explore).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+    expect((await explore.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  });
+}
+
+for (const width of [320, 360, 375, 390, 393, 412, 430]) {
+  test(`walkthrough has no horizontal page overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 553 });
+    await start(page);
+    for (let step = 1; step <= 7; step++) {
+      if (step > 1) await next(page, step);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+      const frame = await page.locator('.walkthrough-layout').boundingBox();
+      expect(frame!.x).toBeGreaterThanOrEqual(0);
+      expect(frame!.width).toBeLessThanOrEqual(width);
+      expect(frame!.x * 2 + frame!.width).toBe(width);
+      expect(await page.locator('.app-frame').evaluate((el) => el.scrollLeft)).toBe(0);
+      for (const card of await page.locator('.recipe-card').all()) {
+        expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+      }
+    }
+  });
+}
+
+for (const serviceWorkers of ['block', 'allow'] as const) {
+  test(`Explore opens root with its own data, service worker ${serviceWorkers}`, async ({ browser }) => {
+    const context = await browser.newContext({ serviceWorkers });
+    const page = await context.newPage();
+    await start(page);
+    for (let step = 2; step <= 7; step++) await next(page, step);
+    if (serviceWorkers === 'allow') {
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+        if (!navigator.serviceWorker.controller) await new Promise<void>((resolve) => {
+          navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true });
+        });
+      });
+      expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+      // Verify the cached exit too, not only a successful network navigation.
+      await context.setOffline(true);
+    }
+    await page.getByRole('link', { name: 'Explore main app' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.home-points-value')).toHaveText('5,000');
+    await expect(guide(page)).toHaveCount(0);
+    await context.close();
+  });
+}
